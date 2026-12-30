@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ไอคอนสีเดียว สำหรับธีมไอคอนของ Android 13 ขึ้นไป -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M27,55 A27,27 0 1 0 81,55 A27,27 0 1 0 27,55 Z M30,55 A24,24 0 1 0 78,55 A24,24 0 1 0 30,55 Z"
+        android:fillType="evenOdd"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M40,67 V60.25 A3.25,3.25 0 0 1 46.5,60.25 V67 Z M50.5,67 V52.75 A3.25,3.25 0 0 1 57,52.75 V67 Z M61,67 V44.25 A3.25,3.25 0 0 1 67.5,44.25 V67 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M72,26.5 Q73.17,31.83 78.5,33 Q73.17,34.17 72,39.5 Q70.83,34.17 65.5,33 Q70.83,31.83 72,26.5 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
