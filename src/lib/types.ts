@@ -8,6 +8,9 @@ export interface Profile {
   pin_hash: string | null;
   hide_amounts: boolean;
   theme: 'dark' | 'light' | 'system';
+  emergency_months?: number;
+  salary_plan?: SalaryPlan | null;
+  no_spend?: { start: string; goal: number } | null;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +33,7 @@ export interface Transaction {
   occurred_at: string;
   note: string | null;
   receipt_path: string | null;
+  wallet_id?: string | null;
   client_ref: string;
   created_at: string;
   updated_at: string;
@@ -62,12 +66,14 @@ export interface DebtPayment {
   paid_at: string;
   note: string | null;
   installment_id?: string | null;
+  wallet_id?: string | null;
   client_ref: string;
   created_at: string;
   updated_at: string;
 }
 
 export interface SavingsGoal {
+  is_emergency?: boolean;
   id: string;
   user_id: string;
   name: string;
@@ -87,6 +93,7 @@ export interface SavingsTx {
   amount: number;
   occurred_at: string;
   note: string | null;
+  wallet_id?: string | null;
   client_ref: string;
   created_at: string;
 }
@@ -178,6 +185,8 @@ export interface AppData {
   installments: DebtInstallment[];
   debtDocuments: DebtDocument[];
   quickEntries: QuickEntry[];
+  wallets: Wallet[];
+  walletTransfers: WalletTransfer[];
 }
 
 export const TABLES = {
@@ -196,6 +205,8 @@ export const TABLES = {
   installments: 'debt_installments',
   debtDocuments: 'debt_documents',
   quickEntries: 'quick_entries',
+  wallets: 'wallets',
+  walletTransfers: 'wallet_transfers',
 } as const;
 
 export type DataKey = Exclude<keyof AppData, 'profile'>;
@@ -212,3 +223,15 @@ export interface QuickEntry {
   sort_order: number;
   created_at: string;
 }
+
+export type WalletKind = 'cash' | 'bank' | 'ewallet' | 'other';
+export interface Wallet {
+  id: string; user_id: string; name: string; kind: WalletKind; opening_balance: number;
+  is_default: boolean; archived: boolean; sort_order: number; note: string | null; created_at: string; updated_at: string;
+}
+export interface WalletTransfer {
+  id: string; user_id: string; from_wallet_id: string; to_wallet_id: string; amount: number;
+  occurred_at: string; note: string | null; client_ref: string; created_at: string; updated_at: string;
+}
+/** แผนแบ่งเงินเดือน: เปอร์เซ็นต์ของแต่ละก้อน รวมกัน 100 */
+export interface SalaryPlan { income: number | null; needs: number; wants: number; savings: number; debt: number }

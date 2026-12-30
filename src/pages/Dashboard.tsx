@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Bell, CalendarDays, ChartPie, Check, ChevronRight, Eye, EyeOff, Flame, Minus, Plus, Receipt, Settings as Gear, Sparkles, Target } from 'lucide-react';
+import { Bell, CalendarDays, ChartPie, Check, ChevronRight, Eye, EyeOff, Flame, Minus, Plus, LineChart, Sparkles, Target, WalletCards } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
@@ -25,7 +25,7 @@ const PIE = ['#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6', '#f43f5e', '#14b8a6', '
 const tip = { borderRadius: 14, border: '1px solid #efe7d6', background: '#fffdf8', color: '#1f2937', fontSize: 13 };
 
 export function Dashboard() {
-  const { data, saveProfile } = useData();
+  const { data, saveProfile, walletReady } = useData();
   const { toast } = useUi();
   const nav = useNavigate();
   const g = useGameState();
@@ -80,31 +80,31 @@ export function Dashboard() {
         <Link to="/notifications" className={`${iconBtn} relative`} aria-label="การแจ้งเตือน">
           <Bell size={19} />{unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white">{unread}</span>}
         </Link>
-        <Link to="/settings" className={iconBtn} aria-label="ตั้งค่า"><Gear size={19} /></Link>
+        <Link to="/assistant" className={iconBtn} aria-label="ถามน้องกล้า ผู้ช่วย AI"><Sparkles size={19} /></Link>
       </header>
 
       {/* ยอดเงินคงเหลือ */}
-      <section className="neon p-5 animate-rise">
-        <p className="text-sm text-neutral-500">เงินคงเหลือ</p>
-        <p className="mt-0.5 font-game text-[42px] font-black leading-tight tracking-tight text-neutral-900 dark:text-white"><Money value={s.balance} animate /> <span className="text-lg font-bold text-neutral-400">฿</span></p>
-        <div className="mt-4 grid grid-cols-3 gap-2 text-[13px]">
-          <Stat label="รายรับเดือนนี้" value={s.month.income} cls="bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300" />
-          <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300" />
-          <Stat label="หนี้คงเหลือ" value={s.debtLeft} cls="bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300" onClick={() => nav('/debts')} />
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="chunky flex h-13 items-center justify-center gap-2 rounded-2xl bg-brand-500 py-3.5 font-semibold text-white"><Plus size={20} />รายรับ</button>
-          <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="chunky flex h-13 items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-semibold text-neutral-800 ring-1 ring-black/10 dark:bg-ink-700 dark:text-white dark:ring-white/10"><Minus size={20} />รายจ่าย</button>
+      <section className="balance-card p-5 animate-rise">
+        <div className="relative z-10">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium text-mint-300/90">เงินคงเหลือ</p>
+            {walletReady && data.wallets.length > 1 && <Link to="/wallets" className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/85 ring-1 ring-white/10">{data.wallets.filter((w) => !w.archived).length} บัญชี</Link>}
+          </div>
+          <p className="num mt-1 text-[44px] font-extrabold leading-none tracking-tight"><Money value={s.balance} animate /><span className="ml-1.5 text-xl font-semibold text-mint-300/80">฿</span></p>
+          <div className="mt-5 grid grid-cols-3 gap-2 text-[12.5px]">
+            <Stat label="รายรับเดือนนี้" value={s.month.income} cls="balance-chip text-mint-300" />
+            <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="balance-chip text-rose-200" />
+            <Stat label="หนี้คงเหลือ" value={s.debtLeft} cls="balance-chip text-amber-200" onClick={() => nav('/debts')} />
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="press flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-semibold text-brand-800 shadow-lg shadow-black/20"><Plus size={20} />รายรับ</button>
+            <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3.5 font-semibold text-white ring-1 ring-white/20"><Minus size={20} />รายจ่าย</button>
+          </div>
         </div>
       </section>
 
       <HealthCard />
 
-      <Link to="/assistant" className="neon flex items-center gap-3 p-4 press">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><Sparkles size={22} /></span>
-        <span className="min-w-0 flex-1"><span className="block font-semibold">ถามน้องกล้า (AI)</span><span className="block text-xs text-neutral-500">ถามเรื่องเงิน หรือแนบรูปใบเสร็จ/PDF ให้อ่าน</span></span>
-        <ChevronRight size={18} className="text-neutral-400" />
-      </Link>
 
       <RecurringCard />
 
@@ -215,7 +215,7 @@ export function Dashboard() {
       )}
 
       <div className="grid grid-cols-4 gap-2">
-        {[{ to: '/budgets', label: 'งบประมาณ', icon: Target, c: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10' }, { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays, c: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10' }, { to: '/bills', label: 'บิลประจำ', icon: Receipt, c: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10' }, { to: '/summary', label: 'สรุปเดือน', icon: ChartPie, c: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10' }].map(({ to, label, icon: Icon, c }) => (
+        {[{ to: '/wallets', label: 'บัญชี', icon: WalletCards, c: 'tool-icon' }, { to: '/forecast', label: 'คาดการณ์', icon: LineChart, c: 'tool-icon' }, { to: '/budgets', label: 'งบประมาณ', icon: Target, c: 'tool-icon' }, { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays, c: 'tool-icon' }].map(({ to, label, icon: Icon, c }) => (
           <Link key={to} to={to} className="neon flex flex-col items-center gap-1.5 py-3 text-xs font-semibold"><span className={`grid h-10 w-10 place-items-center rounded-2xl ${c}`}><Icon size={20} /></span>{label}</Link>
         ))}
       </div>
@@ -232,5 +232,5 @@ export function Dashboard() {
 
 function Stat({ label, value, cls, onClick }: { label: string; value: number; cls: string; onClick?: () => void }) {
   const C = onClick ? 'button' : 'div';
-  return <C onClick={onClick} className={`rounded-2xl p-2.5 text-left ${cls}`}><p className="opacity-80">{label}</p><p className="font-game font-extrabold"><Money value={value} animate /></p></C>;
+  return <C onClick={onClick} className={`rounded-2xl p-2.5 text-left ${cls}`}><p className="truncate text-white/70">{label}</p><p className="num mt-0.5 font-bold"><Money value={value} animate /></p></C>;
 }

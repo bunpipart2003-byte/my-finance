@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 html { -webkit-tap-highlight-color: transparent; }
-body { @apply bg-cream-100 font-sans text-neutral-800 antialiased dark:bg-ink-900 dark:text-neutral-100; }
+body { @apply font-sans text-neutral-800 antialiased dark:text-neutral-100; background: #f4f7f5; }
+/* Luxury Modern Finance: พื้นเทาดำ แสงเขียวมรกตจาง ๆ ด้านบน */
+.dark body { background: radial-gradient(900px 520px at 50% -180px, rgba(16, 185, 129, .16), transparent 65%), radial-gradient(600px 400px at 100% 0, rgba(110, 231, 183, .05), transparent 60%), #070b0a; background-attachment: fixed; }
+.num { font-family: Manrope, 'IBM Plex Sans Thai', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 :focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
 input[type='date'], input[type='datetime-local'] { color-scheme: light; }
 .dark input[type='date'], .dark input[type='datetime-local'], .dark select { color-scheme: dark; }
@@ -11,11 +14,30 @@ input[type='date'], input[type='datetime-local'] { color-scheme: light; }
 @layer components {
   /* การ์ดหลัก: ขาว มุมโค้ง เงานุ่ม (ชื่อคลาสเดิม .neon เก็บไว้ให้หน้าอื่นใช้ต่อ) */
   .neon {
-    @apply relative rounded-[28px] bg-white transition duration-200 dark:bg-ink-850;
-    box-shadow: 0 1px 0 rgba(60, 50, 30, .05), 0 10px 30px -18px rgba(60, 50, 30, .35);
-    border: 1px solid #f0eadc;
+    @apply relative rounded-[24px] bg-white transition duration-200;
+    box-shadow: 0 1px 0 rgba(15, 40, 30, .04), 0 12px 28px -20px rgba(15, 40, 30, .35);
+    border: 1px solid #e3ebe6;
   }
-  .dark .neon { border-color: rgba(255,255,255,.06); box-shadow: none; }
+  .dark .neon {
+    background: linear-gradient(180deg, #111a17 0%, #0c1311 100%);
+    border-color: rgba(110, 231, 183, .07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 14px 34px -18px rgba(0, 0, 0, .8);
+  }
+  /* การ์ดยอดเงินหลัก: ไล่สีเขียวมรกตเข้ม แสงมิ้นต์บาง ๆ */
+  .balance-card {
+    @apply relative overflow-hidden rounded-[28px] text-white;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(110, 231, 183, .28), transparent 55%), linear-gradient(140deg, #047857 0%, #065f46 38%, #053d2f 72%, #022c22 100%);
+    border: 1px solid rgba(167, 243, 208, .18);
+    box-shadow: 0 20px 44px -22px rgba(16, 185, 129, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .balance-card::after { content: ''; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(circle, rgba(167, 243, 208, .14), transparent 70%); pointer-events: none; }
+  .balance-chip { @apply rounded-2xl px-2.5 py-2; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .08); }
+  /* ไอคอนเมนู ใช้รูปแบบเดียวกันทั้งแอป */
+  .tool-tile { @apply text-neutral-700 dark:text-neutral-200; }
+  .tool-icon { @apply bg-brand-50 text-brand-700; }
+  .dark .tool-icon { background: linear-gradient(160deg, rgba(16, 185, 129, .18), rgba(16, 185, 129, .06)); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, .14); }
+  .btn-primary { background: linear-gradient(180deg, #10b981, #059669); box-shadow: 0 8px 20px -10px rgba(16, 185, 129, .7), inset 0 1px 0 rgba(255, 255, 255, .2); }
+  .btn-primary:active { transform: scale(.97); }
   button.neon:active, a.neon:active, [role=button].neon:active { transform: scale(.98); }
   @media (hover: hover) { button.neon:hover, a.neon:hover { transform: translateY(-2px); } }
   /* สีประจำการ์ด ใช้แค่จุดเล็ก ๆ */
@@ -27,8 +49,8 @@ input[type='date'], input[type='datetime-local'] { color-scheme: light; }
   .tint-bg { background: rgba(var(--tint, 16 185 129) / .1); color: rgb(var(--tint, 16 185 129)); }
   .text-glow { }
   /* ปุ่มนูน กดแล้วยุบ */
-  .chunky { box-shadow: 0 4px 0 rgba(0,0,0,.14); transition: transform .08s, box-shadow .08s; }
-  .chunky:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.14); }
+  .chunky { box-shadow: 0 6px 16px -8px rgba(5, 150, 105, .6), inset 0 1px 0 rgba(255,255,255,.18); transition: transform .12s ease, box-shadow .12s ease; }
+  .chunky:active { transform: scale(.97); box-shadow: 0 2px 6px -4px rgba(5, 150, 105, .6); }
   .press { @apply transition active:scale-[.96]; }
 }
 

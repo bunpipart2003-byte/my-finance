@@ -7,7 +7,7 @@ import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
 import { totals, txDateKey, txMonthKey } from '../lib/calc';
 import { fmtDate, fmtMonth, monthKey, parseAmount, shiftMonth } from '../lib/format';
-import { catName } from '../lib/selectors';
+import { parseSearch } from '../lib/smartSearch';
 import type { Transaction, TxType } from '../lib/types';
 
 type Tab = 'all' | TxType;
@@ -28,17 +28,17 @@ export function Transactions() {
   const cats = tab === 'income' ? data.incomeCategories : tab === 'expense' ? data.expenseCategories : [];
   const lo = parseAmount(minA) || 0, hi = parseAmount(maxA) || 0;
   const filtered = !!(cat || lo || hi);
+  const sq = useMemo(() => parseSearch(q, data), [q, data]);
   const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
     return data.transactions.filter((t) =>
       (tab === 'all' || t.type === tab) &&
-      (allTime || txMonthKey(t.occurred_at) === month) &&
+      (allTime || sq.hasDate || txMonthKey(t.occurred_at) === month) &&
       (!cat || t.income_category_id === cat || t.expense_category_id === cat) &&
-      (!s || (t.note ?? '').toLowerCase().includes(s) || catName(data, t).toLowerCase().includes(s) || String(t.amount).includes(s.replace(/,/g, ''))) &&
+      sq.test(t) &&
       (!lo || Number(t.amount) >= lo) && (!hi || Number(t.amount) <= hi))
       .sort((a, b) => sort === 'high' ? Number(b.amount) - Number(a.amount) : sort === 'low' ? Number(a.amount) - Number(b.amount)
         : sort === 'old' ? a.occurred_at.localeCompare(b.occurred_at) : b.occurred_at.localeCompare(a.occurred_at));
-  }, [data, tab, month, allTime, q, cat, sort, lo, hi]);
+  }, [data, tab, month, allTime, sq, cat, sort, lo, hi]);
 
   const sum = totals(list);
   const groups = useMemo(() => {
@@ -56,8 +56,9 @@ export function Transactions() {
       <Seg value={tab} onChange={setTab} options={[{ value: 'all', label: 'ทั้งหมด' }, { value: 'income', label: 'รายรับ' }, { value: 'expense', label: 'รายจ่าย' }]} />
       <div className="relative mb-3">
         <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา หมวด หมายเหตุ หรือจำนวนเงิน" className="pl-11" type="search" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา เช่น อาหาร >200, กาแฟ สัปดาห์นี้" className="pl-11" type="search" />
       </div>
+      {sq.chips.length > 0 && <div className="-mt-1 mb-3 flex flex-wrap gap-1.5">{sq.chips.map((c) => <span key={c} className="rounded-full bg-brand-500/10 px-2.5 py-1 text-xs font-medium text-brand-700 dark:text-brand-300">{c}</span>)}</div>}
       <div className="mb-3 flex gap-2">
         {tab !== 'all' && (
           <Select value={cat} onChange={(e) => setCat(e.target.value)} className="flex-1">
@@ -81,7 +82,7 @@ export function Transactions() {
           {(filtered || sort !== 'new') && <button className="text-sm font-medium text-brand-600" onClick={() => { setSort('new'); setMinA(''); setMaxA(''); setCat(''); }}>ล้างตัวกรอง</button>}
         </Card>
       )}
-      {!allTime && <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />}
+      {!allTime && !sq.hasDate && <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />}
 
       <Card className="mb-4">
         <div className="grid grid-cols-3 gap-2 text-center">

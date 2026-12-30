@@ -8,6 +8,7 @@ import { useSave } from './useSave';
 import { useUi } from '../../context/UiContext';
 
 import { DEBT_TYPES_LIST } from '../../lib/debtTypes';
+import { WalletPicker, defaultWalletId, walletField } from '../WalletPicker';
 
 export const DEBT_TYPES = DEBT_TYPES_LIST;
 
@@ -79,7 +80,8 @@ export function DebtForm({ open, onClose, initial, onDeleted }: { open: boolean;
 }
 
 export function PaymentForm({ open, onClose, debt, initial, installment }: { open: boolean; onClose: () => void; debt: Debt; initial?: DebtPayment | null; installment?: DebtInstallment | null }) {
-  const { data, create, update, remove } = useData();
+  const { data, walletReady, create, update, remove } = useData();
+  const [wallet, setWallet] = useState('');
   const { celebrate } = useUi();
   const { busy, err, setErr, run } = useSave();
   const [amount, setAmount] = useState('');
@@ -99,6 +101,7 @@ export function PaymentForm({ open, onClose, debt, initial, installment }: { ope
     setInterest(initial ? String(initial.interest_amount || '') : installment ? (installment.interest !== null ? String(installment.interest) : '') : s.monthlyInterest ? String(s.monthlyInterest) : '');
     setWhen(toLocalInput(initial?.paid_at ?? new Date()));
     setNote(initial?.note ?? '');
+    setWallet(initial?.wallet_id ?? defaultWalletId(data));
     setRef(uuid());
     setErr(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,7 +115,7 @@ export function PaymentForm({ open, onClose, debt, initial, installment }: { ope
     if (round2(a - i) > st.remaining + 0.009) return setErr(`เงินต้นที่ชำระเกินหนี้คงเหลือ (${money(st.remaining)} บาท)`);
     const d = new Date(when);
     if (isNaN(d.getTime())) return setErr('กรุณาเลือกวันที่');
-    const row: Record<string, unknown> = { debt_id: debt.id, amount: a, interest_amount: i, paid_at: d.toISOString(), note: note.trim() || null };
+    const row: Record<string, unknown> = { debt_id: debt.id, amount: a, interest_amount: i, paid_at: d.toISOString(), note: note.trim() || null, ...walletField(walletReady, wallet) };
     if (installment && !initial) row.installment_id = installment.id;
     const closing = st.remaining > 0 && round2(st.remaining - (a - i)) <= 0;
     const ok = await run(() => (initial ? update('debtPayments', initial.id, row) : create('debtPayments', { ...row, client_ref: ref })), initial ? 'แก้ไขการชำระแล้ว' : 'บันทึกการชำระหนี้แล้ว');
@@ -132,6 +135,7 @@ export function PaymentForm({ open, onClose, debt, initial, installment }: { ope
         <Field label="ยอดที่ชำระ (บาท)"><MoneyInput value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
         <Field label="ในยอดนี้เป็นดอกเบี้ย (บาท)" hint="ส่วนที่เหลือจะไปหักเงินต้น ถ้าไม่มีดอกเบี้ยให้เว้นว่าง"><Input inputMode="decimal" value={interest} onChange={(e) => setInterest(e.target.value)} placeholder="0" /></Field>
         <Field label="วันที่ชำระ"><Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+        <WalletPicker value={wallet} onChange={setWallet} label="จ่ายจากบัญชี" />
         <Field label="หมายเหตุ"><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
         <p className="text-xs text-neutral-500">การชำระหนี้หักจากยอดเงินคงเหลือ แต่ไม่นับเป็นรายจ่าย จึงไม่ถูกนับซ้ำ</p>
         <ErrorText>{err}</ErrorText>

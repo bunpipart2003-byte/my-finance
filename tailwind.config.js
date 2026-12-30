@@ -8,9 +8,10 @@ export default {
         brand: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7', 400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b', 950: '#022c22' },
         neon: { green: '#059669', purple: '#7c3aed', cyan: '#0284c7', pink: '#e11d48', yellow: '#d97706' },
         cream: { 50: '#fffdf8', 100: '#fbf8f1', 200: '#f3ede0', 300: '#e8dfcc' },
-        ink: { 950: '#0c110e', 900: '#111713', 850: '#161d19', 800: '#1b231e', 700: '#252e28', 600: '#323c35' },
+        ink: { 950: '#040706', 900: '#070b0a', 850: '#0e1412', 800: '#121a17', 700: '#1a2421', 600: '#26332f' },
+        mint: { 300: '#a7f3d0', 400: '#6ee7b7', 500: '#34d399' },
       },
-      fontFamily: { sans: ['"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'], game: ['Nunito', 'Mitr', '"IBM Plex Sans Thai"', 'sans-serif'], round: ['Mitr', '"IBM Plex Sans Thai"', 'sans-serif'] },
+      fontFamily: { sans: ['"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'], game: ['Manrope', 'Mitr', '"IBM Plex Sans Thai"', 'sans-serif'], num: ['Manrope', '"IBM Plex Sans Thai"', 'sans-serif'], round: ['Mitr', '"IBM Plex Sans Thai"', 'sans-serif'] },
       keyframes: {
         page: { '0%': { transform: 'translateX(14px)', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         pop: { '0%': { transform: 'scale(.6)', opacity: '0' }, '60%': { transform: 'scale(1.08)', opacity: '1' }, '100%': { transform: 'scale(1)' } },

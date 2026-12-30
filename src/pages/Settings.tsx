@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Trash2 } from 'lucide-react';
-import { Bell, ChevronRight, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
+import { Bell, ChevronRight, History, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
@@ -15,6 +15,8 @@ import { makeBackup, restoreBackup } from '../services/backup';
 import { todayKey } from '../lib/format';
 import { nextOccurrence } from '../lib/calc';
 import type { Bill, Category } from '../lib/types';
+import { AutoBackup } from '../components/AutoBackup';
+import { sget, sset } from '../lib/security';
 
 export function Settings() {
   const { user, signOut } = useAuth();
@@ -24,6 +26,8 @@ export function Settings() {
   const [name, setName] = useState(p?.display_name ?? '');
   const [restoring, setRestoring] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [hideOnOpen, setHideOnOpen] = useState(false);
+  useEffect(() => { void sget('hide_on_open').then((v) => setHideOnOpen(v === '1')); }, []);
   useEffect(() => setName(p?.display_name ?? ''), [p?.display_name]);
 
   async function save(patch: Parameters<typeof saveProfile>[0], msg = 'บันทึกแล้ว') {
@@ -76,7 +80,8 @@ export function Settings() {
       <NotifySettings />
 
       <Section icon={<KeyRound size={18} />} title="ความปลอดภัย">
-        <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
+        <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า รวมถึงวิดเจ็ตและกราฟ" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
+        <Toggle label="ซ่อนยอดทุกครั้งที่เปิดแอป" hint="เปิดแอปมาจะซ่อนยอดไว้ก่อน แตะรูปตาที่หน้าแรกเพื่อดู" checked={hideOnOpen} onChange={async (v) => { setHideOnOpen(v); await sset('hide_on_open', v ? '1' : '0'); }} />
         <LockSettings />
       </Section>
 
@@ -90,6 +95,8 @@ export function Settings() {
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && restore(e.target.files[0])} />
         </div>
         <p className="mt-2 text-xs text-neutral-500">ไฟล์สำรองเป็น JSON เก็บทุกอย่างยกเว้นรูปใบเสร็จ การกู้คืนจะเพิ่มหรือทับรายการเดิม ไม่ลบข้อมูลที่มีอยู่</p>
+        <AutoBackup onRestore={async (json) => { if (!user) return; setRestoring(true); try { const n = await restoreBackup(json, data, user.id); await reload(); toast(`กู้คืนข้อมูลแล้ว ${n} รายการ`); } catch (e) { toast(thaiError(e), 'err'); } finally { setRestoring(false); } }} />
+        <LinkRow to="/audit" icon={<History size={18} />} label="ประวัติการแก้ไข" />
       </Section>
 
       <Section icon={<Database size={18} />} title="ฐานข้อมูลที่เชื่อมอยู่">

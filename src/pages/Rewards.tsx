@@ -7,6 +7,7 @@ import { BadgeIcon, StreakDots, XpBar } from '../components/GameBits';
 import { useClaimMission, useGameState } from '../lib/useGame';
 import { missionClaimed, type Badge } from '../lib/game';
 import { fmtDate } from '../lib/format';
+import { NoSpendCard } from '../components/NoSpend';
 
 export function Rewards() {
   const { data } = useData();
@@ -38,6 +39,7 @@ export function Rewards() {
           </div>
         </div>
       </Card>
+      <NoSpendCard />
 
       <Card glow="yellow">
         <div className="mb-3 flex items-center justify-between">

@@ -73,7 +73,32 @@ export function cashBalance(d: AppData): number {
   const exp = sum(d.transactions.filter((t) => t.type === 'expense'), (t) => t.amount);
   const debt = sum(d.debtPayments, (p) => p.amount);
   const sav = sum(d.savingsTx, (t) => (t.type === 'deposit' ? t.amount : -t.amount));
-  return round2(inc - exp - debt - sav);
+  // ยอดยกมาของแต่ละบัญชี (บัญชีหลักเริ่มที่ 0 ยอดเดิมจึงไม่เปลี่ยน) การโอนระหว่างบัญชีรวมแล้วเป็น 0 จึงไม่นับ
+  const opening = sum(d.wallets ?? [], (w) => w.opening_balance);
+  return round2(opening + inc - exp - debt - sav);
+}
+
+// ---------- ยอดเงินแต่ละบัญชี ----------
+/** ยอดบัญชี = ยอดยกมา + รายรับ − รายจ่าย − จ่ายหนี้ − ฝากเงินออม + ถอนเงินออม − โอนออก + โอนเข้า
+ *  รายการที่ยังไม่มีบัญชี (ก่อนรัน migration) นับเป็นบัญชีหลัก */
+export function walletBalances(d: AppData): Map<string, number> {
+  const ws = d.wallets ?? [];
+  const def = ws.find((w) => w.is_default)?.id ?? ws[0]?.id;
+  const m = new Map<string, number>(ws.map((w) => [w.id, Number(w.opening_balance) || 0]));
+  const add = (id: string | null | undefined, v: number) => { const k = id && m.has(id) ? id : def; if (k) m.set(k, (m.get(k) ?? 0) + v); };
+  for (const t of d.transactions) add(t.wallet_id, t.type === 'income' ? Number(t.amount) : -Number(t.amount));
+  for (const p of d.debtPayments) add(p.wallet_id, -Number(p.amount));
+  for (const s of d.savingsTx) add(s.wallet_id, s.type === 'deposit' ? -Number(s.amount) : Number(s.amount));
+  for (const x of d.walletTransfers ?? []) { add(x.from_wallet_id, -Number(x.amount)); add(x.to_wallet_id, Number(x.amount)); }
+  for (const [k, v] of m) m.set(k, round2(v));
+  return m;
+}
+
+/** มูลค่าสุทธิ = เงินในทุกบัญชี + เงินออม − หนี้คงเหลือ (หนี้แยกจากเงินสด ไม่หักซ้ำ) */
+export function netWorth(d: AppData, today = new Date()) {
+  const cash = cashBalance(d), savings = savingsTotal(d.savingsGoals, d.savingsTx);
+  const debt = round2(sum(d.debts, (x) => debtStats(x, d.debtPayments, today).remaining));
+  return { cash, savings, debt, assets: round2(cash + savings), net: round2(cash + savings - debt) };
 }
 
 export function totals(tx: Transaction[]) {

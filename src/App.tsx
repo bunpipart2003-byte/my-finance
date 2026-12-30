@@ -11,7 +11,8 @@ import { Layout } from './components/Layout';
 import { Button, Skeleton, Spinner } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
-import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget } from './lib/security';
+import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget, sget } from './lib/security';
+import { runAutoBackup } from './lib/autoBackup';
 import { cashBalance, debtStats } from './lib/calc';
 import { money } from './lib/format';
 import { LockScreen } from './pages/LockScreen';
@@ -32,27 +33,31 @@ import { MonthSummary } from './pages/MonthSummary';
 import { Profile } from './pages/Profile';
 import { HealthPage } from './pages/Health';
 import { Assistant } from './pages/Assistant';
+import { Wallets } from './pages/Wallets';
+import { EmergencyPage, ForecastPage, SalaryPlanner } from './pages/Planning';
+import { AuditPage, InsightsPage } from './pages/Insights';
+import { Tools } from './pages/Tools';
 import { useBadgeWatcher } from './lib/useGame';
 
 
 function useTheme() {
   const { data, saveProfile } = useData();
-  const theme = data.profile?.theme ?? 'light';
-  // ดีไซน์ใหม่ใช้พื้นสว่างเป็นหลัก: เปลี่ยนจากโหมดมืดเป็นสว่างให้ครั้งเดียว (เปลี่ยนกลับได้ในตั้งค่า)
+  const theme = data.profile?.theme ?? 'dark';
+  // ดีไซน์ Luxury Modern Finance ใช้โหมดมืดเป็นหลัก: เปลี่ยนให้ครั้งเดียว (เปลี่ยนกลับเป็นโหมดสว่างได้ในตั้งค่า)
   useEffect(() => {
     if (!data.profile) return;
     try {
-      if (localStorage.getItem('mf_light_v1')) return;
-      localStorage.setItem('mf_light_v1', '1');
+      if (localStorage.getItem('mf_lux_v1')) return;
+      localStorage.setItem('mf_lux_v1', '1');
     } catch { return; }
-    if (data.profile.theme === 'dark') void saveProfile({ theme: 'light' }).catch(() => {});
+    if (data.profile.theme !== 'dark') void saveProfile({ theme: 'dark' }).catch(() => {});
   }, [data.profile, saveProfile]);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111713' : '#fbf8f1');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b0a' : '#f6f8f6');
     };
     apply();
     mq.addEventListener('change', apply);
@@ -61,7 +66,7 @@ function useTheme() {
 }
 
 function Shell() {
-  const { data, loading, error, reload, setLocal, progress } = useData();
+  const { data, loading, error, reload, setLocal, progress, saveProfile } = useData();
   const { user } = useAuth();
   const splash = useSplash();
   const checked = useRef(false);
@@ -90,7 +95,10 @@ function Shell() {
     if (loading || !data.profile || synced.current) return;
     synced.current = true;
     syncNotifications(data).then((rows) => setLocal('notifications', rows)).catch(() => {});
-  }, [loading, data, setLocal]);
+    void runAutoBackup(data).catch(() => {});
+    // โหมดความเป็นส่วนตัว: ซ่อนยอดทุกครั้งที่เปิดแอป
+    void sget('hide_on_open').then((v) => { if (v === '1' && !data.profile?.hide_amounts) void saveProfile({ hide_amounts: true }).catch(() => {}); });
+  }, [loading, data, setLocal, saveProfile]);
 
   // ล็อกอัตโนมัติ: จดเวลาตอนแอปไปอยู่เบื้องหลัง แล้วล็อกเมื่อกลับมาถ้าเกินเวลาที่ตั้งไว้ (ค่าเริ่มต้น = ทันที)
   const hasPin = !!data.profile?.pin_hash;
@@ -150,6 +158,13 @@ function Shell() {
         <Route path="profile" element={<Profile />} />
         <Route path="health" element={<HealthPage />} />
         <Route path="assistant" element={<Assistant />} />
+        <Route path="wallets" element={<Wallets />} />
+        <Route path="forecast" element={<ForecastPage />} />
+        <Route path="emergency" element={<EmergencyPage />} />
+        <Route path="salary" element={<SalaryPlanner />} />
+        <Route path="insights" element={<InsightsPage />} />
+        <Route path="audit" element={<AuditPage />} />
+        <Route path="tools" element={<Tools />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />

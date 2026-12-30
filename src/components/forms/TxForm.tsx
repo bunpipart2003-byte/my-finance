@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { WalletPicker, defaultWalletId, walletField } from '../WalletPicker';
+import { txMonthKey } from '../../lib/calc';
+import { warn as warnHaptic } from '../../lib/haptics';
 import { Check, ImagePlus, Loader2, Mic, Repeat, ScanLine, Star, Trash2 } from 'lucide-react';
 import { Button, ConfirmButton, ErrorText, Field, Input, MoneyInput, Seg, Sheet, Textarea } from '../ui';
 import { CatIcon } from '../CatIcon';
@@ -17,7 +20,7 @@ type SR = { lang: string; interimResults: boolean; onresult: (e: { results: Arra
 const SpeechRec = (typeof window !== 'undefined' && ((window as unknown as Record<string, unknown>).SpeechRecognition || (window as unknown as Record<string, unknown>).webkitSpeechRecognition)) as (new () => SR) | undefined;
 
 export function TxForm({ open, onClose, initial, presetType = 'expense', prefill }: { open: boolean; onClose: () => void; initial?: Transaction | null; presetType?: TxType; prefill?: TxPrefill | null }) {
-  const { data, quickReady, create, update, remove } = useData();
+  const { data, quickReady, walletReady, create, update, remove } = useData();
   const { user } = useAuth();
   const { toast } = useUi();
   const { busy, err, setErr, run } = useSave();
@@ -30,6 +33,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
   const [receipt, setReceipt] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [ref, setRef] = useState(uuid());
+  const [wallet, setWallet] = useState('');
   const [fileUrl, setFileUrl] = useState<string | null>(null);
   const [say, setSay] = useState('');
   const [listening, setListening] = useState(false);
@@ -55,6 +59,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
     setReceipt(t?.receipt_path ?? null);
     setPreview(null);
     setRef(uuid());
+    setWallet(t?.wallet_id ?? defaultWalletId(data));
     setErr(null);
     setSay(''); setScanNote(null); setFav(false);
     if (t?.receipt_path) receiptUrl(t.receipt_path).then(setPreview).catch(() => setPreview(null));
@@ -134,6 +139,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
         type, amount: a, occurred_at: d.toISOString(), note: note.trim() || null, receipt_path,
         income_category_id: type === 'income' ? cat : null,
         expense_category_id: type === 'expense' ? cat : null,
+        ...walletField(walletReady, wallet),
       };
       if (initial) {
         await update('transactions', initial.id, row);
@@ -145,7 +151,20 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
           await create('quickEntries', { name, type, amount: a, note: note.trim() || null, income_category_id: row.income_category_id, expense_category_id: row.expense_category_id, sort_order: data.quickEntries.length }).catch(() => toast('บันทึกรายการแล้ว แต่เพิ่มเป็นรายการโปรดไม่สำเร็จ', 'err'));
       }
     }, initial ? 'แก้ไขรายการแล้ว' : 'บันทึกรายการแล้ว');
-    if (ok) onClose();
+    if (ok) {
+      onClose();
+      // เตือนการใช้เงิน: รายจ่ายนี้ทำให้งบเดือนนั้นเกินหรือใกล้หมด
+      if (type === 'expense' && !initial) {
+        const m = txMonthKey(d.toISOString());
+        const spentBefore = (catId: string | null) => data.transactions.filter((t) => t.type === 'expense' && txMonthKey(t.occurred_at) === m && (catId === null || t.expense_category_id === catId)).reduce((x, t) => x + Number(t.amount), 0);
+        for (const b of data.budgets.filter((b) => b.month.slice(0, 7) === m && (b.expense_category_id === null || b.expense_category_id === cat))) {
+          const after = spentBefore(b.expense_category_id) + a, lim = Number(b.amount);
+          const nm = b.expense_category_id ? cats.find((c) => c.id === b.expense_category_id)?.name ?? 'หมวดนี้' : 'งบรวม';
+          if (after > lim) { warnHaptic(); setTimeout(() => toast(`${nm} เกินงบแล้ว ${money(after - lim)} บาท`, 'err'), 900); break; }
+          if (after >= lim * (b.alert_percent / 100)) { setTimeout(() => toast(`${nm} ใช้ไป ${Math.round((after / lim) * 100)}% ของงบ เหลือ ${money(lim - after)} บาท`), 900); break; }
+        }
+      }
+    }
   }
 
   const chip = 'press flex h-10 flex-none items-center gap-1.5 rounded-full border border-[#efe7d6] bg-white px-3.5 text-sm font-medium dark:border-white/10 dark:bg-ink-700';
@@ -188,6 +207,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
         </div>
 
         <Field label="วันที่และเวลา"><Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+        <WalletPicker value={wallet} onChange={setWallet} label={type === 'income' ? 'เงินเข้าบัญชี' : 'จ่ายจากบัญชี'} />
         <Field label="หมายเหตุ (ไม่ใส่ก็ได้)"><Textarea value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} /></Field>
 
         {type === 'expense' && (

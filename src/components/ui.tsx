@@ -24,8 +24,8 @@ export function Button({ variant = 'primary', loading, block, className, childre
       className={clsx(
         'inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-5 font-semibold transition disabled:opacity-50',
         variant !== 'primary' && 'press',
-        variant === 'primary' && 'chunky bg-brand-500 text-white',
-        variant === 'soft' && 'bg-brand-50 text-brand-700 dark:bg-brand-400/10 dark:text-brand-300 dark:ring-1 dark:ring-brand-400/30',
+        variant === 'primary' && 'btn-primary text-white active:scale-[.97]',
+        variant === 'soft' && 'bg-brand-50 text-brand-700 dark:bg-brand-400/[.08] dark:text-mint-400 dark:ring-1 dark:ring-mint-400/20',
         variant === 'ghost' && 'bg-black/5 text-neutral-800 dark:bg-white/[.07] dark:text-white dark:ring-1 dark:ring-white/10',
         variant === 'danger' && 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400',
         block && 'w-full',

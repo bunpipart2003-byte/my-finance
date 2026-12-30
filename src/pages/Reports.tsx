@@ -10,7 +10,7 @@ import { catName } from '../lib/selectors';
 import { exportCsv, exportPdf, exportXlsx, type Table } from '../lib/export';
 
 const COLORS = ['#34d38a', '#f3a86c', '#7cc2ff', '#ff8d9c', '#c4a5ff', '#f5d36b', '#5eead4', '#fca5a5', '#a3a3a3'];
-const tip = { borderRadius: 12, border: 'none', background: '#161917', color: '#fff' };
+const tip = { borderRadius: 14, border: '1px solid rgba(110,231,183,.25)', background: '#0f1513', color: '#e7f5ee' };
 
 export function Reports() {
   const { data } = useData();
@@ -106,7 +106,7 @@ export function Reports() {
         {r.cats.length === 0 ? <p className="py-6 text-center text-sm text-neutral-500">ไม่มีรายจ่ายในช่วงนี้</p> : (
           <>
             <div className="h-48"><ResponsiveContainer width="100%" height="100%">
-              <PieChart><Pie isAnimationActive={false} data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={fmtV} contentStyle={tip} /></PieChart>
+              <PieChart><Pie animationDuration={700} data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={fmtV} contentStyle={tip} /></PieChart>
             </ResponsiveContainer></div>
             <ul className="mt-2 space-y-2">
               {r.cats.map((c, i) => (

@@ -9,6 +9,7 @@ import { savingsBalance } from '../../lib/calc';
 import type { Bill, Budget, SavingsGoal, SavingsTx } from '../../lib/types';
 import { useSave } from './useSave';
 import { useUi } from '../../context/UiContext';
+import { WalletPicker, defaultWalletId, walletField } from '../WalletPicker';
 
 // ---------- เป้าหมายการออม ----------
 export function GoalForm({ open, onClose, initial, onDeleted }: { open: boolean; onClose: () => void; initial?: SavingsGoal | null; onDeleted?: () => void }) {
@@ -76,9 +77,11 @@ export function SavingsTxForm({ open, onClose, goal, initial, presetType = 'depo
   const [type, setType] = useState<'deposit' | 'withdraw'>(presetType);
   const [amount, setAmount] = useState(''), [when, setWhen] = useState(''), [note, setNote] = useState(''), [ref, setRef] = useState(uuid());
   const balance = savingsBalance(goal.id, data.savingsTx.filter((t) => t.id !== initial?.id));
+  const { walletReady } = useData();
+  const [wallet, setWallet] = useState('');
   useEffect(() => {
     if (!open) return;
-    setType(initial?.type ?? presetType); setAmount(initial ? String(initial.amount) : ''); setWhen(toLocalInput(initial?.occurred_at ?? new Date())); setNote(initial?.note ?? ''); setRef(uuid()); setErr(null);
+    setType(initial?.type ?? presetType); setAmount(initial ? String(initial.amount) : ''); setWhen(toLocalInput(initial?.occurred_at ?? new Date())); setNote(initial?.note ?? ''); setRef(uuid()); setErr(null); setWallet(initial?.wallet_id ?? defaultWalletId(data));
   }, [open, initial, presetType, setErr]);
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -87,7 +90,7 @@ export function SavingsTxForm({ open, onClose, goal, initial, presetType = 'depo
     if (type === 'withdraw' && a > balance) return setErr(`ถอนได้ไม่เกิน ${money(balance)} บาท`);
     const d = new Date(when);
     if (isNaN(d.getTime())) return setErr('กรุณาเลือกวันที่');
-    const row = { goal_id: goal.id, type, amount: a, occurred_at: d.toISOString(), note: note.trim() || null };
+    const row = { goal_id: goal.id, type, amount: a, occurred_at: d.toISOString(), note: note.trim() || null, ...walletField(walletReady, wallet) };
     const target = Number(goal.target_amount), after = balance + (type === 'deposit' ? a : -a);
     const beforeAll = savingsBalance(goal.id, data.savingsTx);
     if (await run(() => (initial ? update('savingsTx', initial.id, row) : create('savingsTx', { ...row, client_ref: ref })), type === 'deposit' ? 'บันทึกเงินออมแล้ว' : 'บันทึกการถอนแล้ว')) {
@@ -102,6 +105,7 @@ export function SavingsTxForm({ open, onClose, goal, initial, presetType = 'depo
         <p className="text-sm text-neutral-500">เงินออมในเป้าหมายนี้ {money(balance)} บาท</p>
         <Field label="จำนวนเงิน (บาท)"><MoneyInput value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
         <Field label="วันที่"><Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+        <WalletPicker value={wallet} onChange={setWallet} label={type === 'deposit' ? 'โอนออกจากบัญชี' : 'ถอนเข้าบัญชี'} />
         <Field label="หมายเหตุ"><Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
         <ErrorText>{err}</ErrorText>
         <div className="flex gap-2">

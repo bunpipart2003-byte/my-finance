@@ -6,11 +6,11 @@ import { useAuth } from './AuthContext';
 
 const EMPTY: AppData = {
   profile: null, incomeCategories: [], expenseCategories: [], transactions: [], debts: [], debtPayments: [],
-  savingsGoals: [], savingsTx: [], budgets: [], bills: [], notifications: [], gameEvents: [], installments: [], debtDocuments: [], quickEntries: [],
+  savingsGoals: [], savingsTx: [], budgets: [], bills: [], notifications: [], gameEvents: [], installments: [], debtDocuments: [], quickEntries: [], wallets: [], walletTransfers: [],
 };
 
 /** ตารางที่เพิ่มในอัปเดตครั้งที่ 2: ถ้ายังไม่ได้รัน migration_002.sql แอปยังใช้งานส่วนอื่นได้ */
-const OPTIONAL: DataKey[] = ['gameEvents', 'installments', 'debtDocuments', 'quickEntries'];
+const OPTIONAL: DataKey[] = ['gameEvents', 'installments', 'debtDocuments', 'quickEntries', 'wallets', 'walletTransfers'];
 
 const ORDER: Record<DataKey, [string, boolean]> = {
   incomeCategories: ['sort_order', true],
@@ -27,6 +27,8 @@ const ORDER: Record<DataKey, [string, boolean]> = {
   installments: ['no', true],
   debtDocuments: ['page_no', true],
   quickEntries: ['sort_order', true],
+  wallets: ['sort_order', true],
+  walletTransfers: ['occurred_at', false],
 };
 
 type Row = { id: string };
@@ -35,6 +37,8 @@ interface DataCtx {
   data: AppData;
   gameReady: boolean;
   quickReady: boolean;
+  /** รัน migration_005 แล้ว (มีตารางบัญชี) */
+  walletReady: boolean;
   /** ความคืบหน้าการโหลดจริง: จำนวนตารางที่โหลดเสร็จ / ทั้งหมด */
   progress: { done: number; total: number };
   loading: boolean;
@@ -56,13 +60,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [gameReady, setGameReady] = useState(true);
   const [quickReady, setQuickReady] = useState(true);
+  const [walletReady, setWalletReady] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 1 });
 
   const reload = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError(null);
-    let gameMissing = false, quickMissing = false;
+    let gameMissing = false, quickMissing = false, walletMissing = false;
     try {
       const keys = Object.keys(ORDER) as DataKey[];
       const total = keys.length + 1;
@@ -71,7 +76,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const tick = <T,>(p: PromiseLike<T>): Promise<T> => Promise.resolve(p).finally(() => setProgress({ done: ++done, total }));
       const [profileRes, ...lists] = await Promise.all([
         tick(supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()),
-        ...keys.map((k) => tick( (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { if (k === 'quickEntries') quickMissing = true; else gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])))),
+        ...keys.map((k) => tick( (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { if (k === 'quickEntries') quickMissing = true; else if (k === 'wallets' || k === 'walletTransfers') walletMissing = true; else gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])))),
       ]);
       if (profileRes.error) throw profileRes.error;
       let profile = profileRes.data as Profile | null;
@@ -82,9 +87,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
       const next = { ...EMPTY, profile } as AppData;
       keys.forEach((k, i) => ((next as unknown as Record<string, unknown>)[k] = lists[i]));
+      // ผู้ใช้ใหม่หลังรัน migration_005: สร้างบัญชีหลักให้ (ฐานข้อมูลกันซ้ำด้วย unique index)
+      if (!walletMissing && !next.wallets.some((w) => w.is_default)) {
+        const w = await supabase.from('wallets').insert({ name: 'บัญชีหลัก', kind: 'cash', is_default: true }).select().single();
+        if (!w.error && w.data) next.wallets = [w.data as AppData['wallets'][number], ...next.wallets];
+        else { const r = await supabase.from('wallets').select('*').order('sort_order'); if (r.data) next.wallets = r.data as AppData['wallets']; }
+      }
       setData(next);
       setGameReady(!gameMissing);
       setQuickReady(!quickMissing);
+      setWalletReady(!walletMissing);
     } catch (e) {
       setError(thaiError(e));
     } finally {
@@ -109,7 +121,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const setLocal = useCallback((key: DataKey, rows: Row[]) => setData((d) => ({ ...d, [key]: sortKey(key, rows) })), []);
 
   const value = useMemo<DataCtx>(() => ({
-    data, gameReady, quickReady, progress, loading, error, reload, setLocal,
+    data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal,
     async create<T extends Row>(key: DataKey, row: Record<string, unknown>) {
       const saved = await insertRow<T>(TABLES[key], row);
       setData((d) => ({ ...d, [key]: sortKey(key, [...(d[key] as Row[]).filter((r) => r.id !== saved.id), saved]) }));
@@ -137,7 +149,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       setData((d) => ({ ...d, profile: row as Profile }));
     },
-  }), [data, gameReady, quickReady, progress, loading, error, reload, setLocal]);
+  }), [data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

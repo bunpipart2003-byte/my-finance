@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
+import { FileSpreadsheet, FileText } from 'lucide-react';
+import { useUi } from '../context/UiContext';
+import { exportPdf, exportXlsx, type Table } from '../lib/export';
 import { useSearchParams } from 'react-router-dom';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { Card, Money, PageHeader, Progress, Stepper } from '../components/ui';
+import { Button, Card, Money, PageHeader, Progress, Stepper } from '../components/ui';
 import { Mascot, type Mood } from '../components/Mascot';
 import { CatIcon } from '../components/CatIcon';
 import { totals, txMonthKey } from '../lib/calc';
@@ -27,6 +30,8 @@ function monthStats(d: AppData, m: string) {
 /** สรุปเดือน: เทียบกับเดือนก่อน พร้อมคำพูดของน้องกล้า (คำนวณจากข้อมูลจริง ไม่บันทึกอะไร) */
 export function MonthSummary() {
   const { data } = useData();
+  const { toast } = useUi();
+  const [busy, setBusy] = useState<string | null>(null);
   const [q] = useSearchParams();
   const [m, setM] = useState(q.get('m') ?? shiftMonth(monthKey(new Date()), new Date().getDate() <= 7 ? -1 : 0));
   const cur = useMemo(() => monthStats(data, m), [data, m]);
@@ -39,6 +44,17 @@ export function MonthSummary() {
     : prev.expense > 0 && diffExp < 0 ? ['cheer', `ใช้จ่ายน้อยกว่าเดือนก่อน ${money(-diffExp)} บาท เก่งมาก!`]
     : cur.left > 0 ? ['happy', `เดือนนี้เหลือเงิน ${money(cur.left)} บาท`]
     : ['calm', 'เงินเข้ากับเงินออกเท่ากันพอดี'];
+
+  async function report(kind: 'pdf' | 'xlsx') {
+    setBusy(kind);
+    try {
+      const cats: Table = { title: 'รายจ่ายตามหมวด', headers: ['หมวด', 'เดือนนี้', 'เดือนก่อน'], rows: [...cur.cats.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, prev.cats.get(k) ?? 0]) };
+      const list: Table = { title: 'รายการทั้งหมด', headers: ['วันที่', 'ประเภท', 'หมวด', 'หมายเหตุ', 'จำนวนเงิน'], rows: [...cur.tx].sort((a, b) => a.occurred_at.localeCompare(b.occurred_at)).map((t) => [fmtDate(t.occurred_at), t.type === 'income' ? 'รายรับ' : 'รายจ่าย', catName(data, t), t.note ?? '', Number(t.amount)]) };
+      const sumRows: [string, string][] = [['รายรับ', money(cur.income)], ['รายจ่าย', money(cur.expense)], ['จ่ายหนี้', money(cur.debtPaid)], ['ออมเพิ่ม', money(cur.saved)], ['คงเหลือ', money(cur.left)]];
+      if (kind === 'pdf') await exportPdf(`สรุปการเงิน ${label}`, sumRows, [cats, list], `myfinance-${m}.pdf`);
+      else await exportXlsx([{ title: 'สรุป', headers: ['รายการ', 'จำนวนเงิน'], rows: sumRows }, cats, list], `myfinance-${m}.xlsx`);
+    } catch { toast('ส่งออกไม่สำเร็จ', 'err'); } finally { setBusy(null); }
+  }
 
   return (
     <div className="space-y-4">
@@ -80,6 +96,10 @@ export function MonthSummary() {
           </ul>
         </Card>
       )}
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="soft" disabled={!cur.tx.length} loading={busy === 'pdf'} onClick={() => report('pdf')}><FileText size={18} />รายงาน PDF</Button>
+        <Button variant="soft" disabled={!cur.tx.length} loading={busy === 'xlsx'} onClick={() => report('xlsx')}><FileSpreadsheet size={18} />Excel</Button>
+      </div>
       {cur.biggest && <Card><p className="text-sm text-neutral-500">รายจ่ายก้อนใหญ่สุด</p><p className="font-semibold">{catName(data, cur.biggest)}{cur.biggest.note ? ` · ${cur.biggest.note}` : ''}</p><p className="text-sm text-neutral-500"><Money value={cur.biggest.amount} /> บาท · {fmtDate(cur.biggest.occurred_at, { day: 'numeric', month: 'short' })}</p></Card>}
     </div>
   );
