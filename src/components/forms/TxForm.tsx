@@ -1,4 +1,3 @@
-import { lineAlert } from '../../lib/line';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { WalletPicker, defaultWalletId, walletField } from '../WalletPicker';
 import { txMonthKey } from '../../lib/calc';
@@ -154,7 +153,6 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
     }, initial ? 'แก้ไขรายการแล้ว' : `บันทึก${type === 'income' ? 'รายรับ' : 'รายจ่าย'} ${money(a)} บาทแล้ว`);
     if (ok) {
       onClose();
-      if (!initial) void lineAlert('tx', ref, `MY FINANCE\n${type === 'income' ? 'เงินเข้า' : 'เงินออก'} ${money(a)} บาท${note.trim() ? `\n${note.trim().slice(0, 80)}` : ''}`);
       // เตือนการใช้เงิน: รายจ่ายนี้ทำให้งบเดือนนั้นเกินหรือใกล้หมด
       if (type === 'expense' && !initial) {
         const m = txMonthKey(d.toISOString());

@@ -11,7 +11,7 @@ import { LockSettings } from '../components/LockSettings';
 import { NotifySettings } from '../components/NotifySettings';
 import { resetConfig, supabaseUrl, thaiError } from '../lib/supabase';
 import { saveFile } from '../lib/export';
-import { AppInfo, CloudBackup, LineSettings, ScreenGuardToggle } from '../components/PremiumSettings';
+import { AppInfo, ScreenGuardToggle } from '../components/PremiumSettings';
 import { makeBackup, restoreBackup } from '../services/backup';
 import { todayKey } from '../lib/format';
 import { nextOccurrence } from '../lib/calc';
@@ -106,10 +106,6 @@ export function Settings() {
         <LinkRow to="/summary" icon={<FileDown size={18} />} label="ส่งออกรายงาน PDF / Excel" />
         <LinkRow to="/audit" icon={<History size={18} />} label="ประวัติการแก้ไข" />
       </Section>
-
-      <CloudBackup />
-
-      <LineSettings />
 
       <AppInfo />
 

@@ -615,17 +615,3 @@ begin
   end if;
 end $$;
 
--- ===== migration_006: cloud backups bucket =====
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('backups', 'backups', false, 10485760, array['application/json'])
-on conflict (id) do nothing;
-
-drop policy if exists "backups own read" on storage.objects;
-drop policy if exists "backups own insert" on storage.objects;
-drop policy if exists "backups own delete" on storage.objects;
-create policy "backups own read" on storage.objects for select to authenticated
-  using (bucket_id = 'backups' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "backups own insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'backups' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "backups own delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'backups' and (storage.foldername(name))[1] = auth.uid()::text);
