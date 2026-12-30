@@ -1,85 +1,120 @@
 import { clsx } from '../lib/format';
 
-/** "กล้า" มาสคอตประจำ MY FINANCE: เมล็ดเงินสีมรกตที่งอกใบ ยิ่งออมยิ่งโต */
+/**
+ * "กล้า" มาสคอตประจำ MY FINANCE ตามรูปอ้างอิงของผู้ใช้:
+ * ตัวกลมสีขาว ต้นอ่อนสองใบบนหัว แก้มชมพู ถือกระเป๋าสตางค์สีเขียวเข้มที่มีรูปใบไม้
+ */
 export type Mood = 'happy' | 'cheer' | 'calm' | 'encourage' | 'sleepy' | 'worried';
 export const MASCOT_NAME = 'กล้า';
 
+const INK = '#0b2e1f';
+
 export function Mascot({ mood = 'happy', size = 96, className, still, wallet = true }: { mood?: Mood; size?: number; className?: string; still?: boolean; wallet?: boolean }) {
-  const armsUp = mood === 'cheer';
-  const wave = mood === 'encourage';
-  // ตำแหน่งมือขวา สำหรับถือกระเป๋าสตางค์
-  const hand = armsUp ? [108, 44] : wave ? [110, 48] : [106, 86];
+  const thumbs = mood === 'happy' || mood === 'encourage';
+  const armUp = mood === 'cheer';
   return (
-    <svg viewBox="-6 0 132 124" width={size} height={size * 124 / 132} className={clsx(!still && (mood === 'cheer' ? 'animate-wiggle' : 'animate-bob'), className)} role="img" aria-label={`${MASCOT_NAME} ${moodLabel[mood]}`}>
+    <svg viewBox="0 0 140 150" width={size} height={size * 150 / 140} className={clsx(!still && (mood === 'cheer' ? 'animate-wiggle' : 'animate-bob'), className)} role="img" aria-label={`${MASCOT_NAME} ${moodLabel[mood]}`}>
       <defs>
-        <radialGradient id="kla-body" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#34d399" /><stop offset="1" stopColor="#059669" /></radialGradient>
+        <radialGradient id="kla-body" cx="38%" cy="30%" r="75%"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f3f7f4" /><stop offset="1" stopColor="#dfe9e3" /></radialGradient>
+        <linearGradient id="kla-leaf-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9be15d" /><stop offset="1" stopColor="#4fb337" /></linearGradient>
+        <linearGradient id="kla-leaf-r" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a8e86a" /><stop offset="1" stopColor="#5cc23a" /></linearGradient>
+        <linearGradient id="kla-wallet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#14532d" /><stop offset="1" stopColor="#0b3b22" /></linearGradient>
       </defs>
-      {/* เงา */}
-      <ellipse cx="60" cy="118" rx="30" ry="4.5" fill="#000" opacity=".08" />
-      {/* ใบ */}
-      <g transform={mood === 'sleepy' ? 'rotate(18 60 30)' : mood === 'worried' ? 'rotate(-10 60 30)' : undefined}>
-        <path d="M60 30 C60 22 59 16 60 10" stroke="#047857" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-        <path d="M60 14 C50 4 38 6 34 12 C42 20 54 20 60 14Z" fill="#10b981" />
-        <path d="M60 12 C68 0 82 0 87 6 C80 16 66 18 60 12Z" fill="#34d399" />
+      <ellipse cx="70" cy="145" rx="32" ry="4" fill="#000" opacity=".1" />
+
+      {/* เท้า */}
+      <ellipse cx="55" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+      <ellipse cx="85" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+
+      {/* ต้นอ่อน */}
+      <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }} transform={mood === 'sleepy' ? 'rotate(14 70 38)' : mood === 'worried' ? 'rotate(-8 70 38)' : undefined}>
+        <path d="M70 40 C70 32 69 27 70 22" stroke="#4fb337" strokeWidth="4" strokeLinecap="round" fill="none" />
+        <path d="M69 25 C58 10 40 9 33 16 C42 28 60 30 69 25Z" fill="url(#kla-leaf-l)" />
+        <path d="M71 23 C80 6 100 4 107 12 C99 26 80 29 71 23Z" fill="url(#kla-leaf-r)" />
       </g>
-      {/* แขน */}
-      {armsUp ? (
-        <g stroke="#059669" strokeWidth="8" strokeLinecap="round"><path d="M24 64 L12 44" /><path d="M96 64 L108 44" /></g>
-      ) : wave ? (
-        <g stroke="#059669" strokeWidth="8" strokeLinecap="round"><path d="M24 72 L14 84" /><path d="M96 64 L110 48" /></g>
+
+      {/* แขนขวา */}
+      {armUp ? (
+        <g><path d="M108 82 Q120 66 118 54" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" /><circle cx="118" cy="52" r="7.5" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" /></g>
+      ) : thumbs ? (
+        <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }}>
+          <path d="M108 100 Q118 96 120 88" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
+          <rect x="112" y="80" width="15" height="14" rx="6" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+          <rect x="116" y="68" width="7" height="15" rx="3.5" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+        </g>
       ) : (
-        <g stroke="#059669" strokeWidth="8" strokeLinecap="round"><path d="M24 72 L14 86" /><path d="M96 72 L106 86" /></g>
+        <path d="M108 100 Q118 110 116 120" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
       )}
+
       {/* ตัว */}
-      <ellipse cx="60" cy="72" rx="40" ry="42" fill="url(#kla-body)" />
-      <ellipse cx="60" cy="94" rx="22" ry="16" fill="#fef9ec" />
-      <text x="60" y="101" textAnchor="middle" fontSize="16" fontWeight="800" fill="#10b981" fontFamily="Nunito, sans-serif">฿</text>
-      {/* แก้ม */}
-      <ellipse cx="34" cy="70" rx="6" ry="4" fill="#fda4af" opacity=".8" />
-      <ellipse cx="86" cy="70" rx="6" ry="4" fill="#fda4af" opacity=".8" />
+      <ellipse cx="70" cy="86" rx="45" ry="49" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.5" />
+      <ellipse cx="46" cy="94" rx="8" ry="5" fill="#fda4af" opacity=".75" />
+      <ellipse cx="94" cy="94" rx="8" ry="5" fill="#fda4af" opacity=".75" />
       <Face mood={mood} />
-      {wallet && <Wallet x={hand[0]} y={hand[1]} still={still} />}
-      {mood === 'cheer' && <g fill="#f59e0b"><path d="M16 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" /><path d="M102 18 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" /></g>}
-      {mood === 'sleepy' && <text x="96" y="34" fontSize="14" fontWeight="800" fill="#0ea5e9" fontFamily="Nunito, sans-serif">z</text>}
-      {mood === 'worried' && <path d="M94 46 c-3 5 -3 8 0 9 c3 -1 3 -4 0 -9z" fill="#38bdf8" />}
+      {wallet && <Wallet still={still} />}
+      {!wallet && <path d="M32 100 Q22 110 24 120" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />}
+
+      {mood === 'cheer' && <g fill="#fbbf24"><path d="M18 30 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" /><path d="M124 24 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8z" /></g>}
+      {mood === 'sleepy' && <text x="108" y="44" fontSize="15" fontWeight="800" fill="#38bdf8" fontFamily="Nunito, sans-serif">z</text>}
+      {mood === 'worried' && <path d="M106 56 c-3.5 6 -3.5 9.5 0 10.5 c3.5 -1 3.5 -4.5 0 -10.5z" fill="#7dd3fc" />}
     </svg>
   );
 }
 
-function Face({ mood }: { mood: Mood }) {
-  const eye = (x: number) => <g key={x} className="origin-center animate-blink" style={{ transformBox: 'fill-box' }}><ellipse cx={x} cy="59" rx="5" ry="6" fill="#0f172a" /><circle cx={x + 1.6} cy="57.6" r="1.7" fill="#fff" /></g>;
-  switch (mood) {
-    case 'cheer':
-      return <g stroke="#0f172a" strokeWidth="3.2" strokeLinecap="round" fill="none"><path d="M42 61 q6 -7 12 0" /><path d="M66 61 q6 -7 12 0" /><path d="M50 70 q10 12 20 0 z" fill="#0f172a" /></g>;
-    case 'sleepy':
-      return <g stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none"><path d="M42 61 q6 4 12 0" /><path d="M66 61 q6 4 12 0" /><path d="M56 73 q4 2 8 0" /></g>;
-    case 'worried':
-      return <g>{eye(48)}{eye(72)}<g stroke="#0f172a" strokeWidth="2.6" strokeLinecap="round" fill="none"><path d="M41 52 l11 -4" /><path d="M79 52 l-11 -4" /></g><ellipse cx="60" cy="75" rx="4" ry="3.4" fill="#0f172a" /></g>;
-    case 'encourage':
-      return <g>{eye(48)}{eye(72)}<path d="M49 70 q11 11 22 0" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none" /></g>;
-    case 'calm':
-      return <g>{eye(48)}{eye(72)}<path d="M53 72 q7 5 14 0" stroke="#0f172a" strokeWidth="2.8" strokeLinecap="round" fill="none" /></g>;
-    default:
-      return <g>{eye(48)}{eye(72)}<path d="M50 70 q10 10 20 0" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" fill="none" /></g>;
-  }
-}
-
-/** กระเป๋าสตางค์ในมือ มีเหรียญโผล่ ขยับเบา ๆ */
-function Wallet({ x, y, still }: { x: number; y: number; still?: boolean }) {
+function Eye({ x }: { x: number }) {
   return (
-    <g transform={`translate(${x - 4} ${y - 9})`}>
-      <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '20% 80%' }}>
-        <circle cx="13" cy="1" r="5" fill="#fbbf24" stroke="#d97706" strokeWidth="1.2" />
-        <rect x="0" y="2" width="24" height="17" rx="4.5" fill="#92400e" />
-        <rect x="0" y="2" width="24" height="6" rx="3" fill="#b45309" />
-        <rect x="15" y="8.5" width="10" height="6.5" rx="2.5" fill="#78350f" />
-        <circle cx="19.5" cy="11.7" r="1.6" fill="#fcd34d" />
-      </g>
+    <g className="origin-center animate-blink" style={{ transformBox: 'fill-box' }}>
+      <ellipse cx={x} cy="78" rx="7.5" ry="9" fill={INK} />
+      <circle cx={x + 2.6} cy="74.5" r="2.6" fill="#fff" />
+      <circle cx={x - 2.4} cy="81.5" r="1.1" fill="#fff" opacity=".7" />
     </g>
   );
 }
 
-const moodLabel: Record<Mood, string> = { happy: 'ยิ้ม', cheer: 'ดีใจ', calm: 'สบาย ๆ', encourage: 'ให้กำลังใจ', sleepy: 'ง่วง', worried: 'กังวล' };
+function Face({ mood }: { mood: Mood }) {
+  const open = (w: number) => (
+    <g>
+      <path d={`M${70 - w} 89 C${70 - w} ${89 + 1.5 * w} ${70 + w} ${89 + 1.5 * w} ${70 + w} 89 Q70 86.5 ${70 - w} 89Z`} fill="#be123c" />
+      <ellipse cx="70" cy={89 + 1.05 * w} rx={w * 0.55} ry={w * 0.32} fill="#fb7185" />
+    </g>
+  );
+  const s = { stroke: INK, strokeWidth: 3, strokeLinecap: 'round' as const, fill: 'none' };
+  switch (mood) {
+    case 'cheer':
+      return <g><Eye x={55} /><path d="M78 79 q7 -8 14 0" {...s} />{open(10)}</g>;
+    case 'happy':
+      return <g><Eye x={55} /><Eye x={85} />{open(8)}</g>;
+    case 'encourage':
+      return <g><Eye x={55} /><Eye x={85} /><path d="M60 91 q10 9 20 0" {...s} /></g>;
+    case 'calm':
+      return <g><Eye x={55} /><Eye x={85} /><path d="M63 92 q7 5 14 0" {...s} strokeWidth={2.6} /></g>;
+    case 'sleepy':
+      return <g><path d="M48 80 q7 4 14 0" {...s} /><path d="M78 80 q7 4 14 0" {...s} /><path d="M66 93 q4 2 8 0" {...s} strokeWidth={2.4} /></g>;
+    case 'worried':
+      return <g><Eye x={55} /><Eye x={85} /><path d="M46 66 l12 -4" {...s} strokeWidth={2.6} /><path d="M94 66 l-12 -4" {...s} strokeWidth={2.6} /><ellipse cx="70" cy="95" rx="4.5" ry="4" fill={INK} /></g>;
+  }
+}
+
+/** กระเป๋าสตางค์สีเขียวเข้มลายใบไม้ ถือไว้ด้านหน้า ขยับเบา ๆ */
+function Wallet({ still }: { still?: boolean }) {
+  return (
+    <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '20% 80%' }}>
+      <g transform="rotate(-8 60 116)">
+        <rect x="34" y="100" width="50" height="34" rx="7" fill="url(#kla-wallet)" />
+        <rect x="37.5" y="103.5" width="43" height="27" rx="5" fill="none" stroke="#2f8f57" strokeWidth="1.2" strokeDasharray="2.5 2" />
+        <rect x="74" y="108" width="14" height="14" rx="4" fill="#14532d" />
+        <circle cx="80" cy="115" r="2" fill="#4ade80" />
+        <path d="M56 125 C50 119 52 110 61 108 C64 115 62 122 56 125Z" fill="#4ade80" />
+        <path d="M57 124 C59 118 62 114 66 111 C67 118 63 123 57 124Z" fill="#22c55e" />
+      </g>
+      {/* มือซ้ายจับกระเป๋า */}
+      <path d="M32 98 Q24 108 32 118" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
+      <circle cx="35" cy="120" r="7" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+    </g>
+  );
+}
+
+const moodLabel: Record<Mood, string> = { happy: 'ยิ้มชูนิ้วโป้ง', cheer: 'ดีใจ', calm: 'สบาย ๆ', encourage: 'ให้กำลังใจ', sleepy: 'ง่วง', worried: 'กังวล' };
 
 /** มาสคอตพร้อมกล่องคำพูด */
 export function MascotSay({ mood, children, size = 72, className }: { mood: Mood; children: React.ReactNode; size?: number; className?: string }) {
