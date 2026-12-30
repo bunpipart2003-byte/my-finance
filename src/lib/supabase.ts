@@ -17,6 +17,26 @@ const config = readConfig();
 export const supabaseConfigured = Boolean(config);
 export const supabaseUrl = config?.url ?? '';
 
+/** เวอร์ชันเว็บ (GitHub Pages) สำหรับเปิดบนคอมพิวเตอร์ */
+export const WEB_URL = 'https://bunpipart2003-byte.github.io/my-finance/';
+const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** ลิงก์เปิดบนคอมพิวเตอร์ พร้อมที่อยู่ฐานข้อมูลและ anon key (ไม่มีรหัสผ่าน ต้องเข้าสู่ระบบเองอีกครั้ง) */
+export function computerLink(): string {
+  return config ? `${WEB_URL}?cfg=${b64url(JSON.stringify({ u: config.url, k: config.key }))}` : WEB_URL;
+}
+/** ค่าที่มากับลิงก์ ?cfg= (ยังไม่บันทึก ให้ผู้ใช้กดยืนยันในหน้าเชื่อมต่อก่อน) */
+export function linkedConfig(): SupaConfig | null {
+  try {
+    const raw = new URLSearchParams(location.search).get('cfg');
+    if (!raw) return null;
+    const j = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/'))))) as { u?: unknown; k?: unknown };
+    return typeof j.u === 'string' && typeof j.k === 'string' ? { url: j.u, key: j.k } : null;
+  } catch { return null; }
+}
+export function clearLinkedConfig() {
+  try { if (location.search) history.replaceState(null, '', location.pathname + location.hash); } catch { /* ignore */ }
+}
+
 export const supabase = createClient(config?.url || 'https://invalid.supabase.co', config?.key || 'missing-key', {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });

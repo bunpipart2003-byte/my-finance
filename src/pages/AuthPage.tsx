@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { checkConfig, saveConfig, testConfig, thaiError } from '../lib/supabase';
+import { checkConfig, clearLinkedConfig, linkedConfig, normalizeUrl, saveConfig, testConfig, thaiError } from '../lib/supabase';
 import { Button, ErrorText, Field, Input, Seg } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 import { MediaLayer } from '../components/Media';
@@ -65,8 +65,10 @@ export function AuthPage() {
 }
 
 export function SetupNeeded() {
-  const [url, setUrl] = useState(''), [key, setKey] = useState('');
+  const [linked] = useState(() => { const c = linkedConfig(); clearLinkedConfig(); return c && !checkConfig(c.url, c.key) ? c : null; });
+  const [url, setUrl] = useState(linked?.url ?? ''), [key, setKey] = useState(linked?.key ?? '');
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
+  const host = (() => { try { return new URL(normalizeUrl(url) ?? '').host; } catch { return ''; } })();
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr(null);
@@ -90,6 +92,7 @@ export function SetupNeeded() {
           <h1 className="text-2xl font-bold">เชื่อมฐานข้อมูล Supabase</h1>
           <p className="text-sm text-neutral-400">ทำครั้งเดียว คัดลอกสองค่านี้จาก Supabase เมนู Project Settings แล้วเลือก API หรือ API Keys</p>
         </div>
+        {linked && host && <p className="mb-4 rounded-2xl bg-brand-500/15 p-3 text-sm text-brand-100 ring-1 ring-brand-400/30">กรอกให้จากลิงก์แล้ว จะเชื่อมกับฐานข้อมูล <b className="break-all">{host}</b> ถ้าเป็นของคุณ กดเชื่อมต่อได้เลย ถ้าไม่รู้จัก อย่ากด</p>}
         <form onSubmit={submit} className="space-y-4">
           <Field label="Project URL"><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://xxxx.supabase.co" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></Field>
           <Field label="anon public key หรือ publishable key"><Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="eyJ... หรือ sb_publishable_..." autoCapitalize="off" autoCorrect="off" spellCheck={false} /></Field>

@@ -11,7 +11,7 @@ import { LockSettings } from '../components/LockSettings';
 import { NotifySettings } from '../components/NotifySettings';
 import { resetConfig, supabaseUrl, thaiError } from '../lib/supabase';
 import { saveFile } from '../lib/export';
-import { AppInfo, ScreenGuardToggle } from '../components/PremiumSettings';
+import { AppInfo, ComputerLink, ScreenGuardToggle } from '../components/PremiumSettings';
 import { makeBackup, restoreBackup } from '../services/backup';
 import { todayKey } from '../lib/format';
 import { nextOccurrence } from '../lib/calc';
@@ -91,6 +91,7 @@ export function Settings() {
         <Toggle label="ซ่อนยอดทุกครั้งที่เปิดแอป" hint="เปิดแอปมาจะซ่อนยอดไว้ก่อน แตะรูปตาที่หน้าแรกเพื่อดู" checked={hideOnOpen} onChange={async (v) => { setHideOnOpen(v); await sset('hide_on_open', v ? '1' : '0'); }} />
         <LockSettings />
         <ScreenGuardToggle />
+        <ComputerLink />
       </Section>
 
       <Section icon={<Database size={18} />} title="ข้อมูล">
