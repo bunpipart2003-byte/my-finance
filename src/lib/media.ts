@@ -53,15 +53,18 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
   return new Promise((res, rej) => { const t = db.transaction(STORE, mode); const q = fn(t.objectStore(STORE)); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
 }
 export const kindOf = (type: string): Kind | null => (/^image\/(png|jpeg|webp|gif)$/.test(type) ? 'image' : /^video\/(mp4|webm|quicktime)$/.test(type) ? 'video' : null);
+const EXT: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+/** บางเครื่องไม่บอกชนิดไฟล์ ให้ดูจากนามสกุลแทน */
+export const typeOf = (f: { type: string; name?: string }) => (kindOf(f.type) ? f.type : EXT[(f.name ?? '').split('.').pop()?.toLowerCase() ?? ''] ?? f.type);
 export function checkFile(f: File): Kind {
-  const k = kindOf(f.type);
+  const k = kindOf(typeOf(f));
   if (!k) throw new Error('รองรับรูป PNG, JPG, WebP, GIF และวิดีโอ MP4, WebM, MOV');
   if (k === 'image' && f.size > IMAX) throw new Error('รูปใหญ่เกิน 15 MB');
   if (k === 'video' && f.size > VMAX) throw new Error('วิดีโอใหญ่เกิน 60 MB');
   return k;
 }
 export async function getMedia(id: string): Promise<Blob | null> { try { return (await tx<Blob | undefined>('readonly', (s) => s.get(slotDef(id).key))) ?? null; } catch { return null; } }
-export async function putMedia(id: string, f: File): Promise<void> { checkFile(f); await tx('readwrite', (s) => s.put(f.slice(0, f.size, f.type), slotDef(id).key)); }
+export async function putMedia(id: string, f: File): Promise<void> { checkFile(f); await tx('readwrite', (s) => s.put(f.slice(0, f.size, typeOf(f)), slotDef(id).key)); }
 export async function delMedia(id: string): Promise<void> { await tx('readwrite', (s) => s.delete(slotDef(id).key)); }
 
 const PK = 'mf_media_prefs';

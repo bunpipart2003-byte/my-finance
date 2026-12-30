@@ -4,7 +4,7 @@ import { Button, Seg, Sheet } from './ui';
 import { MediaLayer, MediaView } from './Media';
 import { useMedia, type Item } from '../context/MediaContext';
 import { useUi } from '../context/UiContext';
-import { checkFile, slotDef, type Prefs } from '../lib/media';
+import { checkFile, slotDef, typeOf, type Prefs } from '../lib/media';
 import { clsx } from '../lib/format';
 
 const DARK = new Set(['lock', 'auth', 'splash', 'home_hero']);
@@ -71,7 +71,7 @@ export function MediaEditorSheet({ id, onClose }: { id: string | null; onClose: 
   const set = (p: Partial<Prefs>) => setPrefs({ ...prefs, ...p });
   const pick = (f?: File) => {
     if (!f) return;
-    try { const k = checkFile(f); setFile(f); setDraftItem({ url: URL.createObjectURL(f), kind: k }); set({ on: true }); }
+    try { const k = checkFile(f); setFile(f); setDraftItem({ url: URL.createObjectURL(f.slice(0, f.size, typeOf(f))), kind: k }); set({ on: true }); }
     catch (e) { toast(e instanceof Error ? e.message : 'ใช้ไฟล์นี้ไม่ได้', 'err'); }
   };
   async function apply() {
@@ -89,7 +89,7 @@ export function MediaEditorSheet({ id, onClose }: { id: string | null; onClose: 
           <Button variant="ghost" className="flex-1" onClick={() => fileRef.current?.click()}><ImagePlus size={17} />{item ? 'เปลี่ยนรูปหรือวิดีโอ' : 'เลือกรูปหรือวิดีโอ'}</Button>
           {m.items[id] && !draftItem && <Button variant="danger" className="px-3" aria-label={`ลบสื่อของ${d.label}`} onClick={async () => { await m.remove(id); toast('ลบแล้ว'); }}><Trash2 size={17} /></Button>}
         </div>
-        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         {item && (<>
           <div className="flex items-center justify-between"><span className="text-sm font-semibold">แสดงผล</span><Switch on={prefs.on} onChange={(on) => set({ on })} label={`เปิด${d.label}`} /></div>
           <Slider label="ความชัด" value={prefs.opacity} min={5} max={100} unit="%" onChange={(opacity) => set({ opacity })} />

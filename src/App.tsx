@@ -1,7 +1,7 @@
 import { MediaPage } from './pages/MediaPage';
 import { MediaProvider } from './context/MediaContext';
 import { useEffect, useRef, useState } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { UiProvider } from './context/UiContext';
@@ -11,7 +11,7 @@ import { Splash } from './components/Splash';
 import { supabaseConfigured } from './lib/supabase';
 import { syncNotifications } from './lib/notify';
 import { Layout } from './components/Layout';
-import { Button, Skeleton, Spinner } from './components/ui';
+import { Button, Skeleton, Spinner, closeTopSheet } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
 import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget, sget } from './lib/security';
@@ -56,6 +56,27 @@ function useTheme() {
     } catch { return; }
     saveTheme(DEFAULT_THEME); saveMode(DEFAULT_MODE);
   }, []);
+}
+
+/** ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่างที่เปิดอยู่ก่อน ถ้าไม่มีให้ย้อนหน้า ถ้าอยู่หน้าหลักหรือหน้า PIN ให้พับแอปไว้ (ไม่ปิดแอป ไม่ข้ามหน้า PIN) */
+function BackHandler({ locked }: { locked: boolean }) {
+  const nav = useNavigate();
+  const loc = useLocation();
+  const st = useRef({ locked, path: loc.pathname });
+  st.current = { locked, path: loc.pathname };
+  useEffect(() => { if (locked) document.body.dataset.locked = '1'; else delete document.body.dataset.locked; }, [locked]);
+  useEffect(() => {
+    if (!isNative) return;
+    let sub: { remove: () => void } | undefined;
+    void CapApp.addListener('backButton', () => {
+      if (st.current.locked) { void CapApp.minimizeApp(); return; }
+      if (closeTopSheet()) return;
+      if (st.current.path === '/' || st.current.path === '') void CapApp.minimizeApp();
+      else nav(-1);
+    }).then((h) => { sub = h; });
+    return () => sub?.remove();
+  }, [nav]);
+  return null;
 }
 
 function Shell() {
@@ -132,6 +153,7 @@ function Shell() {
   // หน้าล็อกวางทับหน้าเดิม เพื่อให้สิ่งที่กรอกค้างไว้ (เช่น ระหว่างสแกนเอกสาร) ไม่หายหลังปลดล็อก
   return (
     <>
+    <BackHandler locked={!!(hasPin && locked)} />
     {hasPin && locked && <LockScreen onUnlock={() => setLocked(false)} autoBio={splash.finished} />}
     {hasPin && !locked && cover && <div className="fixed inset-0 z-[85] grid place-items-center bg-brand-900" aria-hidden="true"><span className="font-round text-xl font-semibold text-white">MY FINANCE</span></div>}
     <div aria-hidden={hasPin && locked ? true : undefined} {...(hasPin && locked ? { inert: '' } : {})}><Routes>

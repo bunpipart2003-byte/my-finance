@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { clsx, money } from '../lib/format';
@@ -75,30 +76,52 @@ export const Select = ({ className, children, ...p }: SelectHTMLAttributes<HTMLS
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={clsx(inputCls, 'h-20 py-3', className)} />;
 export const MoneyInput = (p: InputHTMLAttributes<HTMLInputElement>) => <Input inputMode="decimal" autoComplete="off" placeholder="0.00" {...p} className="h-14 text-2xl font-bold" />;
 
+/** หน้าต่างที่เปิดอยู่ (ซ้อนกันได้) ให้ปุ่มย้อนกลับของมือถือปิดอันบนสุดก่อน */
+const sheetStack: { close: () => void }[] = [];
+let lockCount = 0;
+export function closeTopSheet(): boolean { const t = sheetStack[sheetStack.length - 1]; if (!t) return false; t.close(); return true; }
+
+/** หน้าต่างเลื่อนขึ้นจากล่าง: วาดไว้ที่ body โดยตรง จึงลอยเหนือทุกอย่าง (รวมแถบเมนูล่าง) ไม่ถูกขังในกรอบหน้า
+ *  เลื่อนดูได้ทั้งแผ่น เว้นขอบจอด้านล่าง และเลื่อนช่องที่กำลังพิมพ์ขึ้นมาให้เห็นเมื่อคีย์บอร์ดเปิด */
 export function Sheet({ open, onClose, title, children, top }: { open: boolean; onClose: () => void; title: string; children: ReactNode; top?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const entry = { close: () => closeRef.current() };
+    sheetStack.push(entry);
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && sheetStack[sheetStack.length - 1] === entry) closeRef.current(); };
+    const focus = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320);
+    };
+    const el = ref.current;
     document.addEventListener('keydown', k);
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  }, [open, onClose]);
+    el?.addEventListener('focusin', focus);
+    if (lockCount++ === 0) document.body.style.overflow = 'hidden';
+    return () => {
+      const i = sheetStack.indexOf(entry); if (i >= 0) sheetStack.splice(i, 1);
+      document.removeEventListener('keydown', k);
+      el?.removeEventListener('focusin', focus);
+      if (--lockCount <= 0) { lockCount = 0; document.body.style.overflow = ''; }
+    };
+  }, [open]);
   if (!open) return null;
-  return (
-    <div className={clsx('fixed inset-0 flex items-end', top ? 'z-[90]' : 'z-50', ' justify-center bg-black/40 backdrop-blur-[2px] sm:items-center')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] dark:bg-ink-850 sm:rounded-3xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="ปิด"><X size={20} /></button>
+  return createPortal(
+    <div className={clsx('sheet-layer fixed inset-0 flex items-end justify-center bg-black/45 sm:items-center', top ? 'sheet-top z-[90]' : 'z-50')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} style={{ maxHeight: "92dvh" }} className="max-h-[92vh] w-full max-w-lg animate-rise overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white sm:rounded-3xl">
+        <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between bg-inherit px-5 pb-2 pt-5">
+          <h2 className="min-w-0 truncate text-xl font-bold">{title}</h2>
+          <button onClick={onClose} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="ปิด"><X size={20} /></button>
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
-/** โครงโหลด: แถบเทาวิ่งแทนวงหมุน ให้เห็นรูปร่างหน้าก่อนข้อมูลมา */
 export function Skeleton({ className }: { className?: string }) {
   return <div className={clsx('relative overflow-hidden rounded-2xl bg-black/[.06] dark:bg-white/[.07]', className)}><div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/10" /></div>;
 }
