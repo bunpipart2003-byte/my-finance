@@ -3,8 +3,9 @@ import { Button, ConfirmButton, ErrorText, Field, Input, MoneyInput, Select, She
 import { useData } from '../../context/DataContext';
 import { money, parseAmount, round2, todayKey, toLocalInput, uuid } from '../../lib/format';
 import { debtStats } from '../../lib/calc';
-import type { Debt, DebtPayment } from '../../lib/types';
+import type { Debt, DebtInstallment, DebtPayment } from '../../lib/types';
 import { useSave } from './useSave';
+import { useUi } from '../../context/UiContext';
 
 import { DEBT_TYPES_LIST } from '../../lib/debtTypes';
 
@@ -77,8 +78,9 @@ export function DebtForm({ open, onClose, initial, onDeleted }: { open: boolean;
   );
 }
 
-export function PaymentForm({ open, onClose, debt, initial }: { open: boolean; onClose: () => void; debt: Debt; initial?: DebtPayment | null }) {
+export function PaymentForm({ open, onClose, debt, initial, installment }: { open: boolean; onClose: () => void; debt: Debt; initial?: DebtPayment | null; installment?: DebtInstallment | null }) {
   const { data, create, update, remove } = useData();
+  const { celebrate } = useUi();
   const { busy, err, setErr, run } = useSave();
   const [amount, setAmount] = useState('');
   const [interest, setInterest] = useState('');
@@ -91,14 +93,16 @@ export function PaymentForm({ open, onClose, debt, initial }: { open: boolean; o
     if (!open) return;
     const s = debtStats(debt, data.debtPayments.filter((p) => p.id !== initial?.id));
     const suggest = Number(debt.monthly_payment) ? Math.min(Number(debt.monthly_payment), round2(s.remaining + s.monthlyInterest)) : 0;
-    setAmount(initial ? String(initial.amount) : suggest ? String(suggest) : '');
-    setInterest(initial ? String(initial.interest_amount || '') : s.monthlyInterest ? String(s.monthlyInterest) : '');
+    // จ่ายตามงวดในตารางผ่อน: ใช้ยอดตามเอกสาร ไม่คำนวณประมาณ
+    const instTotal = installment ? (installment.total ?? (installment.principal !== null && installment.interest !== null ? round2(Number(installment.principal) + Number(installment.interest)) : null)) : null;
+    setAmount(initial ? String(initial.amount) : instTotal !== null ? String(instTotal) : suggest ? String(suggest) : '');
+    setInterest(initial ? String(initial.interest_amount || '') : installment ? (installment.interest !== null ? String(installment.interest) : '') : s.monthlyInterest ? String(s.monthlyInterest) : '');
     setWhen(toLocalInput(initial?.paid_at ?? new Date()));
     setNote(initial?.note ?? '');
     setRef(uuid());
     setErr(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initial, debt.id]);
+  }, [open, initial, debt.id, installment?.id]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -108,13 +112,21 @@ export function PaymentForm({ open, onClose, debt, initial }: { open: boolean; o
     if (round2(a - i) > st.remaining + 0.009) return setErr(`เงินต้นที่ชำระเกินหนี้คงเหลือ (${money(st.remaining)} บาท)`);
     const d = new Date(when);
     if (isNaN(d.getTime())) return setErr('กรุณาเลือกวันที่');
-    const row = { debt_id: debt.id, amount: a, interest_amount: i, paid_at: d.toISOString(), note: note.trim() || null };
+    const row: Record<string, unknown> = { debt_id: debt.id, amount: a, interest_amount: i, paid_at: d.toISOString(), note: note.trim() || null };
+    if (installment && !initial) row.installment_id = installment.id;
+    const closing = st.remaining > 0 && round2(st.remaining - (a - i)) <= 0;
     const ok = await run(() => (initial ? update('debtPayments', initial.id, row) : create('debtPayments', { ...row, client_ref: ref })), initial ? 'แก้ไขการชำระแล้ว' : 'บันทึกการชำระหนี้แล้ว');
-    if (ok) onClose();
+    if (ok) {
+      onClose();
+      if (closing) {
+        const others = data.debts.filter((x) => x.id !== debt.id).every((x) => debtStats(x, data.debtPayments).remaining <= 0);
+        celebrate({ kind: 'big', title: others ? 'DEBT FREE!' : 'ปิดหนี้สำเร็จ!', text: others ? 'ปลดหนี้ครบทุกก้อนแล้ว ยินดีด้วย!' : `ปิดหนี้ "${debt.creditor_name}" เรียบร้อย` });
+      }
+    }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={initial ? 'แก้ไขการชำระ' : `ชำระหนี้ ${debt.creditor_name}`}>
+    <Sheet open={open} onClose={onClose} title={initial ? 'แก้ไขการชำระ' : installment ? `ชำระงวดที่ ${installment.no}` : `ชำระหนี้ ${debt.creditor_name}`}>
       <form onSubmit={submit} className="space-y-4">
         <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:bg-brand-900/50 dark:text-brand-100">หนี้คงเหลือ {money(st.remaining)} บาท{st.monthlyInterest ? ` · ดอกเบี้ยเดือนนี้ประมาณ ${money(st.monthlyInterest)} บาท` : ''}</p>
         <Field label="ยอดที่ชำระ (บาท)"><MoneyInput value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>

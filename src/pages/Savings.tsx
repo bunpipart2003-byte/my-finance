@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pencil, PiggyBank } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { Button, Card, Empty, Fab, Money, PageHeader, Progress } from '../components/ui';
+import { Button, Card, Empty, Fab, Money, PageHeader, Ring, type Glow } from '../components/ui';
+
+const GC: Glow[] = ['cyan', 'purple', 'pink', 'yellow', 'green'];
 import { GoalForm, SavingsTxForm } from '../components/forms/OtherForms';
 import { savingsBalance, savingsTotal } from '../lib/calc';
 import { fmtDate, fmtDateTime, money } from '../lib/format';
@@ -16,23 +18,31 @@ export function Savings() {
   const target = data.savingsGoals.reduce((a, g) => a + Number(g.target_amount), 0);
   return (
     <div>
-      <PageHeader title="เงินออม" back />
-      <section className="mb-4 rounded-[28px] bg-[#13304d] p-5 text-white">
-        <p className="text-sm text-sky-100/80">เงินออมสะสม (บาท)</p>
-        <p className="text-4xl font-bold"><Money value={total} /></p>
-        {target > 0 && <><div className="mt-4"><Progress value={(total / target) * 100} /></div><p className="mt-2 text-sm text-sky-100/80">{Math.round((total / target) * 100)}% ของเป้าหมายรวม <Money value={target} /> บาท</p></>}
-      </section>
+      <PageHeader title="เป้าหมายการออม" />
+      <Card glow="cyan" className="mb-4">
+        <div className="flex items-center gap-4">
+          <Ring pct={target > 0 ? (total / target) * 100 : 0} size={104} color="cyan"><b className="font-game text-xl">{target > 0 ? Math.round(Math.min(100, (total / target) * 100)) : 0}%</b></Ring>
+          <div className="min-w-0">
+            <p className="text-sm text-neutral-500">เงินออมสะสม (บาท)</p>
+            <p className="font-game text-3xl font-extrabold text-neon-cyan [text-shadow:0_0_16px_rgba(45,226,255,.6)]"><Money value={total} animate /></p>
+            {target > 0 && <p className="text-xs text-neutral-500">จากเป้าหมายรวม <Money value={target} /> บาท</p>}
+          </div>
+        </div>
+      </Card>
       {data.savingsGoals.length === 0 ? (
         <Empty icon={<PiggyBank size={40} />} title="ยังไม่มีเป้าหมายการออม" text="ตั้งเป้าหมาย แล้วบันทึกเงินที่ออมได้แต่ละครั้ง" action={<Button onClick={() => setForm(true)}>สร้างเป้าหมาย</Button>} />
       ) : (
         <div className="space-y-3">
-          {data.savingsGoals.map((g) => {
+          {data.savingsGoals.map((g, i) => {
             const bal = savingsBalance(g.id, data.savingsTx), pct = (bal / Number(g.target_amount)) * 100;
             return (
-              <Card key={g.id} onClick={() => nav(`/savings/${g.id}`)}>
-                <div className="flex justify-between gap-2"><p className="font-semibold">{g.name}</p><span className="text-sm font-semibold text-brand-600 dark:text-brand-300">{pct >= 100 ? 'สำเร็จ ✓' : `${Math.round(pct)}%`}</span></div>
-                <div className="my-3"><Progress value={pct} /></div>
-                <p className="text-sm text-neutral-500"><Money value={bal} className="font-semibold text-neutral-800 dark:text-white" /> จาก <Money value={g.target_amount} /> บาท{g.target_date ? ` · ภายใน ${fmtDate(g.target_date)}` : ''}</p>
+              <Card key={g.id} glow={GC[i % 5]} onClick={() => nav(`/goals/${g.id}`)} className="flex items-center gap-4">
+                <Ring pct={pct} size={76} stroke={10} color={GC[i % 5]}><b className="font-game text-sm">{pct >= 100 ? '✓' : `${Math.round(pct)}%`}</b></Ring>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{g.name}{pct >= 100 && <span className="ml-2 text-xs text-neon-yellow">สำเร็จ</span>}</p>
+                  <p className="text-sm text-neutral-500"><Money value={bal} className="font-semibold text-neutral-800 dark:text-white" /> / <Money value={g.target_amount} /> บาท</p>
+                  {g.target_date && <p className="text-xs text-neutral-500">ภายใน {fmtDate(g.target_date)}</p>}
+                </div>
               </Card>
             );
           })}
@@ -62,12 +72,12 @@ export function GoalDetail() {
   return (
     <div>
       <PageHeader title={goal.name} back right={<button onClick={() => setEdit(true)} className="grid h-11 w-11 place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="แก้ไขเป้าหมาย"><Pencil size={18} /></button>} />
-      <Card className="mb-3">
-        <div className="grid grid-cols-2 gap-3">
-          <div><p className="text-xs text-neutral-500">ออมแล้ว</p><p className="text-2xl font-bold text-brand-600 dark:text-brand-300"><Money value={bal} /></p></div>
-          <div><p className="text-xs text-neutral-500">ยังขาด</p><p className="text-2xl font-bold"><Money value={left} /></p></div>
+      <Card glow="cyan" className="mb-3">
+        <div className="mb-3 flex justify-center"><Ring pct={pct} size={170} stroke={9} color="cyan"><b className="font-game text-3xl text-neon-cyan">{Math.round(Math.min(100, pct))}%</b><span className="text-xs text-neutral-500">ของเป้าหมาย</span></Ring></div>
+        <div className="grid grid-cols-2 gap-3 text-center">
+          <div><p className="text-xs text-neutral-500">ออมแล้ว</p><p className="font-game text-2xl font-extrabold text-brand-600 dark:text-neon-green"><Money value={bal} animate /></p></div>
+          <div><p className="text-xs text-neutral-500">ยังขาด</p><p className="font-game text-2xl font-extrabold"><Money value={left} animate /></p></div>
         </div>
-        <div className="my-3"><Progress value={pct} /></div>
         <p className="text-sm text-neutral-500">สำเร็จ {Math.round(Math.min(100, pct))}% ของเป้าหมาย <Money value={goal.target_amount} /> บาท{perMonth ? ` · ต้องออมเดือนละประมาณ ${data.profile?.hide_amounts ? '••••' : money(perMonth)} บาท` : ''}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setTx({ open: true, initial: null, type: 'deposit' })}>ออมเงิน</Button>
@@ -83,7 +93,7 @@ export function GoalDetail() {
           </button>
         ))}
       </Card>
-      <GoalForm open={edit} onClose={() => setEdit(false)} initial={goal} onDeleted={() => nav('/savings', { replace: true })} />
+      <GoalForm open={edit} onClose={() => setEdit(false)} initial={goal} onDeleted={() => nav('/goals', { replace: true })} />
       <SavingsTxForm open={tx.open} onClose={() => setTx({ ...tx, open: false, initial: null })} goal={goal} initial={tx.initial} presetType={tx.type} />
     </div>
   );

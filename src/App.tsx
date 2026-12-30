@@ -19,6 +19,9 @@ import { CalendarPage } from './pages/Calendar';
 import { Reports } from './pages/Reports';
 import { Settings, Categories, Bills } from './pages/Settings';
 import { Notifications } from './pages/Notifications';
+import { Rewards } from './pages/Rewards';
+import { DebtScan } from './pages/DebtScan';
+import { useBadgeWatcher } from './lib/useGame';
 
 const LOCK_AFTER_MS = 60_000;
 
@@ -43,6 +46,7 @@ function Shell() {
   const [locked, setLocked] = useState(true);
   const synced = useRef(false);
   useTheme();
+  useBadgeWatcher();
 
   // สร้างการแจ้งเตือน (ใกล้วันชำระหนี้ บิล เงินเดือน งบใกล้หมด) หลังโหลดข้อมูลครั้งแรก
   useEffect(() => {
@@ -80,8 +84,11 @@ function Shell() {
         <Route path="debts" element={<Debts />} />
         <Route path="debts/import" element={<DebtImport />} />
         <Route path="debts/:id" element={<DebtDetail />} />
-        <Route path="savings" element={<Savings />} />
-        <Route path="savings/:id" element={<GoalDetail />} />
+        <Route path="goals" element={<Savings />} />
+        <Route path="goals/:id" element={<GoalDetail />} />
+        <Route path="savings" element={<Navigate to="/goals" replace />} />
+        <Route path="rewards" element={<Rewards />} />
+        <Route path="debts/scan" element={<DebtScan />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />

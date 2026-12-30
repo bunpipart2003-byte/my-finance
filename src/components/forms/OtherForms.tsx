@@ -5,6 +5,7 @@ import { money, parseAmount, toLocalInput, uuid } from '../../lib/format';
 import { savingsBalance } from '../../lib/calc';
 import type { Bill, Budget, SavingsGoal, SavingsTx } from '../../lib/types';
 import { useSave } from './useSave';
+import { useUi } from '../../context/UiContext';
 
 // ---------- เป้าหมายการออม ----------
 export function GoalForm({ open, onClose, initial, onDeleted }: { open: boolean; onClose: () => void; initial?: SavingsGoal | null; onDeleted?: () => void }) {
@@ -43,6 +44,7 @@ export function GoalForm({ open, onClose, initial, onDeleted }: { open: boolean;
 // ---------- ฝาก / ถอนเงินออม ----------
 export function SavingsTxForm({ open, onClose, goal, initial, presetType = 'deposit' }: { open: boolean; onClose: () => void; goal: SavingsGoal; initial?: SavingsTx | null; presetType?: 'deposit' | 'withdraw' }) {
   const { data, create, update, remove } = useData();
+  const { celebrate } = useUi();
   const { busy, err, setErr, run } = useSave();
   const [type, setType] = useState<'deposit' | 'withdraw'>(presetType);
   const [amount, setAmount] = useState(''), [when, setWhen] = useState(''), [note, setNote] = useState(''), [ref, setRef] = useState(uuid());
@@ -59,7 +61,12 @@ export function SavingsTxForm({ open, onClose, goal, initial, presetType = 'depo
     const d = new Date(when);
     if (isNaN(d.getTime())) return setErr('กรุณาเลือกวันที่');
     const row = { goal_id: goal.id, type, amount: a, occurred_at: d.toISOString(), note: note.trim() || null };
-    if (await run(() => (initial ? update('savingsTx', initial.id, row) : create('savingsTx', { ...row, client_ref: ref })), type === 'deposit' ? 'บันทึกเงินออมแล้ว' : 'บันทึกการถอนแล้ว')) onClose();
+    const target = Number(goal.target_amount), after = balance + (type === 'deposit' ? a : -a);
+    const beforeAll = savingsBalance(goal.id, data.savingsTx);
+    if (await run(() => (initial ? update('savingsTx', initial.id, row) : create('savingsTx', { ...row, client_ref: ref })), type === 'deposit' ? 'บันทึกเงินออมแล้ว' : 'บันทึกการถอนแล้ว')) {
+      onClose();
+      if (beforeAll < target && after >= target) celebrate({ kind: 'big', title: 'ถึงเป้าหมายแล้ว!', text: `ออมครบ ${money(target)} บาท สำหรับ "${goal.name}"` });
+    }
   }
   return (
     <Sheet open={open} onClose={onClose} title={goal.name}>

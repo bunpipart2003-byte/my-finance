@@ -3,3 +3,4 @@ dist
 .env
 android/app/build
 android/.gradle
+public/ocr

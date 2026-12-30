@@ -47,6 +47,7 @@ export interface Debt {
   due_day: number | null;
   remind_days_before: number;
   start_date: string;
+  term_months?: number | null;
   note: string | null;
   created_at: string;
   updated_at: string;
@@ -60,6 +61,7 @@ export interface DebtPayment {
   interest_amount: number;
   paid_at: string;
   note: string | null;
+  installment_id?: string | null;
   client_ref: string;
   created_at: string;
   updated_at: string;
@@ -125,6 +127,40 @@ export interface AppNotification {
   created_at: string;
 }
 
+export interface DebtInstallment {
+  id: string;
+  user_id: string;
+  debt_id: string;
+  no: number;
+  due_date: string | null;
+  principal: number | null;
+  interest: number | null;
+  total: number | null;
+  balance_after: number | null;
+  created_at: string;
+}
+
+export interface DebtDocument {
+  id: string;
+  user_id: string;
+  debt_id: string;
+  path: string;
+  file_name: string | null;
+  mime: string | null;
+  page_no: number;
+  created_at: string;
+}
+
+export interface GameEvent {
+  id: string;
+  user_id: string;
+  kind: 'mission' | 'badge';
+  code: string;
+  period: string;
+  xp: number;
+  created_at: string;
+}
+
 export interface AppData {
   profile: Profile | null;
   incomeCategories: Category[];
@@ -137,6 +173,9 @@ export interface AppData {
   budgets: Budget[];
   bills: Bill[];
   notifications: AppNotification[];
+  gameEvents: GameEvent[];
+  installments: DebtInstallment[];
+  debtDocuments: DebtDocument[];
 }
 
 export const TABLES = {
@@ -151,6 +190,9 @@ export const TABLES = {
   budgets: 'budgets',
   bills: 'bills',
   notifications: 'notifications',
+  gameEvents: 'game_events',
+  installments: 'debt_installments',
+  debtDocuments: 'debt_documents',
 } as const;
 
 export type DataKey = Exclude<keyof AppData, 'profile'>;

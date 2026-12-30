@@ -4,7 +4,32 @@
 
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-neutral-100 font-sans antialiased dark:bg-ink-900; }
-:focus-visible { outline: 3px solid #34d38a; outline-offset: 2px; }
+.dark body {
+  background:
+    radial-gradient(900px 500px at 10% -10%, rgba(43, 255, 136, 0.10), transparent 60%),
+    radial-gradient(700px 500px at 110% 10%, rgba(178, 107, 255, 0.10), transparent 60%),
+    #060a08;
+  background-attachment: fixed;
+}
+:focus-visible { outline: 3px solid #2bff88; outline-offset: 2px; }
 input[type='date'], input[type='datetime-local'] { color-scheme: light; }
 .dark input[type='date'], .dark input[type='datetime-local'], .dark select { color-scheme: dark; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+@layer components {
+  /* การ์ดเรืองแสง: สีขอบตามประเภทข้อมูล */
+  .neon { @apply relative rounded-3xl bg-white shadow-sm ring-1 ring-black/5; }
+  .dark .neon {
+    background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01)), #0b130f;
+    box-shadow: 0 0 0 1px rgba(var(--glow, 43 255 136) / 0.22), 0 8px 30px -12px rgba(var(--glow, 43 255 136) / 0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .glow-green { --glow: 43 255 136; }
+  .glow-purple { --glow: 178 107 255; }
+  .glow-cyan { --glow: 45 226 255; }
+  .glow-pink { --glow: 255 79 216; }
+  .glow-yellow { --glow: 255 210 63; }
+  .text-glow { text-shadow: 0 0 18px rgba(var(--glow, 43 255 136) / 0.65); }
+  .press { @apply transition active:scale-[.96]; }
+  @media (hover: hover) { .press:hover { filter: brightness(1.12); } }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

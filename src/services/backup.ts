@@ -5,7 +5,7 @@ import { upsertRows } from './db';
 export const BACKUP_VERSION = 1;
 
 export function makeBackup(d: AppData) {
-  const { profile, notifications: _n, ...rest } = d;
+  const { profile, notifications: _n, gameEvents: _g, debtDocuments: _dd, ...rest } = d;
   return {
     app: 'MY FINANCE', version: BACKUP_VERSION, exported_at: new Date().toISOString(),
     profile: profile ? { display_name: profile.display_name, currency: profile.currency, salary_day: profile.salary_day, theme: profile.theme } : null,
@@ -42,7 +42,7 @@ export async function restoreBackup(json: unknown, current: AppData, userId: str
     ...(r.income_category_id ? { income_category_id: idMap.get(String(r.income_category_id)) ?? r.income_category_id } : {}),
     ...(r.expense_category_id ? { expense_category_id: idMap.get(String(r.expense_category_id)) ?? r.expense_category_id } : {}),
   });
-  for (const key of ['debts', 'savingsGoals', 'bills', 'transactions', 'debtPayments', 'savingsTx', 'budgets'] as const) {
+  for (const key of ['debts', 'savingsGoals', 'bills', 'transactions', 'installments', 'debtPayments', 'savingsTx', 'budgets'] as const) {
     let rows = list(key).map(own).map(mapCat);
     if (key === 'budgets') // งบเดือนเดียวกันหมวดเดียวกันที่มีอยู่แล้ว ให้คงของเดิมไว้
       rows = rows.filter((r) => !current.budgets.some((x) => x.id !== r.id && x.month === r.month && (x.expense_category_id ?? null) === (r.expense_category_id ?? null)));

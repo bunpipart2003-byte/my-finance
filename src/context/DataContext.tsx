@@ -6,8 +6,11 @@ import { useAuth } from './AuthContext';
 
 const EMPTY: AppData = {
   profile: null, incomeCategories: [], expenseCategories: [], transactions: [], debts: [], debtPayments: [],
-  savingsGoals: [], savingsTx: [], budgets: [], bills: [], notifications: [],
+  savingsGoals: [], savingsTx: [], budgets: [], bills: [], notifications: [], gameEvents: [], installments: [], debtDocuments: [],
 };
+
+/** ตารางที่เพิ่มในอัปเดตครั้งที่ 2: ถ้ายังไม่ได้รัน migration_002.sql แอปยังใช้งานส่วนอื่นได้ */
+const OPTIONAL: DataKey[] = ['gameEvents', 'installments', 'debtDocuments'];
 
 const ORDER: Record<DataKey, [string, boolean]> = {
   incomeCategories: ['sort_order', true],
@@ -20,12 +23,16 @@ const ORDER: Record<DataKey, [string, boolean]> = {
   budgets: ['month', false],
   bills: ['due_day', true],
   notifications: ['due_date', false],
+  gameEvents: ['created_at', false],
+  installments: ['no', true],
+  debtDocuments: ['page_no', true],
 };
 
 type Row = { id: string };
 
 interface DataCtx {
   data: AppData;
+  gameReady: boolean;
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
@@ -43,16 +50,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [gameReady, setGameReady] = useState(true);
 
   const reload = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError(null);
+    let gameMissing = false;
     try {
       const keys = Object.keys(ORDER) as DataKey[];
       const [profileRes, ...lists] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-        ...keys.map((k) => fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])),
+        ...keys.map((k) => (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]))),
       ]);
       if (profileRes.error) throw profileRes.error;
       let profile = profileRes.data as Profile | null;
@@ -64,6 +73,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const next = { ...EMPTY, profile } as AppData;
       keys.forEach((k, i) => ((next as unknown as Record<string, unknown>)[k] = lists[i]));
       setData(next);
+      setGameReady(!gameMissing);
     } catch (e) {
       setError(thaiError(e));
     } finally {
@@ -88,7 +98,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const setLocal = useCallback((key: DataKey, rows: Row[]) => setData((d) => ({ ...d, [key]: sortKey(key, rows) })), []);
 
   const value = useMemo<DataCtx>(() => ({
-    data, loading, error, reload, setLocal,
+    data, gameReady, loading, error, reload, setLocal,
     async create<T extends Row>(key: DataKey, row: Record<string, unknown>) {
       const saved = await insertRow<T>(TABLES[key], row);
       setData((d) => ({ ...d, [key]: sortKey(key, [...(d[key] as Row[]).filter((r) => r.id !== saved.id), saved]) }));
@@ -104,7 +114,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setData((d) => {
         const next = { ...d, [key]: (d[key] as Row[]).filter((r) => r.id !== id) } as AppData;
         // ลบลูกที่ผูกไว้ออกจากหน้าจอด้วย (ฐานข้อมูลลบให้แล้วผ่าน on delete cascade)
-        if (key === 'debts') next.debtPayments = d.debtPayments.filter((p) => p.debt_id !== id);
+        if (key === 'debts') { next.debtPayments = d.debtPayments.filter((p) => p.debt_id !== id); next.installments = d.installments.filter((p) => p.debt_id !== id); next.debtDocuments = d.debtDocuments.filter((p) => p.debt_id !== id); }
+        if (key === 'installments') next.debtPayments = d.debtPayments.map((p) => (p.installment_id === id ? { ...p, installment_id: null } : p));
         if (key === 'savingsGoals') next.savingsTx = d.savingsTx.filter((t) => t.goal_id !== id);
         return next;
       });
@@ -115,7 +126,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       setData((d) => ({ ...d, profile: row as Profile }));
     },
-  }), [data, loading, error, reload, setLocal]);
+  }), [data, gameReady, loading, error, reload, setLocal]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
