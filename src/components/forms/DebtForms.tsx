@@ -6,7 +6,9 @@ import { debtStats } from '../../lib/calc';
 import type { Debt, DebtPayment } from '../../lib/types';
 import { useSave } from './useSave';
 
-export const DEBT_TYPES = ['บัตรเครดิต', 'สินเชื่อส่วนบุคคล', 'ผ่อนรถ', 'ผ่อนบ้าน', 'ผ่อนสินค้า', 'กู้ยืมบุคคล', 'กยศ.', 'อื่น ๆ'];
+import { DEBT_TYPES_LIST } from '../../lib/debtTypes';
+
+export const DEBT_TYPES = DEBT_TYPES_LIST;
 
 export function DebtForm({ open, onClose, initial, onDeleted }: { open: boolean; onClose: () => void; initial?: Debt | null; onDeleted?: () => void }) {
   const { create, update, remove } = useData();

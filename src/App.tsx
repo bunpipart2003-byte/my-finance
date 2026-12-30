@@ -12,6 +12,7 @@ import { LockScreen } from './pages/LockScreen';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
 import { Debts, DebtDetail } from './pages/Debts';
+import { DebtImport } from './pages/DebtImport';
 import { Savings, GoalDetail } from './pages/Savings';
 import { Budgets } from './pages/Budgets';
 import { CalendarPage } from './pages/Calendar';
@@ -77,6 +78,7 @@ function Shell() {
         <Route index element={<Dashboard />} />
         <Route path="transactions" element={<Transactions />} />
         <Route path="debts" element={<Debts />} />
+        <Route path="debts/import" element={<DebtImport />} />
         <Route path="debts/:id" element={<DebtDetail />} />
         <Route path="savings" element={<Savings />} />
         <Route path="savings/:id" element={<GoalDetail />} />

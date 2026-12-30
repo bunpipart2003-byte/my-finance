@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Pencil, Wallet } from 'lucide-react';
+import { FileUp, Pencil, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { CURSOR, Button, Card, Empty, Fab, Money, PageHeader, Progress } from '../components/ui';
 import { DebtForm, PaymentForm } from '../components/forms/DebtForms';
@@ -24,7 +24,7 @@ export function Debts() {
 
   return (
     <div>
-      <PageHeader title="หนี้สิน" />
+      <PageHeader title="หนี้สิน" right={<button onClick={() => nav('/debts/import')} className="flex h-11 items-center gap-1.5 rounded-full bg-black/5 px-4 text-sm font-semibold dark:bg-white/10"><FileUp size={18} />นำเข้าไฟล์</button>} />
       <section className="mb-4 rounded-[28px] bg-[#3a1a21] p-5 text-white">
         <div className="flex items-center gap-5">
           <Ring pct={pct} />
@@ -42,7 +42,7 @@ export function Debts() {
       </section>
 
       {rows.length === 0 ? (
-        <Empty icon={<Wallet size={40} />} title="ยังไม่มีหนี้ที่บันทึกไว้" text="เพิ่มเจ้าหนี้เพื่อติดตามยอดคงเหลือและวันครบกำหนด" action={<Button onClick={() => setForm(true)}>เพิ่มเจ้าหนี้</Button>} />
+        <Empty icon={<Wallet size={40} />} title="ยังไม่มีหนี้ที่บันทึกไว้" text="เพิ่มเจ้าหนี้เพื่อติดตามยอดคงเหลือและวันครบกำหนด" action={<div className="flex flex-col gap-2"><Button onClick={() => setForm(true)}>เพิ่มเจ้าหนี้</Button><Button variant="ghost" onClick={() => nav('/debts/import')}><FileUp size={18} />นำเข้าจากไฟล์ Excel / CSV</Button></div>} />
       ) : (
         <div className="space-y-3">
           {active.map(({ d, s }) => <DebtCard key={d.id} d={d} s={s} onClick={() => nav(`/debts/${d.id}`)} />)}
