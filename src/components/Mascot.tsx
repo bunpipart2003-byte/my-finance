@@ -1,6 +1,8 @@
 import { Sparkles } from 'lucide-react';
 import { clsx } from '../lib/format';
 import { useCharacter } from '../context/CharacterContext';
+import { useMedia } from '../context/MediaContext';
+import { MediaView } from './Media';
 
 /**
  * ตัวละครประจำแอป: ใช้รูปที่ผู้ใช้เลือกจากเครื่องเอง (ด้านหน้าและด้านข้าง เป็นตัวละครเดียวกัน)
@@ -17,13 +19,15 @@ const viewFor = (m: Mood): View => (m === 'calm' || m === 'sleepy' || m === 'wor
 export function Mascot({ mood = 'happy', size = 96, className, still, view }: { mood?: Mood; size?: number; className?: string; still?: boolean; wallet?: boolean; view?: View }) {
   const ch = useCharacter();
   const want = view ?? viewFor(mood);
-  const src = (want === 'side' ? ch.side ?? ch.front : ch.front ?? ch.side) ?? null;
+  const m = useMedia();
+  const pick = want === 'side' ? (ch.sideItem ? 'char_side' : 'char_front') : (ch.frontItem ? 'char_front' : 'char_side');
+  const item = pick === 'char_side' ? ch.sideItem : ch.frontItem;
   const h = Math.round(size * 150 / 140);
   return (
     <span className={clsx('relative inline-grid flex-none place-items-end justify-items-center', className)} style={{ width: size, height: h }} role="img" aria-label={`${ch.name} ${moodLabel[mood]}`}>
       <span className="pointer-events-none absolute inset-x-[8%] bottom-[2%] top-[12%] rounded-full bg-brand-400/25 blur-xl" aria-hidden="true" />
-      {src ? (
-        <img src={src} alt="" draggable={false} className={clsx('relative h-full w-full select-none object-contain object-bottom drop-shadow-[0_6px_14px_rgb(var(--b-500)/.35)]', !still && (mood === 'cheer' ? 'animate-wiggle' : 'animate-bob'))} />
+      {item ? (
+        <MediaView item={item} prefs={m.prefs[pick]} saver={m.saver} className={clsx('relative drop-shadow-[0_6px_14px_rgb(var(--b-500)/.35)]', !still && (mood === 'cheer' ? 'animate-wiggle' : 'animate-bob'))} />
       ) : (
         <span className={clsx('relative mb-[8%] grid aspect-square w-[78%] place-items-center rounded-full border border-brand-300/30 bg-gradient-to-b from-brand-400/25 to-brand-700/10 text-brand-300', !still && 'animate-bob')}>
           <Sparkles size={Math.max(16, size * 0.3)} />

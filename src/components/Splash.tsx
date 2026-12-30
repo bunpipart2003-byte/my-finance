@@ -1,3 +1,4 @@
+import { MediaLayer } from './Media';
 import { useEffect, useState } from 'react';
 import { CalendarDays, ChartNoAxesCombined, Coins, PiggyBank, RefreshCw } from 'lucide-react';
 import { Mascot } from './Mascot';
@@ -42,6 +43,7 @@ export function Splash() {
   return (
     <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))] text-white transition-opacity duration-500 ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
       style={{ background: 'radial-gradient(110% 70% at 50% 55%, rgb(var(--b-900)) 0%, rgb(var(--b-950)) 45%, rgb(var(--i-950)) 100%)' }} role="status" aria-live="polite" aria-label="กำลังเปิด MY FINANCE">
+      <MediaLayer slot="splash" tone="dark" />
       {/* โค้งตกแต่งที่มุม */}
       <span className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full border-[18px] border-emerald-500/10" />
       <span className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-emerald-500/10" />

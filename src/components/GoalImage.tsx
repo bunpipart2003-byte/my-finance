@@ -1,3 +1,5 @@
+import { MediaLayer } from './Media';
+import { useMedia } from '../context/MediaContext';
 import { useEffect, useState } from 'react';
 import { GraduationCap, Heart, Home, Car, Plane, ShieldCheck, Smartphone, PiggyBank, Gift, Baby, type LucideIcon } from 'lucide-react';
 import { receiptUrl } from '../services/receipts';
@@ -20,6 +22,7 @@ export const GOAL_PRESETS: { key: string; label: string; Icon: LucideIcon; bg: s
 export function GoalImage({ image, className, rounded = 'rounded-2xl' }: { image?: string | null; className?: string; rounded?: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const isPreset = !image || image.startsWith('preset:');
+  const cover = useMedia().active('goal_cover') && isPreset;
   useEffect(() => {
     setUrl(null);
     if (!image || isPreset) return;
@@ -28,6 +31,7 @@ export function GoalImage({ image, className, rounded = 'rounded-2xl' }: { image
     return () => { live = false; };
   }, [image, isPreset]);
   if (!isPreset) return <div className={clsx('overflow-hidden bg-cream-200', rounded, className)}>{url && <img src={url} alt="" className="h-full w-full object-cover" />}</div>;
+  if (cover) return <div className={clsx('relative overflow-hidden bg-brand-900', rounded, className)}><MediaLayer slot="goal_cover" tone="dark" /></div>;
   const p = GOAL_PRESETS.find((x) => `preset:${x.key}` === image) ?? GOAL_PRESETS[0];
   return (
     <div className={clsx('relative grid place-items-center overflow-hidden', rounded, className)} style={{ background: p.bg, color: p.fg }}>

@@ -2,6 +2,9 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PullToRefresh } from './PullToRefresh';
 import { ArrowLeftRight, House, LayoutGrid, Target, Wallet } from 'lucide-react';
 import { clsx } from '../lib/format';
+import { pageSlot } from '../lib/media';
+import { useMedia } from '../context/MediaContext';
+import { MediaLayer } from './Media';
 
 const ITEMS = [
   { to: '/', label: 'หน้าหลัก', icon: House, end: true },
@@ -13,8 +16,12 @@ const ITEMS = [
 
 export function Layout() {
   const loc = useLocation();
+  const m = useMedia();
+  const own = pageSlot(loc.pathname);
+  const bg = m.active(own) ? own : 'app_bg';
   return (
-    <div className="min-h-screen text-neutral-800 dark:text-neutral-100">
+    <div className="relative isolate min-h-screen text-neutral-800 dark:text-neutral-100">
+      <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true"><MediaLayer slot={bg} tone="page" /></div>
       <main className="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5">
         <PullToRefresh />
         <div key={loc.pathname} className="animate-page">

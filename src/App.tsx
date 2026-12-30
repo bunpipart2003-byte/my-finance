@@ -1,3 +1,5 @@
+import { MediaPage } from './pages/MediaPage';
+import { MediaProvider } from './context/MediaContext';
 import { useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -158,6 +160,7 @@ function Shell() {
         <Route path="tools" element={<Tools />} />
         <Route path="settings/theme" element={<ThemePage />} />
         <Route path="settings/character" element={<CharacterPage />} />
+        <Route path="settings/media" element={<MediaPage />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />
@@ -194,6 +197,7 @@ function Gate() {
 
 export default function App() {
   return (
+    <MediaProvider>
     <CharacterProvider>
     <UiProvider>
       <SplashProvider>
@@ -206,5 +210,6 @@ export default function App() {
       </SplashProvider>
     </UiProvider>
     </CharacterProvider>
+    </MediaProvider>
   );
 }

@@ -7,6 +7,7 @@ import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
 import { XpBar } from '../components/GameBits';
 import { Mascot, type Mood } from '../components/Mascot';
+import { MediaLayer } from '../components/Media';
 import { GoalImage } from '../components/GoalImage';
 import { Avatar } from '../components/Avatar';
 import { RecurringCard } from '../components/RecurringCard';
@@ -86,7 +87,8 @@ export function Dashboard() {
       </header>
 
       {/* ยอดเงินคงเหลือ */}
-      <section className="balance-card p-5 animate-rise">
+      <section className="balance-card overflow-hidden p-5 animate-rise">
+        <MediaLayer slot="home_hero" tone="dark" />
         <div className="relative z-10">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-white/75">เงินคงเหลือ</p>

@@ -1,3 +1,5 @@
+import { MediaLayer } from '../components/Media';
+import { useMedia } from '../context/MediaContext';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Calendar, Camera, ChevronRight, Flame, KeyRound, LogOut, Mail, Pencil, Settings as Gear, ShieldCheck, Trash2, Wallet } from 'lucide-react';
@@ -41,12 +43,14 @@ export function Profile() {
     try { await uploadAvatar(user.id, f); setVer((v) => v + 1); toast('เปลี่ยนรูปโปรไฟล์แล้ว'); } catch (e) { toast(thaiError(e), 'err'); } finally { setBusy(false); }
   }
 
+  const media = useMedia();
   const row = 'flex items-center gap-3 rounded-2xl py-2.5';
   return (
     <div className="space-y-4">
       <PageHeader title="โปรไฟล์" back />
-      <Card className="text-center">
-        <div className="relative mx-auto w-fit">
+      <Card className="overflow-hidden text-center">
+        {media.active('profile_cover') && <div className="relative -mx-4 -mt-4 mb-[-52px] h-36"><MediaLayer slot="profile_cover" tone="dark" /></div>}
+        <div className="relative z-10 mx-auto w-fit">
           <Avatar size={104} version={ver} />
           <button onClick={() => file.current?.click()} disabled={busy} className="chunky absolute -bottom-1 -right-1 grid h-10 w-10 place-items-center rounded-full bg-brand-500 text-white" aria-label="เปลี่ยนรูปโปรไฟล์"><Camera size={18} /></button>
           <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />

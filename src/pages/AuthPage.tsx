@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { checkConfig, saveConfig, testConfig, thaiError } from '../lib/supabase';
 import { Button, ErrorText, Field, Input, Seg } from '../components/ui';
 import { Mascot } from '../components/Mascot';
+import { MediaLayer } from '../components/Media';
 import { useCharacter } from '../context/CharacterContext';
 
 export function AuthPage() {
@@ -37,8 +38,9 @@ export function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-900 px-5 py-10 text-white">
-      <div className="w-full max-w-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-900 px-5 py-10 text-white">
+      <MediaLayer slot="auth" tone="dark" />
+      <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Mascot mood="happy" view="front" size={128} />
           <h1 className="text-3xl font-bold tracking-wide">MY FINANCE</h1>
@@ -80,8 +82,9 @@ export function SetupNeeded() {
     }
   }
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-900 px-5 py-10 text-white">
-      <div className="w-full max-w-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-900 px-5 py-10 text-white">
+      <MediaLayer slot="auth" tone="dark" />
+      <div className="relative z-10 w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <div className="grid h-16 w-16 place-items-center rounded-3xl bg-brand-600"><Wallet size={32} /></div>
           <h1 className="text-2xl font-bold">เชื่อมฐานข้อมูล Supabase</h1>

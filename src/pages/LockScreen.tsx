@@ -4,7 +4,7 @@ type Mood = 'calm' | 'sleepy' | 'worried' | 'happy' | 'cheer' | 'encourage';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { LockVideo } from '../components/LockVideo';
+import { MediaLayer } from '../components/Media';
 import { PinDots, PinPad } from '../components/PinPad';
 import { Button, ErrorText, Field, Input, Sheet } from '../components/ui';
 import { hashPin, PIN_LENGTH, verifyPin } from '../lib/pin';
@@ -102,7 +102,7 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col bg-brand-900 text-white">
-      <LockVideo />
+      <MediaLayer slot="lock" tone="dark" />
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <span className="grid h-16 w-16 place-items-center rounded-3xl border border-white/15 bg-white/10 backdrop-blur"><Lock size={28} /></span>
         <h1 className="text-center font-round text-xl font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : 'ใส่ PIN เพื่อเข้าใช้งาน'}</h1>
