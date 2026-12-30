@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Trophy } from 'lucide-react';
+import { Mascot } from './Mascot';
 
 export interface CelebrateInfo { title: string; text?: string; xp?: number; kind?: 'big' | 'coin' }
 
-const COLORS = ['#2bff88', '#b26bff', '#2de2ff', '#ff4fd8', '#ffd23f'];
+const COLORS = ['#10b981', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185'];
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** หน้าฉลอง: อนุภาคพลุและเหรียญ วาดบน canvas เดียว จำนวนจำกัดเพื่อไม่ให้แอปช้า */
@@ -39,10 +39,10 @@ export function Celebrate({ info, onDone }: { info: CelebrateInfo; onDone: () =>
         ctx.globalAlpha = Math.max(0, p.life);
         if (p.coin) {
           const w = Math.abs(Math.cos(p.spin)) * p.r;
-          ctx.fillStyle = '#ffd23f'; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 12 * dpr;
+          ctx.fillStyle = '#fbbf24'; ctx.shadowBlur = 0;
           ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.max(1, w), p.r, 0, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 10 * dpr;
+          ctx.fillStyle = p.c; ctx.shadowBlur = 0;
           ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r * 1.6);
         }
       }
@@ -53,19 +53,19 @@ export function Celebrate({ info, onDone }: { info: CelebrateInfo; onDone: () =>
   }, [big]);
 
   return (
-    <div className={`fixed inset-0 z-[70] flex items-center justify-center ${big ? 'bg-black/70 backdrop-blur-sm' : 'pointer-events-none'}`} onClick={big ? onDone : undefined} role="alert">
+    <div className={`fixed inset-0 z-[70] flex items-center justify-center ${big ? 'bg-black/40 backdrop-blur-[2px]' : 'pointer-events-none'}`} onClick={big ? onDone : undefined} role="alert">
       <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" />
       {big ? (
-        <div className="relative mx-6 flex max-w-sm animate-pop flex-col items-center gap-3 rounded-[32px] bg-ink-850 px-8 py-8 text-center text-white shadow-[0_0_60px_-10px_rgba(43,255,136,.8)] ring-1 ring-brand-400/40">
-          <div className="grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-neon-yellow to-neon-pink text-ink-950 shadow-[0_0_40px_rgba(255,210,63,.7)]"><Trophy size={40} /></div>
-          <h2 className="font-game text-2xl font-extrabold text-brand-300 [text-shadow:0_0_18px_rgba(43,255,136,.7)]">{info.title}</h2>
-          {info.text && <p className="text-neutral-300">{info.text}</p>}
-          {info.xp ? <p className="rounded-full bg-neon-yellow/15 px-4 py-1 font-game text-lg font-bold text-neon-yellow">+{info.xp} XP</p> : null}
+        <div className="relative mx-6 flex max-w-sm animate-pop flex-col items-center gap-3 rounded-[32px] bg-cream-50 px-8 py-7 text-center text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white">
+          <Mascot mood="cheer" size={110} />
+          <h2 className="font-round text-2xl font-semibold text-brand-600 dark:text-brand-300">{info.title}</h2>
+          {info.text && <p className="text-neutral-500 dark:text-neutral-300">{info.text}</p>}
+          {info.xp ? <p className="rounded-full bg-amber-100 px-4 py-1 font-game text-lg font-black text-amber-600 dark:bg-amber-500/15">+{info.xp} XP</p> : null}
           <p className="text-xs text-neutral-500">แตะเพื่อปิด</p>
         </div>
       ) : (
-        <div className="absolute bottom-40 animate-pop rounded-full bg-ink-850/95 px-5 py-2.5 text-center text-white shadow-[0_0_30px_-4px_rgba(255,210,63,.8)] ring-1 ring-neon-yellow/50">
-          <span className="font-semibold">{info.title}</span>{info.xp ? <span className="ml-2 font-game font-bold text-neon-yellow">+{info.xp} XP</span> : null}
+        <div className="absolute bottom-40 animate-pop rounded-full bg-white px-5 py-2.5 text-center text-neutral-800 shadow-lg ring-1 ring-amber-200 dark:bg-ink-800 dark:text-white">
+          <span className="font-semibold">{info.title}</span>{info.xp ? <span className="ml-2 font-game font-black text-amber-500">+{info.xp} XP</span> : null}
         </div>
       )}
     </div>

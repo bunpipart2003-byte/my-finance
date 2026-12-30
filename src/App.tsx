@@ -26,14 +26,23 @@ import { useBadgeWatcher } from './lib/useGame';
 const LOCK_AFTER_MS = 60_000;
 
 function useTheme() {
-  const { data } = useData();
-  const theme = data.profile?.theme ?? 'dark';
+  const { data, saveProfile } = useData();
+  const theme = data.profile?.theme ?? 'light';
+  // ดีไซน์ใหม่ใช้พื้นสว่างเป็นหลัก: เปลี่ยนจากโหมดมืดเป็นสว่างให้ครั้งเดียว (เปลี่ยนกลับได้ในตั้งค่า)
+  useEffect(() => {
+    if (!data.profile) return;
+    try {
+      if (localStorage.getItem('mf_light_v1')) return;
+      localStorage.setItem('mf_light_v1', '1');
+    } catch { return; }
+    if (data.profile.theme === 'dark') void saveProfile({ theme: 'light' }).catch(() => {});
+  }, [data.profile, saveProfile]);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0a0b0a' : '#f5f5f5');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111713' : '#fbf8f1');
     };
     apply();
     mq.addEventListener('change', apply);

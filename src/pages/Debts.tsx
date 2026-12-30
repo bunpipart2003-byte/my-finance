@@ -5,6 +5,7 @@ import { Check, FileText, FileUp, Pencil, Plus, ScanLine, Trash2, Wallet } from 
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Button, Card, ConfirmButton, Empty, ErrorText, Fab, Field, Input, Money, PageHeader, Progress, Ring, Sheet } from '../components/ui';
+import { Mascot } from '../components/Mascot';
 import { DebtForm, PaymentForm } from '../components/forms/DebtForms';
 import { debtStats } from '../lib/calc';
 import { fmtDate, fmtDateTime, money, parseAmount, round2 } from '../lib/format';
@@ -31,13 +32,13 @@ export function Debts() {
     <div>
       <PageHeader title="หนี้สิน" right={<div className="flex gap-2"><button onClick={() => nav('/debts/scan')} className={btn}><ScanLine size={18} className="text-neon-cyan" />สแกน</button><button onClick={() => nav('/debts/import')} className={btn}><FileUp size={18} className="text-neon-purple" />ไฟล์</button></div>} />
       <Card glow="pink" className="mb-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-neon-pink">Debt Free Mission</p>
+        <div className="mb-3 flex items-center justify-between"><p className="font-semibold">ภารกิจปลดหนี้</p><Mascot mood={!rows.length || active.length ? 'encourage' : 'cheer'} size={44} still /></div>
         <div className="flex items-center gap-4">
           <Ring pct={pct} size={118} color="pink"><b className="font-game text-2xl">{Math.round(pct)}%</b><span className="text-[11px] text-neutral-500">ปลดแล้ว</span></Ring>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-neutral-500">หนี้คงเหลือ (บาท)</p>
-            <p className="font-game text-3xl font-extrabold text-neon-pink [text-shadow:0_0_16px_rgba(255,79,216,.55)]"><Money value={left} animate /></p>
-            <p className="mt-1 text-sm text-neutral-500">ปลดไปแล้ว <Money value={paidPrincipal} animate className="font-semibold text-brand-600 dark:text-neon-green" /></p>
+            <p className="font-game text-3xl font-extrabold text-neon-pink"><Money value={left} animate /></p>
+            <p className="mt-1 text-sm text-neutral-500">ปลดไปแล้ว <Money value={paidPrincipal} animate className="font-semibold text-brand-600 dark:text-brand-300" /></p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
@@ -67,11 +68,11 @@ function DebtCard({ d, s, onClick }: { d: Debt; s: ReturnType<typeof debtStats>;
     <Card glow={done ? 'green' : 'pink'} onClick={onClick}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0"><p className="truncate font-semibold">{d.creditor_name}</p><p className="text-xs text-neutral-500">{d.debt_type}{Number(d.interest_rate) ? ` · ${d.interest_rate}% ต่อปี` : ''}</p></div>
-        <span className={`whitespace-nowrap font-game text-sm font-bold ${done ? 'text-neon-green' : 'text-neon-pink'}`}>{done ? 'CLEAR ✓' : `${Math.round(s.paidPct)}%`}</span>
+        <span className={`whitespace-nowrap font-game text-sm font-bold ${done ? 'text-neon-green' : 'text-neon-pink'}`}>{done ? 'ปิดแล้ว ✓' : `${Math.round(s.paidPct)}%`}</span>
       </div>
       <div className="my-3"><Progress value={s.paidPct} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="font-game text-lg font-bold text-brand-600 dark:text-neon-green"><Money value={s.principalPaid} /></p></div>
+        <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="font-game text-lg font-bold text-brand-600 dark:text-brand-300"><Money value={s.principalPaid} /></p></div>
         <div><p className="text-xs text-neutral-500">คงเหลือ</p><p className="font-game text-lg font-bold"><Money value={s.remaining} /></p></div>
       </div>
       {!done && <p className="mt-2 border-t border-black/5 pt-2 text-xs text-neutral-500 dark:border-white/5">{[Number(d.monthly_payment) ? `ผ่อนเดือนละ ${money(d.monthly_payment)}` : 'ยังไม่ได้ตั้งยอดผ่อน', s.nextDue ? `ครบกำหนด ${fmtDate(s.nextDue, { day: 'numeric', month: 'short' })}` : '', s.monthsLeft ? `อีกราว ${s.monthsLeft} งวด` : ''].filter(Boolean).join(' · ')}</p>}
@@ -116,7 +117,7 @@ export function DebtDetail() {
           <Ring pct={s.paidPct} size={110} color={s.remaining <= 0 ? 'green' : 'pink'}><b className="font-game text-xl">{Math.round(s.paidPct)}%</b></Ring>
           <div className="grid flex-1 gap-2">
             <div><p className="text-xs text-neutral-500">ยอดหนี้คงเหลือ</p><p className="font-game text-2xl font-extrabold"><Money value={s.remaining} animate /></p></div>
-            <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="font-game text-lg font-bold text-brand-600 dark:text-neon-green"><Money value={s.principalPaid} animate /></p></div>
+            <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="font-game text-lg font-bold text-brand-600 dark:text-brand-300"><Money value={s.principalPaid} animate /></p></div>
           </div>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
@@ -154,7 +155,7 @@ export function DebtDetail() {
                       <td className="pr-2 text-right font-semibold tabular-nums">{v(x.total)}</td>
                       <td className="pr-2 text-right tabular-nums text-neutral-500">{v(x.balance_after)}</td>
                       <td className="text-right">{p ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-neon-green"><Check size={14} />จ่ายแล้ว</span>
-                        : <button onClick={() => setPay({ open: true, initial: null, inst: x })} className="press rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white dark:bg-brand-400 dark:text-ink-950">จ่าย</button>}</td>
+                        : <button onClick={() => setPay({ open: true, initial: null, inst: x })} className="press rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white dark:bg-brand-500 dark:text-white">จ่าย</button>}</td>
                     </tr>
                   );
                 })}
@@ -171,12 +172,12 @@ export function DebtDetail() {
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chart} margin={{ left: -10, right: 6 }}>
-                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2bff88" stopOpacity={0.5} /><stop offset="1" stopColor="#2bff88" stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10b981" stopOpacity={0.5} /><stop offset="1" stopColor="#10b981" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.08} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-                <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 12, border: '1px solid rgba(43,255,136,.3)', background: '#0a110d', color: '#fff' }} />
-                <Area type="monotone" dataKey="คงเหลือ" stroke="#2bff88" strokeWidth={2} fill="url(#g)" />
+                <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 14, border: '1px solid #efe7d6', background: '#fffdf8', color: '#1f2937' }} />
+                <Area type="monotone" dataKey="คงเหลือ" stroke="#10b981" strokeWidth={2} fill="url(#g)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

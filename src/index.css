@@ -3,33 +3,33 @@
 @tailwind utilities;
 
 html { -webkit-tap-highlight-color: transparent; }
-body { @apply bg-neutral-100 font-sans antialiased dark:bg-ink-900; }
-.dark body {
-  background:
-    radial-gradient(900px 500px at 10% -10%, rgba(43, 255, 136, 0.10), transparent 60%),
-    radial-gradient(700px 500px at 110% 10%, rgba(178, 107, 255, 0.10), transparent 60%),
-    #060a08;
-  background-attachment: fixed;
-}
-:focus-visible { outline: 3px solid #2bff88; outline-offset: 2px; }
+body { @apply bg-cream-100 font-sans text-neutral-800 antialiased dark:bg-ink-900 dark:text-neutral-100; }
+:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
 input[type='date'], input[type='datetime-local'] { color-scheme: light; }
 .dark input[type='date'], .dark input[type='datetime-local'], .dark select { color-scheme: dark; }
 
 @layer components {
-  /* การ์ดเรืองแสง: สีขอบตามประเภทข้อมูล */
-  .neon { @apply relative rounded-3xl bg-white shadow-sm ring-1 ring-black/5; }
-  .dark .neon {
-    background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01)), #0b130f;
-    box-shadow: 0 0 0 1px rgba(var(--glow, 43 255 136) / 0.22), 0 8px 30px -12px rgba(var(--glow, 43 255 136) / 0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+  /* การ์ดหลัก: ขาว มุมโค้ง เงานุ่ม (ชื่อคลาสเดิม .neon เก็บไว้ให้หน้าอื่นใช้ต่อ) */
+  .neon {
+    @apply relative rounded-[28px] bg-white transition duration-200 dark:bg-ink-850;
+    box-shadow: 0 1px 0 rgba(60, 50, 30, .05), 0 10px 30px -18px rgba(60, 50, 30, .35);
+    border: 1px solid #f0eadc;
   }
-  .glow-green { --glow: 43 255 136; }
-  .glow-purple { --glow: 178 107 255; }
-  .glow-cyan { --glow: 45 226 255; }
-  .glow-pink { --glow: 255 79 216; }
-  .glow-yellow { --glow: 255 210 63; }
-  .text-glow { text-shadow: 0 0 18px rgba(var(--glow, 43 255 136) / 0.65); }
+  .dark .neon { border-color: rgba(255,255,255,.06); box-shadow: none; }
+  button.neon:active, a.neon:active, [role=button].neon:active { transform: scale(.98); }
+  @media (hover: hover) { button.neon:hover, a.neon:hover { transform: translateY(-2px); } }
+  /* สีประจำการ์ด ใช้แค่จุดเล็ก ๆ */
+  .glow-green { --tint: 16 185 129; }
+  .glow-purple { --tint: 124 58 237; }
+  .glow-cyan { --tint: 14 165 233; }
+  .glow-pink { --tint: 244 63 94; }
+  .glow-yellow { --tint: 245 158 11; }
+  .tint-bg { background: rgba(var(--tint, 16 185 129) / .1); color: rgb(var(--tint, 16 185 129)); }
+  .text-glow { }
+  /* ปุ่มนูน กดแล้วยุบ */
+  .chunky { box-shadow: 0 4px 0 rgba(0,0,0,.14); transition: transform .08s, box-shadow .08s; }
+  .chunky:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.14); }
   .press { @apply transition active:scale-[.96]; }
-  @media (hover: hover) { .press:hover { filter: brightness(1.12); } }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

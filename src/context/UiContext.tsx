@@ -21,7 +21,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={`flex max-w-md items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg ${t.kind === 'ok' ? 'bg-brand-600 text-white dark:bg-brand-400 dark:text-ink-950' : 'bg-red-600 text-white'}`}>
+          <div key={t.id} className={`flex max-w-md items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg ${t.kind === 'ok' ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-white' : 'bg-red-600 text-white'}`}>
             {t.kind === 'ok' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
             {t.text}
           </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Flame, Gift, Sparkles } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Button, Card, PageHeader, Seg, Sheet } from '../components/ui';
+import { Mascot } from '../components/Mascot';
 import { BadgeIcon, StreakDots, XpBar } from '../components/GameBits';
 import { useClaimMission, useGameState } from '../lib/useGame';
 import { missionClaimed, type Badge } from '../lib/game';
@@ -28,9 +29,9 @@ export function Rewards() {
       <PageHeader title="รางวัล" />
       <Card glow="purple" className="overflow-hidden">
         <div className="flex items-center gap-4">
-          <div className="grid h-20 w-20 flex-none place-items-center rounded-3xl bg-gradient-to-br from-neon-purple to-neon-cyan font-game text-3xl font-extrabold text-ink-950 shadow-[0_0_30px_-4px_rgba(178,107,255,.9)] animate-pop">{g.level.level}</div>
+          <div className="relative flex-none"><Mascot mood={g.streak.doneToday ? 'happy' : 'encourage'} size={84} /><span className="absolute -bottom-1 -right-1 grid h-9 min-w-9 place-items-center rounded-xl bg-brand-500 px-1.5 font-game text-lg font-black text-white ring-4 ring-white dark:ring-ink-850">{g.level.level}</span></div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs uppercase tracking-widest text-neutral-500">Level</p>
+            <p className="text-xs text-neutral-500">เลเวล {g.level.level}</p>
             <p className="text-lg font-bold">{g.level.title}</p>
             <div className="mt-2"><XpBar pct={g.level.pct} /></div>
             <p className="mt-1 font-game text-xs text-neutral-500">{g.level.into} / {g.level.need} XP · รวม {g.xp} XP</p>
@@ -40,8 +41,8 @@ export function Rewards() {
 
       <Card glow="yellow">
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2"><Flame className="text-neon-yellow" /><span className="font-semibold">Daily Streak</span></div>
-          <span className="font-game text-2xl font-extrabold text-neon-yellow [text-shadow:0_0_14px_rgba(255,210,63,.7)]">{g.streak.current} <span className="text-sm">วัน</span></span>
+          <div className="flex items-center gap-2"><Flame className="fill-amber-400 text-amber-500" /><span className="font-semibold">สตรีกรายวัน</span></div>
+          <span className="font-game text-2xl font-black text-amber-500">{g.streak.current} <span className="text-sm">วัน</span></span>
         </div>
         <StreakDots week={g.streak.week} />
         <p className="mt-3 text-xs text-neutral-500">{g.streak.doneToday ? 'วันนี้จดแล้ว ' : 'จดอะไรก็ได้วันนี้เพื่อต่อสตรีก '}· สถิติสูงสุด {g.streak.best} วัน</p>
@@ -58,7 +59,7 @@ export function Rewards() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{m.title}</p>
                   <p className="text-xs text-neutral-500">{m.hint}</p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"><div className="h-full rounded-full bg-neon-cyan transition-[width] duration-700" style={{ width: `${(m.progress / m.goal) * 100}%` }} /></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"><div className="h-full rounded-full bg-brand-500 transition-[width] duration-700" style={{ width: `${(m.progress / m.goal) * 100}%` }} /></div>
                   <p className="mt-1 font-game text-[11px] text-neutral-500">{m.progress}/{m.goal}</p>
                 </div>
                 {got ? <span className="flex items-center gap-1 text-sm font-semibold text-neon-green"><Check size={16} />รับแล้ว</span>
@@ -73,7 +74,7 @@ export function Rewards() {
         <h2 className="mb-2 flex items-center gap-2 px-1 font-semibold"><Sparkles size={18} className="text-neon-yellow" />เหรียญรางวัล <span className="text-sm font-normal text-neutral-500">{unlocked}/{g.badges.length}</span></h2>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {g.badges.map(({ badge: b, unlocked: u }) => (
-            <button key={b.code} onClick={() => setBadge({ b, at: u?.created_at ?? null })} className="press neon flex flex-col items-center gap-2 p-3 text-center" style={{ ['--glow' as string]: u ? undefined : '120 120 120' }}>
+            <button key={b.code} onClick={() => setBadge({ b, at: u?.created_at ?? null })} className="press neon flex flex-col items-center gap-2 p-3 text-center" >
               <BadgeIcon icon={b.icon} color={b.color} locked={!u} />
               <span className={`text-xs font-semibold leading-tight ${u ? '' : 'text-neutral-500'}`}>{b.title}</span>
             </button>
@@ -88,7 +89,7 @@ export function Rewards() {
             <BadgeIcon icon={badge.b.icon} color={badge.b.color} locked={!badge.at} size={88} />
             <p className="text-xl font-bold">{badge.b.title}</p>
             <p className="text-neutral-500">{badge.b.desc}</p>
-            {badge.b.xp > 0 && <p className="font-game text-neon-yellow">+{badge.b.xp} XP</p>}
+            {badge.b.xp > 0 && <p className="font-game font-black text-amber-500">+{badge.b.xp} XP</p>}
             <p className="text-sm text-neutral-500">{badge.at ? `ปลดล็อกเมื่อ ${fmtDate(badge.at)}` : 'ยังไม่ปลดล็อก'}</p>
           </div>
         )}

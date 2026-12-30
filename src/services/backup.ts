@@ -42,8 +42,9 @@ export async function restoreBackup(json: unknown, current: AppData, userId: str
     ...(r.income_category_id ? { income_category_id: idMap.get(String(r.income_category_id)) ?? r.income_category_id } : {}),
     ...(r.expense_category_id ? { expense_category_id: idMap.get(String(r.expense_category_id)) ?? r.expense_category_id } : {}),
   });
-  for (const key of ['debts', 'savingsGoals', 'bills', 'transactions', 'installments', 'debtPayments', 'savingsTx', 'budgets'] as const) {
+  for (const key of ['debts', 'savingsGoals', 'bills', 'transactions', 'installments', 'debtPayments', 'savingsTx', 'budgets', 'quickEntries'] as const) {
     let rows = list(key).map(own).map(mapCat);
+    if (!rows.length) continue;
     if (key === 'budgets') // งบเดือนเดียวกันหมวดเดียวกันที่มีอยู่แล้ว ให้คงของเดิมไว้
       rows = rows.filter((r) => !current.budgets.some((x) => x.id !== r.id && x.month === r.month && (x.expense_category_id ?? null) === (r.expense_category_id ?? null)));
     await upsertRows(TABLES[key], rows); count += rows.length;

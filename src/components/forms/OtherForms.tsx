@@ -1,3 +1,6 @@
+import { useAuth } from '../../context/AuthContext';
+import { GOAL_PRESETS, GoalImage } from '../GoalImage';
+import { uploadReceipt } from '../../services/receipts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, ConfirmButton, ErrorText, Field, Input, MoneyInput, Select, Seg, Sheet, Textarea } from '../ui';
 import { useData } from '../../context/DataContext';
@@ -9,26 +12,50 @@ import { useUi } from '../../context/UiContext';
 
 // ---------- เป้าหมายการออม ----------
 export function GoalForm({ open, onClose, initial, onDeleted }: { open: boolean; onClose: () => void; initial?: SavingsGoal | null; onDeleted?: () => void }) {
-  const { create, update, remove } = useData();
+  const { create, update, remove, quickReady } = useData();
+  const { user } = useAuth();
   const { busy, err, setErr, run } = useSave();
   const [name, setName] = useState(''), [target, setTarget] = useState(''), [date, setDate] = useState(''), [note, setNote] = useState('');
+  const [image, setImage] = useState<string | null>('preset:piggy'), [file, setFile] = useState<File | null>(null), [fileUrl, setFileUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
     setName(initial?.name ?? ''); setTarget(initial ? String(initial.target_amount) : ''); setDate(initial?.target_date ?? ''); setNote(initial?.note ?? ''); setErr(null);
+    setImage(initial?.image ?? 'preset:piggy'); setFile(null);
   }, [open, initial, setErr]);
+  useEffect(() => { if (!file) return setFileUrl(null); const u = URL.createObjectURL(file); setFileUrl(u); return () => URL.revokeObjectURL(u); }, [file]);
   async function submit(e: FormEvent) {
     e.preventDefault();
     const t = parseAmount(target);
     if (!name.trim()) return setErr('กรุณาใส่ชื่อเป้าหมาย');
     if (!(t > 0)) return setErr('กรุณาใส่ยอดเงินเป้าหมายมากกว่า 0');
-    const row = { name: name.trim(), target_amount: t, target_date: date || null, note: note.trim() || null };
-    if (await run(() => (initial ? update('savingsGoals', initial.id, row) : create('savingsGoals', row)), initial ? 'แก้ไขเป้าหมายแล้ว' : 'สร้างเป้าหมายแล้ว')) onClose();
+    const row: Record<string, unknown> = { name: name.trim(), target_amount: t, target_date: date || null, note: note.trim() || null };
+    if (await run(async () => {
+      if (quickReady) row.image = file && user ? await uploadReceipt(user.id, file) : image;
+      return initial ? update('savingsGoals', initial.id, row) : create('savingsGoals', row);
+    }, initial ? 'แก้ไขเป้าหมายแล้ว' : 'สร้างเป้าหมายแล้ว')) onClose();
   }
   return (
     <Sheet open={open} onClose={onClose} title={initial ? 'แก้ไขเป้าหมาย' : 'สร้างเป้าหมายการออม'}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="ชื่อเป้าหมาย"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="เช่น เงินฉุกเฉิน, เที่ยวญี่ปุ่น" /></Field>
         <Field label="ยอดเงินเป้าหมาย (บาท)"><MoneyInput value={target} onChange={(e) => setTarget(e.target.value)} /></Field>
+        {quickReady && (
+          <div>
+            <span className="mb-2 block text-sm text-neutral-500">รูปเป้าหมาย</span>
+            <div className="grid grid-cols-5 gap-2">
+              {GOAL_PRESETS.map((p) => (
+                <button type="button" key={p.key} onClick={() => { setImage(`preset:${p.key}`); setFile(null); }} aria-label={p.label} aria-pressed={!file && image === `preset:${p.key}`}
+                  className={`press rounded-2xl p-0.5 ring-2 ${!file && image === `preset:${p.key}` ? 'ring-brand-500' : 'ring-transparent'}`}>
+                  <GoalImage image={`preset:${p.key}`} className="aspect-square w-full" />
+                </button>
+              ))}
+            </div>
+            <label className="press mt-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-black/15 text-sm text-neutral-500 dark:border-white/20">
+              {file && fileUrl ? <><img src={fileUrl} alt="" className="h-8 w-8 rounded-lg object-cover" />ใช้รูปนี้ · แตะเพื่อเปลี่ยน</> : image && !image.startsWith('preset:') ? 'ใช้รูปของคุณอยู่ · แตะเพื่อเปลี่ยน' : 'หรือเลือกรูปของคุณเอง'}
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+          </div>
+        )}
         <Field label="อยากได้ภายในวันที่ (ไม่ใส่ก็ได้)"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label="หมายเหตุ"><Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></Field>
         <ErrorText>{err}</ErrorText>

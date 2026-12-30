@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Star, Trash2 } from 'lucide-react';
 import { Bell, ChevronRight, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -68,8 +69,10 @@ export function Settings() {
       </Section>
 
       <Section icon={<Moon size={18} />} title="หน้าตาแอป">
-        <Seg value={p?.theme ?? 'dark'} onChange={(v) => save({ theme: v })} options={[{ value: 'dark', label: 'โหมดมืด' }, { value: 'light', label: 'โหมดสว่าง' }, { value: 'system', label: 'ตามเครื่อง' }]} />
+        <Seg value={p?.theme ?? 'light'} onChange={(v) => save({ theme: v })} options={[{ value: 'light', label: 'โหมดสว่าง' }, { value: 'dark', label: 'โหมดมืด' }, { value: 'system', label: 'ตามเครื่อง' }]} />
       </Section>
+
+      <Favorites />
 
       <Section icon={<KeyRound size={18} />} title="ความปลอดภัย">
         <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
@@ -219,5 +222,23 @@ export function Bills() {
       <Fab label="เพิ่มบิล" onClick={() => setForm({ open: true, initial: null })} />
       <BillForm open={form.open} onClose={() => setForm({ open: false, initial: null })} initial={form.initial} />
     </div>
+  );
+}
+
+// ---------- รายการโปรด ----------
+function Favorites() {
+  const { data, quickReady, remove } = useData();
+  const { toast } = useUi();
+  if (!quickReady) return null;
+  return (
+    <Section icon={<Star size={18} />} title="รายการโปรด">
+      {data.quickEntries.length === 0 ? <p className="text-sm text-neutral-500">ยังไม่มี ตอนเพิ่มรายการ ติ๊ก "เก็บเป็นรายการโปรด" ครั้งหน้าแตะครั้งเดียวก็กรอกให้</p>
+        : data.quickEntries.map((q) => (
+          <div key={q.id} className="flex items-center gap-3">
+            <span className="min-w-0 flex-1"><span className="block truncate font-medium">{q.name}</span><span className="text-xs text-neutral-500">{q.type === 'income' ? 'รายรับ' : 'รายจ่าย'}{q.amount ? ` · ${Number(q.amount).toLocaleString('th-TH')} บาท` : ''}</span></span>
+            <button onClick={async () => { try { await remove('quickEntries', q.id); toast('ลบรายการโปรดแล้ว'); } catch (e) { toast(thaiError(e), 'err'); } }} className="grid h-10 w-10 place-items-center rounded-xl bg-black/5 text-neutral-500 dark:bg-white/5" aria-label={`ลบ ${q.name}`}><Trash2 size={16} /></button>
+          </div>
+        ))}
+    </Section>
   );
 }

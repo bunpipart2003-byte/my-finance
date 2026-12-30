@@ -74,6 +74,7 @@ export interface SavingsGoal {
   target_amount: number;
   target_date: string | null;
   note: string | null;
+  image?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -176,6 +177,7 @@ export interface AppData {
   gameEvents: GameEvent[];
   installments: DebtInstallment[];
   debtDocuments: DebtDocument[];
+  quickEntries: QuickEntry[];
 }
 
 export const TABLES = {
@@ -193,6 +195,20 @@ export const TABLES = {
   gameEvents: 'game_events',
   installments: 'debt_installments',
   debtDocuments: 'debt_documents',
+  quickEntries: 'quick_entries',
 } as const;
 
 export type DataKey = Exclude<keyof AppData, 'profile'>;
+
+export interface QuickEntry {
+  id: string;
+  user_id: string;
+  name: string;
+  type: TxType;
+  amount: number | null;
+  income_category_id: string | null;
+  expense_category_id: string | null;
+  note: string | null;
+  sort_order: number;
+  created_at: string;
+}

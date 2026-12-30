@@ -90,6 +90,7 @@ export function missions(d: AppData, today = new Date()): Mission[] {
   return [
     { code: 'log_today', scope: 'daily', title: 'จดรายการวันนี้', hint: 'บันทึกรายรับหรือรายจ่ายอย่างน้อย 1 รายการ', xp: 10, progress: Math.min(1, todayTx.length), goal: 1 },
     { code: 'log_three', scope: 'daily', title: 'จดครบ 3 รายการ', hint: 'บันทึกรายการวันนี้ให้ครบ 3 รายการ', xp: 15, progress: Math.min(3, todayTx.length), goal: 3 },
+    { code: 'save_today', scope: 'daily', title: 'ออมเงินวันนี้', hint: 'ฝากเงินเข้าเป้าหมายการออมอย่างน้อย 1 ครั้งวันนี้', xp: 10, progress: Math.min(1, d.savingsTx.filter((x) => x.type === 'deposit' && dayKeyOf(x.occurred_at) === t0).length), goal: 1 },
     { code: 'note_today', scope: 'daily', title: 'จดพร้อมหมายเหตุ', hint: 'ใส่หมายเหตุให้รายการของวันนี้อย่างน้อย 1 รายการ', xp: 5, progress: Math.min(1, todayTx.filter((t) => (t.note ?? '').trim()).length), goal: 1 },
     { code: 'week_5days', scope: 'weekly', title: 'จด 5 วันในสัปดาห์', hint: 'มีรายการอย่างน้อย 5 วันในสัปดาห์นี้', xp: 50, progress: Math.min(5, weekDays), goal: 5 },
     { code: 'week_save', scope: 'weekly', title: 'ออมเงินสัปดาห์นี้', hint: 'ฝากเงินเข้าเป้าหมายการออมอย่างน้อย 1 ครั้ง', xp: 40, progress: Math.min(1, weekSave), goal: 1 },
