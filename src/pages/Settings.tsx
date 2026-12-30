@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileDown, Clapperboard, Star, Trash2 } from 'lucide-react';
+import { Type, FileDown, Clapperboard, Star, Trash2 } from 'lucide-react';
 import { Bell, ChevronRight, History, Palette, UserRound, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -77,6 +77,7 @@ export function Settings() {
       <Section icon={<Moon size={18} />} title="หน้าตาแอป">
         <LinkRow to="/settings/character" icon={<UserRound size={18} />} label="ตัวละครประจำแอป" />
         <LinkRow to="/settings/media" icon={<Clapperboard size={18} />} label="รูปและวิดีโอ" />
+        <LinkRow to="/settings/display" icon={<Type size={18} />} label="ขนาดตัวอักษรและปรับแต่งหน้าหลัก" />
         <LinkRow to="/settings/theme" icon={<Palette size={18} />} label={`ปรับแต่งธีม · ${themeById(savedTheme()).name}`} />
         <Seg value={mode} onChange={(v) => { saveMode(v); setModeState(v); if (v !== 'system') void save({ theme: v }, 'เปลี่ยนโหมดแล้ว'); }} options={[{ value: 'dark', label: 'โหมดมืด' }, { value: 'light', label: 'โหมดสว่าง' }, { value: 'system', label: 'ตามเครื่อง' }]} />
       </Section>

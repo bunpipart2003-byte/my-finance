@@ -35,7 +35,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
           const st = TONE[t.kind];
           return (
             <button key={t.id} type="button" onClick={() => dismiss(t.id)} className="pointer-events-auto relative flex w-full max-w-sm animate-toast items-center gap-3 overflow-hidden rounded-2xl border border-black/5 bg-white/95 py-3 pl-3 pr-4 text-left text-sm font-medium text-neutral-800 shadow-[0_18px_40px_-18px_rgb(0_0_0/.45)] dark:border-white/10 dark:bg-ink-800/95 dark:text-white">
-              <span className={`grid h-9 w-9 flex-none place-items-center rounded-full ${st.bg}`}><st.Icon size={19} /></span>
+              <span className={`relative grid h-9 w-9 flex-none place-items-center rounded-full ${st.bg}`}>
+                {t.kind === 'ok' ? (<>
+                  <span className="absolute inset-0 animate-ping-once rounded-full bg-emerald-400/40" />
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" className="animate-draw" style={{ strokeDasharray: 24, strokeDashoffset: 24 }} /></svg>
+                </>) : <st.Icon size={19} />}
+              </span>
               <span className="min-w-0 flex-1">{t.text}</span>
               <span className={`absolute bottom-0 left-0 h-[3px] animate-drain ${st.bar}`} style={{ animationDuration: `${t.ms}ms` }} />
             </button>

@@ -123,6 +123,7 @@ export function saveTheme(id: ThemeId) { try { localStorage.setItem(KEY, id); } 
 export function saveMode(mode: Mode) { try { localStorage.setItem(MKEY, mode); } catch { /* ignore */ } applyMode(mode); window.dispatchEvent(new Event('mf-theme')); }
 /** เรียกครั้งเดียวตอนเปิดแอป ก่อนวาดหน้าแรก (รวมหน้าเข้าสู่ระบบและหน้าโหลด) */
 export function initTheme() {
+  applyFontSize(savedFontSize());
   applyPalette(savedTheme());
   applyMode(savedMode());
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (savedMode() === 'system') applyMode('system'); });
@@ -134,3 +135,12 @@ export function contrast(a: string, b: string) {
   const [x, y] = [L(a), L(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
+
+// ---------- ขนาดตัวอักษรทั้งแอป (ขยายทั้งตัวอักษรและระยะห่างพร้อมกัน ไม่ทำให้เลย์เอาต์ซ้อนกัน) ----------
+export type FontSize = 'sm' | 'md' | 'lg' | 'xl';
+export const FONT_SIZES: { value: FontSize; label: string; px: number }[] = [
+  { value: 'sm', label: 'เล็ก', px: 15 }, { value: 'md', label: 'ปกติ', px: 16 }, { value: 'lg', label: 'ใหญ่', px: 17 }, { value: 'xl', label: 'ใหญ่มาก', px: 18 },
+];
+export function savedFontSize(): FontSize { try { const v = localStorage.getItem('mf_font_size'); return FONT_SIZES.some((f) => f.value === v) ? (v as FontSize) : 'md'; } catch { return 'md'; } }
+export function applyFontSize(v: FontSize) { document.documentElement.style.fontSize = `${FONT_SIZES.find((f) => f.value === v)?.px ?? 16}px`; }
+export function saveFontSize(v: FontSize) { try { localStorage.setItem('mf_font_size', v); } catch { /* ignore */ } applyFontSize(v); }

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, Delete, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Delete, Repeat, SlidersHorizontal } from 'lucide-react';
 import { Sheet } from '../ui';
 import { CatIcon } from '../CatIcon';
 import { defaultWalletId, walletField } from '../WalletPicker';
@@ -26,9 +26,27 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   const [ref, setRef] = useState(uuid());
   const [full, setFull] = useState<{ type: TxType; prefill: TxPrefill } | null>(null);
   const [done, setDone] = useState(false);
-  const cats = type === 'income' ? data.incomeCategories : data.expenseCategories;
+  // หมวดที่ใช้ล่าสุดขึ้นก่อน (ดูจากรายการจริง) ที่เหลือเรียงตามเดิม
+  const cats = useMemo(() => {
+    const all = type === 'income' ? data.incomeCategories : data.expenseCategories;
+    const recent: string[] = [];
+    for (const t of data.transactions) {
+      if (t.type !== type) continue;
+      const id = type === 'income' ? t.income_category_id : t.expense_category_id;
+      if (id && !recent.includes(id)) recent.push(id);
+      if (recent.length >= 8) break;
+    }
+    return [...recent.map((id) => all.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c), ...all.filter((c) => !recent.includes(c.id))];
+  }, [type, data.incomeCategories, data.expenseCategories, data.transactions]);
+  const last = data.transactions[0];
+  const lastCatName = last ? (last.type === 'income' ? data.incomeCategories : data.expenseCategories).find((c) => c.id === (last.type === 'income' ? last.income_category_id : last.expense_category_id))?.name : null;
   useEffect(() => { if (open) { setAmt(''); setRef(uuid()); setDone(false); } }, [open]);
-  useEffect(() => { const l = lastUsed(`cat_${type}`); setCat(l && cats.some((c) => c.id === l) ? l : cats[0]?.id ?? ''); }, [type, cats]);
+  const pendingCat = useRef<string | null>(null);
+  useEffect(() => {
+    const p = pendingCat.current; pendingCat.current = null;
+    if (p && cats.some((c) => c.id === p)) { setCat(p); return; }
+    setCat((cur) => (cur && cats.some((c) => c.id === cur) ? cur : (() => { const l = lastUsed(`cat_${type}`); return l && cats.some((c) => c.id === l) ? l : cats[0]?.id ?? ''; })()));
+  }, [type, cats]);
   const value = useMemo(() => (amt ? Number(amt) : 0), [amt]);
 
   const press = (k: string) => {
@@ -67,6 +85,12 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
             <button key={t} type="button" onClick={() => setType(t)} className={clsx('h-11 rounded-xl text-sm font-semibold transition', type === t ? (t === 'expense' ? 'bg-orange-500 text-white' : 'bg-emerald-500 text-white') : 'text-neutral-500')}>{t === 'expense' ? 'รายจ่าย' : 'รายรับ'}</button>
           ))}
         </div>
+        {last && lastCatName && !amt && (
+          <button type="button" onClick={() => { setType(last.type); setAmt(String(Number(last.amount))); const c = (last.type === 'income' ? last.income_category_id : last.expense_category_id) ?? ''; pendingCat.current = c; setCat(c); }}
+            className="mx-auto mb-2 flex max-w-full items-center gap-1.5 rounded-full bg-brand-500/10 px-3 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300">
+            <Repeat size={13} /><span className="truncate">ทำซ้ำล่าสุด: {lastCatName} {money(Number(last.amount))} บาท</span>
+          </button>
+        )}
         <p className={clsx('num text-center text-[44px] font-extrabold leading-none tabular-nums', type === 'expense' ? 'text-orange-600 dark:text-orange-300' : 'text-emerald-600 dark:text-emerald-300')} aria-live="polite">
           {amt ? Number(amt.endsWith('.') ? amt.slice(0, -1) : amt).toLocaleString('th-TH', { maximumFractionDigits: 2 }) + (amt.endsWith('.') ? '.' : '') : '0'}<span className="ml-1 text-xl text-neutral-400">฿</span>
         </p>

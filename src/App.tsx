@@ -1,3 +1,4 @@
+import { DisplayPage } from './pages/DisplayPage';
 import { Investments } from './pages/Investments';
 import { MediaPage } from './pages/MediaPage';
 import { MediaProvider } from './context/MediaContext';
@@ -185,6 +186,7 @@ function Shell() {
         <Route path="settings/theme" element={<ThemePage />} />
         <Route path="settings/character" element={<CharacterPage />} />
         <Route path="settings/media" element={<MediaPage />} />
+        <Route path="settings/display" element={<DisplayPage />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />

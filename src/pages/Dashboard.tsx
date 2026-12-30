@@ -1,3 +1,6 @@
+import { createContext, useContext } from 'react';
+import { investTotals, loadHoldings } from '../lib/investments';
+import { useHomeLayout, type HomeLayout } from '../lib/homeLayout';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
@@ -14,7 +17,7 @@ import { RecurringCard } from '../components/RecurringCard';
 import { HealthCard } from './Health';
 import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
-import { budgetUsage, cashBalance, debtStats, savingsBalance, totals, txMonthKey, upcomingEvents } from '../lib/calc';
+import { budgetUsage, cashBalance, debtStats, netWorth, savingsBalance, totals, txMonthKey, upcomingEvents } from '../lib/calc';
 import { clsx, fmtDate, monthKey, shiftMonth } from '../lib/format';
 import { catName } from '../lib/selectors';
 import { thaiError } from '../lib/supabase';
@@ -32,6 +35,9 @@ export function Dashboard() {
   const nav = useNavigate();
   const g = useGameState();
   const ch = useCharacter();
+  const layout = useHomeLayout();
+  // การ์ดยอดเงินแบบแตะสลับ: เงินคงเหลือ / ทรัพย์สินสุทธิ / สุทธิรวมการลงทุน (ตัวเลขมาจากสูตรเดิม ไม่คำนวณใหม่)
+  const [view, setView] = useState(0);
   const missionFrame = useCardMedia('card_home_mission'), otherFrame = useCardMedia('card_home_other');
   const claim = useClaimMission();
   const [form, setForm] = useState<{ open: boolean; initial: Transaction | null; type: TxType }>({ open: false, initial: null, type: 'expense' });
@@ -53,6 +59,14 @@ export function Dashboard() {
     const goals = data.savingsGoals.map((goal) => ({ goal, bal: savingsBalance(goal.id, data.savingsTx) }));
     return { balance: cashBalance(data), month, debtLeft, catList, chart, goals, upcoming: upcomingEvents(data, 7), budgets: budgetUsage(m, data.budgets, data.transactions).filter((b) => b.state !== 'ok') };
   }, [data, m]);
+  const nw = useMemo(() => netWorth(data), [data]);
+  const inv = investTotals(loadHoldings(data.profile?.id)).value;
+  const views = [
+    { label: 'เงินคงเหลือ', value: s.balance },
+    { label: 'ทรัพย์สินสุทธิ', value: nw.net },
+    ...(inv > 0 ? [{ label: 'สุทธิรวมการลงทุน', value: nw.net + inv }] : []),
+  ];
+  if (view >= views.length) setView(0);
 
   const daily = g.missions.filter((x) => x.scope === 'daily');
   const dailyDone = daily.filter((x) => x.progress >= x.goal).length;
@@ -70,7 +84,8 @@ export function Dashboard() {
   const iconBtn = 'press grid h-10 w-10 flex-none place-items-center rounded-full bg-white text-neutral-600 ring-1 ring-black/5 dark:bg-ink-800 dark:text-neutral-300 dark:ring-white/5';
 
   return (
-    <div className="space-y-4">
+    <HomeCtx.Provider value={layout}>
+    <div className="flex flex-col gap-4">
       <header className="flex items-center gap-2 pt-1">
         <Link to="/profile" aria-label="โปรไฟล์" className="flex-none"><Avatar size={42} /></Link>
         <Mascot mood="happy" view="front" size={40} still spot="header" className="flex-none" />
@@ -93,10 +108,13 @@ export function Dashboard() {
         <MediaLayer slot="home_hero" tone="dark" />
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-white/75">เงินคงเหลือ</p>
+            <button type="button" onClick={() => setView((v) => (v + 1) % views.length)} className="flex items-center gap-2 text-sm font-medium text-white/75" aria-label="สลับยอดที่แสดง">
+              {views[view].label}
+              <span className="flex gap-1" aria-hidden="true">{views.map((_, i) => <i key={i} className={`h-1.5 rounded-full transition-all ${i === view ? 'w-4 bg-white' : 'w-1.5 bg-white/40'}`} />)}</span>
+            </button>
             {walletReady && data.wallets.length > 1 && <Link to="/wallets" className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/85 ring-1 ring-white/10">{data.wallets.filter((w) => !w.archived).length} บัญชี</Link>}
           </div>
-          <p className="num mt-1 text-[44px] font-extrabold leading-none tracking-tight"><Money value={s.balance} animate /><span className="ml-1.5 text-xl font-semibold text-white/60">฿</span></p>
+          <p className="num mt-1 text-[44px] font-extrabold leading-none tracking-tight" onClick={() => setView((v) => (v + 1) % views.length)}><Money key={view} value={views[view].value} animate /><span className="ml-1.5 text-xl font-semibold text-white/60">฿</span></p>
           <div className="mt-5 grid grid-cols-3 gap-2 text-[12.5px]">
             <Stat label="รายรับเดือนนี้" value={s.month.income} cls="balance-chip text-mint-300" />
             <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="balance-chip text-orange-200" />
@@ -109,6 +127,7 @@ export function Dashboard() {
         </div>
       </section>
 
+      <Sec id="mission">
       {/* มาสคอตและภารกิจวันนี้ */}
       <section className={clsx('neon p-4 animate-rise', missionFrame.cls)}>{missionFrame.layer}
         <div className="flex items-center gap-3">
@@ -140,13 +159,19 @@ export function Dashboard() {
           </div>
         )}
       </section>
+      </Sec>
 
+      <Sec id="recurring">
       <RecurringCard />
+      </Sec>
 
+      <Sec id="health">
       <HealthCard />
+      </Sec>
 
 
 
+      <Sec id="summary">
       {(new Date().getDate() >= 26 || new Date().getDate() <= 7) && data.transactions.length > 0 && (
         <Link to="/summary" className={clsx('neon flex items-center gap-3 p-4', otherFrame.cls)}>{otherFrame.layer}
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10"><ChartPie size={22} /></span>
@@ -154,8 +179,10 @@ export function Dashboard() {
           <ChevronRight size={18} className="text-neutral-400" />
         </Link>
       )}
+      </Sec>
 
 
+      <Sec id="chart">
       {/* สรุปการเงิน */}
       <Card media="card_home_other">
         <div className="mb-2 flex items-center justify-between"><h2 className="font-semibold">สรุปการเงิน</h2><Link to="/reports" className="flex items-center text-sm font-medium text-brand-600 dark:text-brand-300">รายงาน<ChevronRight size={16} /></Link></div>
@@ -184,7 +211,9 @@ export function Dashboard() {
           </div>
         )}
       </Card>
+      </Sec>
 
+      <Sec id="goals">
       {/* เป้าหมายเงินออม */}
       <section>
         <div className="mb-2 flex items-center justify-between px-1"><h2 className="font-semibold">เป้าหมายเงินออม</h2><Link to="/goals" className="flex items-center text-sm font-medium text-brand-600 dark:text-brand-300">ทั้งหมด<ChevronRight size={16} /></Link></div>
@@ -209,7 +238,9 @@ export function Dashboard() {
           </div>
         )}
       </section>
+      </Sec>
 
+      <Sec id="upcoming">
       {(s.upcoming.length > 0 || s.budgets.length > 0) && (
         <Card media="card_home_other">
           <h2 className="mb-2 font-semibold">ต้องติดตาม</h2>
@@ -221,21 +252,35 @@ export function Dashboard() {
           </ul>
         </Card>
       )}
+      </Sec>
 
+      <Sec id="tools">
       <div className="grid grid-cols-4 gap-2">
         {[{ to: '/wallets', label: 'บัญชี', icon: WalletCards, c: 'tool-icon' }, { to: '/forecast', label: 'คาดการณ์', icon: LineChart, c: 'tool-icon' }, { to: '/budgets', label: 'งบประมาณ', icon: Target, c: 'tool-icon' }, { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays, c: 'tool-icon' }].map(({ to, label, icon: Icon, c }) => (
           <Link key={to} to={to} className="neon flex flex-col items-center gap-1.5 py-3 text-xs font-semibold"><span className={`grid h-10 w-10 place-items-center rounded-2xl ${c}`}><Icon size={20} /></span>{label}</Link>
         ))}
       </div>
+      </Sec>
 
+      <Sec id="recent">
       <Card media="card_home_other">
         <div className="mb-1 flex items-center justify-between"><h2 className="font-semibold">รายการล่าสุด</h2><Link to="/transactions" className="text-sm font-medium text-brand-600 dark:text-brand-300">ดูทั้งหมด</Link></div>
         {data.transactions.length ? data.transactions.slice(0, 5).map((t) => <TxRow key={t.id} t={t} onClick={() => setForm({ open: true, initial: t, type: t.type })} />) : <Empty title="ยังไม่มีรายการ" text="แตะปุ่มรายรับหรือรายจ่ายด้านบน" />}
       </Card>
+      </Sec>
 
       <TxForm open={form.open} onClose={() => setForm({ ...form, open: false, initial: null })} initial={form.initial} presetType={form.type} />
     </div>
+    </HomeCtx.Provider>
   );
+}
+
+/** ส่วนของหน้าหลักที่ผู้ใช้ซ่อนหรือย้ายลำดับได้ (ตั้งค่าใน ตั้งค่า > ปรับแต่งหน้าหลัก) */
+const HomeCtx = createContext<HomeLayout>({ order: [], hidden: [] });
+function Sec({ id, children }: { id: string; children: React.ReactNode }) {
+  const l = useContext(HomeCtx);
+  if (l.hidden.includes(id)) return null;
+  return <div className="flex flex-col gap-4 empty:hidden" style={{ order: l.order.indexOf(id) + 1 }}>{children}</div>;
 }
 
 function Stat({ label, value, cls, onClick }: { label: string; value: number; cls: string; onClick?: () => void }) {

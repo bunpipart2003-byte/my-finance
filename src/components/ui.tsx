@@ -7,6 +7,7 @@ import { clsx, money } from '../lib/format';
 import { useData } from '../context/DataContext';
 import { Mascot } from './Mascot';
 import { MediaFigure, useCardMedia } from './Media';
+import { useCharacter } from '../context/CharacterContext';
 
 export type Glow = 'green' | 'purple' | 'cyan' | 'pink' | 'yellow';
 export function Card({ className, children, onClick, glow = 'green', media }: { className?: string; children: ReactNode; onClick?: () => void; glow?: Glow; media?: string | string[] }) {
@@ -146,11 +147,28 @@ export function Spinner({ label = 'กำลังโหลด…', rows = 5 }: 
 }
 
 /** หน้าว่าง: ตัวละครบอกว่าเริ่มตรงไหน */
+/** ภาพประกอบหน้าว่าง (วาดด้วยโค้ด สีตามธีม) ใช้เมื่อยังไม่ได้ตั้งรูปตัวละคร */
+function EmptyArt() {
+  return (
+    <svg viewBox="0 0 160 120" className="h-28 w-40" aria-hidden="true">
+      <defs><linearGradient id="ea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--b-300))" /><stop offset="1" stopColor="rgb(var(--b-600))" /></linearGradient></defs>
+      <ellipse cx="80" cy="108" rx="54" ry="7" fill="rgb(var(--b-400) / .18)" />
+      <rect x="34" y="34" width="92" height="64" rx="16" fill="url(#ea)" />
+      <rect x="34" y="34" width="92" height="20" rx="10" fill="rgb(255 255 255 / .18)" />
+      <rect x="96" y="58" width="36" height="22" rx="8" fill="rgb(var(--b-800))" />
+      <circle cx="107" cy="69" r="4" fill="rgb(var(--b-100))" />
+      <g className="animate-bob"><circle cx="58" cy="22" r="11" fill="#fcd34d" stroke="#f59e0b" strokeWidth="2" /><text x="58" y="26.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#b45309">฿</text></g>
+      <path d="M118 16l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="rgb(var(--b-200))" className="animate-twinkle" />
+    </svg>
+  );
+}
+
 export function Empty({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   const emptyFrame = useCardMedia('card_empty');
+  const ch = useCharacter();
   return (
     <div className="flex min-h-[44vh] flex-col items-center justify-center gap-2 px-6 py-6 text-center text-neutral-500">
-      <MediaFigure slot="empty" className="h-28 w-44" fallback={<Mascot mood={action ? 'encourage' : 'calm'} size={92} spot="empty" />} />
+      <MediaFigure slot="empty" className="h-28 w-44" fallback={ch.front || ch.side ? <Mascot mood={action ? 'encourage' : 'calm'} size={92} spot="empty" /> : <EmptyArt />} />
       <div className={clsx('relative mt-1 rounded-2xl bg-cream-50 px-4 py-3 dark:bg-ink-700', emptyFrame.cls)}>{emptyFrame.layer}
         <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-cream-50 dark:bg-ink-700" />
         <p className="relative font-semibold text-neutral-700 dark:text-neutral-200">{title}</p>

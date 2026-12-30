@@ -1,11 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, Archive, Pencil, Plus } from 'lucide-react';
+import { ArrowRightLeft, Archive, ChevronDown, Pencil, Plus } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Button, Card, ConfirmButton, Empty, ErrorText, Field, Input, Money, PageHeader, Seg, Sheet } from '../components/ui';
 import { KIND_LABEL, KindIcon, defaultWalletId } from '../components/WalletPicker';
 import { useSave } from '../components/forms/useSave';
-import { walletBalances } from '../lib/calc';
-import { clsx, fmtDate, money, parseAmount, toLocalInput, uuid } from '../lib/format';
+import { txMonthKey, walletBalances } from '../lib/calc';
+import { clsx, fmtDate, money, monthKey, parseAmount, toLocalInput, uuid } from '../lib/format';
 import type { Wallet, WalletKind, WalletTransfer } from '../lib/types';
 
 /** บัญชี/กระเป๋าเงิน: ยอดแต่ละบัญชี และโอนระหว่างบัญชี (การโอนไม่นับเป็นรายรับหรือรายจ่าย) */
@@ -15,6 +15,8 @@ export function Wallets() {
   const [edit, setEdit] = useState<{ open: boolean; w: Wallet | null }>({ open: false, w: null });
   const [tr, setTr] = useState<{ open: boolean; t: WalletTransfer | null }>({ open: false, t: null });
   const [showArchived, setShowArchived] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const thisMonth = monthKey(new Date());
 
   if (!walletReady) return (
     <div><PageHeader title="บัญชีของฉัน" back />
@@ -34,13 +36,39 @@ export function Wallets() {
         <p className="mt-1 text-xs opacity-70">ไม่รวมเงินออมในเป้าหมาย และหนี้สินแยกต่างหาก</p>
       </Card>
       <div className="space-y-2">
-        {active.map((w) => (
-          <button key={w.id} onClick={() => setEdit({ open: true, w })} className="neon press flex w-full items-center gap-3 p-4 text-left">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><KindIcon kind={w.kind} /></span>
-            <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{w.name}{w.is_default && <span className="ml-2 rounded-full bg-brand-500/10 px-2 py-0.5 text-[11px] text-brand-700 dark:text-brand-300">หลัก</span>}</span><span className="text-xs text-neutral-500">{KIND_LABEL[w.kind]}</span></span>
-            <Money value={bal.get(w.id) ?? 0} className={clsx('num font-semibold', (bal.get(w.id) ?? 0) < 0 && 'text-rose-600')} />
-          </button>
-        ))}
+        {active.map((w) => {
+          const isOpen = openId === w.id;
+          const mine = data.transactions.filter((t) => t.wallet_id === w.id || (!t.wallet_id && w.is_default));
+          const mt = mine.filter((t) => txMonthKey(t.occurred_at) === thisMonth);
+          const inc = mt.filter((t) => t.type === 'income').reduce((x, t) => x + Number(t.amount), 0), out = mt.filter((t) => t.type === 'expense').reduce((x, t) => x + Number(t.amount), 0);
+          return (
+            <div key={w.id} className={clsx('neon overflow-hidden transition-shadow', isOpen && 'ring-2 ring-brand-400/50')}>
+              <button onClick={() => setOpenId(isOpen ? null : w.id)} aria-expanded={isOpen} className="press flex w-full items-center gap-3 p-4 text-left">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"><KindIcon kind={w.kind} /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{w.name}{w.is_default && <span className="ml-2 rounded-full bg-brand-500/10 px-2 py-0.5 text-[11px] text-brand-700 dark:text-brand-300">หลัก</span>}</span><span className="block text-xs text-neutral-500">{KIND_LABEL[w.kind]}</span></span>
+                <Money value={bal.get(w.id) ?? 0} className={clsx('num font-semibold', (bal.get(w.id) ?? 0) < 0 && 'text-rose-600')} />
+                <ChevronDown size={18} className={clsx('flex-none text-neutral-400 transition-transform', isOpen && 'rotate-180')} />
+              </button>
+              {isOpen && (
+                <div className="border-t border-black/5 px-4 pb-4 pt-3 dark:border-white/10">
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="rounded-2xl bg-emerald-500/10 p-2.5"><p className="text-xs text-neutral-500">เข้าเดือนนี้</p><p className="num font-bold text-emerald-600 dark:text-emerald-300"><Money value={inc} /></p></div>
+                    <div className="rounded-2xl bg-orange-500/10 p-2.5"><p className="text-xs text-neutral-500">ออกเดือนนี้</p><p className="num font-bold text-orange-600 dark:text-orange-300"><Money value={out} /></p></div>
+                  </div>
+                  {mine.length > 0 ? (
+                    <ul className="mt-3 space-y-1.5 text-sm">
+                      {mine.slice(0, 3).map((t) => <li key={t.id} className="flex justify-between gap-2"><span className="min-w-0 truncate text-neutral-600 dark:text-neutral-300">{fmtDate(t.occurred_at, { day: 'numeric', month: 'short' })} · {t.note || (t.type === 'income' ? 'รายรับ' : 'รายจ่าย')}</span><Money value={t.type === 'income' ? Number(t.amount) : -Number(t.amount)} sign className={clsx('num flex-none font-semibold', t.type === 'income' ? 'text-emerald-600 dark:text-emerald-300' : 'text-orange-600 dark:text-orange-300')} /></li>)}
+                    </ul>
+                  ) : <p className="mt-3 text-center text-sm text-neutral-500">ยังไม่มีรายการในบัญชีนี้</p>}
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button variant="soft" className="h-10 text-sm" onClick={() => setEdit({ open: true, w })}><Pencil size={15} />แก้ไขบัญชี</Button>
+                    <Button variant="ghost" className="h-10 text-sm" disabled={active.length < 2} onClick={() => setTr({ open: true, t: null })}><ArrowRightLeft size={15} />โอนเงิน</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
       {archived.length > 0 && <button className="text-sm text-neutral-500" onClick={() => setShowArchived(!showArchived)}>{showArchived ? 'ซ่อน' : 'ดู'}บัญชีที่เก็บแล้ว ({archived.length})</button>}
       {showArchived && archived.map((w) => <div key={w.id} className="flex items-center justify-between rounded-2xl px-4 py-2 text-sm text-neutral-500"><span>{w.name}</span><button onClick={() => setEdit({ open: true, w })}>แก้ไข</button></div>)}
