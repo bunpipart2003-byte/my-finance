@@ -9,7 +9,7 @@ import { Layout } from './components/Layout';
 import { Button, Spinner } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
-import { getAutoLock, isNative } from './lib/security';
+import { applyPrivacy, getAutoLock, isNative } from './lib/security';
 import { LockScreen } from './pages/LockScreen';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
@@ -68,6 +68,7 @@ function Shell() {
 
   // ล็อกอัตโนมัติ: จดเวลาตอนแอปไปอยู่เบื้องหลัง แล้วล็อกเมื่อกลับมาถ้าเกินเวลาที่ตั้งไว้ (ค่าเริ่มต้น = ทันที)
   const hasPin = !!data.profile?.pin_hash;
+  useEffect(() => { if (data.profile) void applyPrivacy(hasPin); }, [hasPin, data.profile]);
   useEffect(() => {
     if (!hasPin) return;
     let hiddenAt = 0;

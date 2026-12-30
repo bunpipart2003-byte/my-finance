@@ -12,7 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SecurityPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // ซ่อนเนื้อหาในหน้ารายการแอปล่าสุด (และกันการจับภาพหน้าจอ) เพื่อไม่ให้ยอดเงินโผล่
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+        // ซ่อนเนื้อหาในหน้ารายการแอปล่าสุดไว้ก่อน แอปจะปิดให้เองถ้าผู้ใช้ไม่ได้ตั้ง PIN หรือปิดตัวเลือกนี้
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 }

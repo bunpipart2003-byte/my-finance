@@ -6,6 +6,7 @@ interface MfSecurity {
   authenticate(o: { title?: string; subtitle?: string; cancel?: string }): Promise<{ ok: boolean; code?: number; message?: string }>;
   secureGet(o: { key: string }): Promise<{ value: string | null }>;
   secureSet(o: { key: string; value: string | null }): Promise<void>;
+  setPrivacy(o: { on: boolean }): Promise<void>;
 }
 export const isNative = Capacitor.isNativePlatform();
 const Plugin = registerPlugin<MfSecurity>('MfSecurity');
@@ -123,4 +124,13 @@ export async function unlockBiometric(uid: string): Promise<boolean> {
     } catch { return false; }
   }
   return false;
+}
+
+// ---------- ซ่อนหน้าจอในแอปล่าสุด (Android) ----------
+export async function getPrivacy(): Promise<boolean> { return (await sget('privacy')) !== '0'; }
+export async function setPrivacyPref(on: boolean) { await sset('privacy', on ? '1' : '0'); }
+/** เปิด/ปิด FLAG_SECURE ตามสถานะ PIN และตัวเลือกของผู้ใช้ */
+export async function applyPrivacy(hasPin: boolean) {
+  if (!isNative) return;
+  try { await Plugin.setPrivacy({ on: hasPin && (await getPrivacy()) }); } catch { /* แอปรุ่นเก่า */ }
 }
