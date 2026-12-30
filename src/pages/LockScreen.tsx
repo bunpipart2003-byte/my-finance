@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Fingerprint, KeyRound, Lock, LogOut, ScanFace } from 'lucide-react';
+import { Fingerprint, KeyRound, Lock, LogOut } from 'lucide-react';
+import { useMedia } from '../context/MediaContext';
 type Mood = 'calm' | 'sleepy' | 'worried' | 'happy' | 'cheer' | 'encourage';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -17,6 +18,7 @@ const fmtWait = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} นาที` : 
 export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void; autoBio?: boolean }) {
   const { user, signOut } = useAuth();
   const { data, saveProfile } = useData();
+  const lockMedia = useMedia().active('lock');
   const [pin, setPin] = useState('');
   const [msg, setMsg] = useState('');
   const [mood, setMood] = useState<Mood>('calm');
@@ -95,32 +97,40 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
   }
 
   const bioBtn = bio && !forced ? (
-    <button type="button" onClick={tryBio} disabled={!!wait} className="grid h-[68px] w-full place-items-center rounded-[22px] text-brand-600 transition active:scale-95 disabled:opacity-40 dark:text-brand-300" aria-label="ปลดล็อกด้วยลายนิ้วมือหรือใบหน้า">
-      <span className="flex items-center gap-0.5"><Fingerprint size={28} /><ScanFace size={22} className="opacity-70" /></span>
+    <button type="button" onClick={tryBio} disabled={!!wait} className="mx-auto grid h-[74px] w-[74px] place-items-center rounded-full text-white/90 transition active:scale-90 active:bg-white/20 disabled:opacity-40" aria-label="ปลดล็อกด้วยลายนิ้วมือหรือใบหน้า">
+      <Fingerprint size={32} strokeWidth={1.6} />
     </button>
   ) : null;
+  const who = data.profile?.display_name?.trim();
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-brand-900 text-white">
-      <MediaLayer slot="lock" tone="dark" />
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <span className="grid h-16 w-16 place-items-center rounded-3xl border border-white/15 bg-white/10 backdrop-blur"><Lock size={28} /></span>
-        <h1 className="text-center font-round text-xl font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : 'ใส่ PIN เพื่อเข้าใช้งาน'}</h1>
-        {!forced && <PinDots len={pin.length} shake={shake} tone="dark" />}
-        <p className="min-h-[20px] text-center text-sm text-brand-100" aria-live="polite">{wait ? `ลองใหม่ได้ใน ${fmtWait(wait)}` : msg}</p>
+    <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden text-white" style={{ background: 'radial-gradient(120% 80% at 50% 0%, rgb(var(--b-800)) 0%, rgb(var(--b-950)) 55%, rgb(var(--i-950)) 100%)' }}>
+      {lockMedia ? <MediaLayer slot="lock" tone="dark" /> : (
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <span className="absolute -right-1/3 -top-1/4 h-[60vh] w-[60vh] animate-aurora rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .35), transparent 65%)' }} />
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/45" aria-hidden="true" />
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-6 pt-[max(2rem,env(safe-area-inset-top))]">
+        <span className="grid h-14 w-14 animate-intro place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_12px_40px_-12px_rgb(var(--b-400)/.8)] backdrop-blur-md"><Lock size={24} strokeWidth={1.8} /></span>
+        <p className="mt-1 text-[11px] font-semibold tracking-[.32em] text-white/60">MY FINANCE</p>
+        <h1 className="max-w-full break-words text-center font-round text-[22px] font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : who ? `ยินดีต้อนรับกลับ ${who}` : 'ยินดีต้อนรับกลับ'}</h1>
+        {!forced && <p className="-mt-1 text-sm text-white/70">ใส่ PIN {PIN_LENGTH} หลักเพื่อเข้าใช้งาน</p>}
+        {!forced && <div className="mt-4"><PinDots len={pin.length} shake={shake} tone="glass" /></div>}
+        <p className="min-h-[20px] text-center text-sm text-rose-200" aria-live="polite">{wait ? `ลองใหม่ได้ใน ${fmtWait(wait)}` : msg}</p>
       </div>
-      <div className="relative z-10 rounded-t-[36px] bg-cream-100 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 text-neutral-800 dark:bg-ink-900 dark:text-white">
+      <div className="relative z-10 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
         {forced ? (
-          <div className="mx-auto max-w-[320px] space-y-3 py-4 text-center">
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">เพื่อความปลอดภัย ใส่รหัสผ่านบัญชีเพื่อปลดล็อกและตั้ง PIN ใหม่ ข้อมูลการเงินยังอยู่ครบ</p>
+          <div className="mx-auto max-w-[320px] space-y-3 rounded-3xl border border-white/15 bg-white/10 p-5 text-center backdrop-blur-md">
+            <p className="text-sm text-white/85">เพื่อความปลอดภัย ใส่รหัสผ่านบัญชีเพื่อปลดล็อกและตั้ง PIN ใหม่ ข้อมูลการเงินไม่ถูกแตะ</p>
             <Button block onClick={() => setForgot(true)}><KeyRound size={18} />ใช้รหัสผ่านบัญชี</Button>
           </div>
         ) : (
-          <PinPad onDigit={press} onDelete={() => setPin((x) => x.slice(0, -1))} extra={bioBtn} disabled={!!wait || checking} />
+          <PinPad variant="glass" onDigit={press} onDelete={() => setPin((x) => x.slice(0, -1))} extra={bioBtn} disabled={!!wait || checking} />
         )}
-        <div className="mx-auto mt-4 flex max-w-[320px] justify-between text-sm">
-          <button onClick={() => setForgot(true)} className="py-2 font-medium text-brand-700 dark:text-brand-300">ลืม PIN?</button>
-          <button onClick={() => signOut()} className="flex items-center gap-1 py-2 text-neutral-500"><LogOut size={15} />ออกจากระบบ</button>
+        <div className="mx-auto mt-5 flex max-w-[300px] justify-between text-sm">
+          <button onClick={() => setForgot(true)} className="py-2 font-medium text-white/85">ลืม PIN?</button>
+          <button onClick={() => signOut()} className="flex items-center gap-1.5 py-2 text-white/60"><LogOut size={15} />ออกจากระบบ</button>
         </div>
       </div>
       <Recover open={forgot} onClose={() => setForgot(false)} onDone={async () => {

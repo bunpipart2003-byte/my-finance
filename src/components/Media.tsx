@@ -3,17 +3,32 @@ import { clsx } from '../lib/format';
 import { objPos, type Prefs } from '../lib/media';
 import { useMedia, type Item } from '../context/MediaContext';
 
+/** ภาพโปร่งใส 1 จุด ใช้แทนภาพปกวิดีโอ เพื่อไม่ให้มือถือแสดงไอคอนปุ่มเล่นสีเทา */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 /** แสดงรูปหรือวิดีโอตามค่าที่ตั้ง: ไม่ยืดภาพ (เต็มกรอบหรือทั้งภาพ) วิดีโอปิดเสียง วนซ้ำ หยุดเมื่อประหยัดแบต */
 export function MediaView({ item, prefs, saver, className, style }: { item: Item; prefs: Prefs; saver: boolean; className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const v = ref.current; if (!v) return; if (saver) v.pause(); else void v.play().catch(() => {}); }, [saver, item.url]);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    if (saver) { v.pause(); return; }
+    let done = false;
+    const go = () => { if (done) return; void v.play().then(() => { done = true; }).catch(() => {}); };
+    go();
+    // บางเครื่องยังไม่ยอมเล่นจนกว่าวิดีโอโหลดเสร็จหรือมีการแตะจอครั้งแรก
+    v.addEventListener('canplay', go);
+    document.addEventListener('pointerdown', go, { once: true });
+    return () => { v.removeEventListener('canplay', go); document.removeEventListener('pointerdown', go); };
+  }, [saver, item.url]);
+  // วิดีโอที่หยุดอยู่ (รูปย่อหรือโหมดประหยัดแบต) ให้แสดงภาพเฟรมแรกแทนไอคอนเล่น
+  const firstFrame = (e: React.SyntheticEvent<HTMLVideoElement>) => { const v = e.currentTarget; if (v.paused && v.currentTime === 0) { try { v.currentTime = Math.min(0.1, (v.duration || 1) / 2); } catch { /* ignore */ } } };
   const z = (prefs.zoom / 100) * (prefs.blur && prefs.fit === 'cover' ? 1.06 : 1);
   const mask = prefs.fade ? `linear-gradient(to bottom, #000 ${100 - prefs.fade}%, transparent)` : undefined;
   const st: React.CSSProperties = { opacity: prefs.opacity / 100, objectFit: prefs.fit, objectPosition: objPos(prefs), filter: prefs.blur ? `blur(${prefs.blur}px)` : undefined,
     transform: z !== 1 ? `scale(${z})` : undefined, transformOrigin: objPos(prefs), maskImage: mask, WebkitMaskImage: mask, ...style };
   const cls = clsx('h-full w-full select-none', className);
   return item.kind === 'video'
-    ? <video ref={ref} src={item.url} muted loop playsInline autoPlay={!saver} preload="auto" disablePictureInPicture className={cls} style={st} />
+    ? <video key={item.url} ref={ref} src={item.url} muted loop playsInline autoPlay={!saver} preload="auto" disablePictureInPicture poster={BLANK} onLoadedData={firstFrame} className={cls} style={st} />
     : <img src={item.url} alt="" draggable={false} className={cls} style={st} />;
 }
 
