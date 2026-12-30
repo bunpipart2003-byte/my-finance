@@ -14,6 +14,7 @@ async function ocrWorker(onLog?: (pct: number) => void) {
         workerPath: abs('ocr/worker.min.js'),
         corePath: abs('ocr/core'),
         langPath: abs('ocr/lang'),
+        gzip: false,
         logger: (m: { status: string; progress: number }) => { if (m.status === 'recognizing text') onLog?.(m.progress); },
       });
     })().catch((e) => { workerP = null; throw e; });
