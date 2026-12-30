@@ -84,6 +84,15 @@ function BackHandler({ locked }: { locked: boolean }) {
 function Shell() {
   const { data, loading, error, reload, setLocal, progress, saveProfile } = useData();
   const { user } = useAuth();
+  // เปิดแอปใหม่ หรือเข้าสู่ระบบใหม่: เริ่มที่หน้าแรกเสมอ (สลับแอปแล้วกลับมาไม่รีเซ็ต เพราะส่วนนี้ไม่ถูกสร้างใหม่)
+  const homeNav = useNavigate();
+  const homeLoc = useLocation();
+  const startedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user || startedFor.current === user.id) return;
+    startedFor.current = user.id;
+    if (homeLoc.pathname !== '/' || homeLoc.search) homeNav('/', { replace: true });
+  }, [user, homeLoc.pathname, homeLoc.search, homeNav]);
   const splash = useSplash();
   const checked = useRef(false);
 

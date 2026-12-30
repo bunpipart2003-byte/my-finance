@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Check, FileText, FileUp, Pencil, Plus, Route, ScanLine, Trash2, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
@@ -17,6 +17,8 @@ export function Debts() {
   const { data } = useData();
   const nav = useNavigate();
   const [form, setForm] = useState(false);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { if (params.get('new') === '1') { setForm(true); setParams({}, { replace: true }); } }, [params, setParams]);
   const rows = useMemo(() => data.debts.map((d) => ({ d, s: debtStats(d, data.debtPayments) })), [data.debts, data.debtPayments]);
   const total = rows.reduce((a, r) => a + Number(r.d.principal), 0);
   const left = round2(rows.reduce((a, r) => a + r.s.remaining, 0));

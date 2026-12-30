@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react';
 import { investTotals, loadHoldings } from '../lib/investments';
+import { spendable } from '../lib/spendable';
 import { useHomeLayout, type HomeLayout } from '../lib/homeLayout';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Bell, CalendarDays, ChartPie, Check, ChevronRight, Eye, EyeOff, Flame, Minus, Plus, LineChart, Sparkles, Target, WalletCards } from 'lucide-react';
+import { Bell, CalendarDays, ChartPie, Check, ChevronRight, CreditCard, Eye, EyeOff, Flame, Minus, Plus, LineChart, Sparkles, Target, WalletCards } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
@@ -60,6 +61,7 @@ export function Dashboard() {
     return { balance: cashBalance(data), month, debtLeft, catList, chart, goals, upcoming: upcomingEvents(data, 7), budgets: budgetUsage(m, data.budgets, data.transactions).filter((b) => b.state !== 'ok') };
   }, [data, m]);
   const nw = useMemo(() => netWorth(data), [data]);
+  const sp = useMemo(() => spendable(data), [data]);
   const inv = investTotals(loadHoldings(data.profile?.id)).value;
   const views = [
     { label: 'เงินคงเหลือ', value: s.balance },
@@ -120,9 +122,16 @@ export function Dashboard() {
             <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="balance-chip text-orange-200" />
             <Stat label="หนี้คงเหลือ" value={s.debtLeft} cls="balance-chip text-rose-200" onClick={() => nav('/debts')} />
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="btn-primary press flex items-center justify-center gap-2 rounded-2xl py-3.5 font-semibold"><Plus size={20} />รายรับ</button>
+          {sp.reserved > 0 && (
+            <Link to="/forecast" className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2 text-[12.5px] ring-1 ring-white/10">
+              <span className="text-white/75">ใช้ได้จริงถึงสิ้นเดือน<span className="block text-[11px] text-white/55">กันไว้จ่ายบิลและหนี้ <Money value={sp.reserved} /> บาท</span></span>
+              <Money value={sp.free} className={clsx('num text-base font-bold', sp.free < 0 ? 'text-rose-200' : 'text-white')} />
+            </Link>
+          )}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="btn-primary press flex items-center justify-center gap-1.5 rounded-2xl py-3.5 font-semibold"><Plus size={19} />รายรับ</button>
             <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3.5 font-semibold text-white ring-1 ring-white/20"><Minus size={20} />รายจ่าย</button>
+            <button onClick={() => nav('/debts?new=1')} className="press flex items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3.5 font-semibold text-white ring-1 ring-white/20"><CreditCard size={18} />หนี้</button>
           </div>
         </div>
       </section>
