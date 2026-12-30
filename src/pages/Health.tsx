@@ -33,7 +33,7 @@ export function HealthCard() {
 export function HealthPage() {
   const { data } = useData();
   const h: Health = useMemo(() => financialHealth(data), [data]);
-  if (!data.transactions.length) return <div><PageHeader title="สุขภาพการเงิน" back /><Empty title="ยังไม่มีข้อมูล" text="จดรายรับรายจ่ายสักเดือน แล้วน้องกล้าจะวิเคราะห์ให้" /></div>;
+  if (!data.transactions.length) return <div><PageHeader title="สุขภาพการเงิน" back /><Empty title="ยังไม่มีข้อมูล" text="จดรายรับรายจ่ายสักเดือน แล้วแอปจะวิเคราะห์ให้" /></div>;
   const ranked = [...h.parts].sort((a, b) => (a.score ?? 2) - (b.score ?? 2));
   return (
     <div className="space-y-4">

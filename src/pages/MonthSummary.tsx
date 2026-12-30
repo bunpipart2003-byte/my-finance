@@ -27,7 +27,7 @@ function monthStats(d: AppData, m: string) {
   return { tx, ...t, cats, saved, debtPaid, days, biggest, left };
 }
 
-/** สรุปเดือน: เทียบกับเดือนก่อน พร้อมคำพูดของน้องกล้า (คำนวณจากข้อมูลจริง ไม่บันทึกอะไร) */
+/** สรุปเดือน: เทียบกับเดือนก่อน พร้อมคำพูดของตัวละคร (คำนวณจากข้อมูลจริง ไม่บันทึกอะไร) */
 export function MonthSummary() {
   const { data } = useData();
   const { toast } = useUi();

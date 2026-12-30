@@ -13,18 +13,15 @@ const TILES = [
 const SPARKS = [{ t: '12%', l: '30%', d: '0s' }, { t: '58%', l: '22%', d: '.9s' }, { t: '64%', l: '74%', d: '.4s' }, { t: '8%', l: '70%', d: '1.5s' }];
 const COINS = [{ l: '30%', d: '0s', s: 14 }, { l: '68%', d: '1.4s', s: 12 }, { l: '50%', d: '2.6s', s: 10 }];
 
-/** โลโก้: กระเป๋าสตางค์สีเขียว มีต้นอ่อนและกราฟแท่ง */
+/** โลโก้: กระเป๋าสตางค์ฟ้าน้ำแข็งกับกราฟแท่ง (สีตามธีม) */
 function Logo() {
   return (
     <svg viewBox="0 0 64 64" className="h-16 w-16" aria-hidden="true">
       <defs><linearGradient id="lg-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--b-300))" /><stop offset="1" stopColor="rgb(var(--b-500))" /></linearGradient></defs>
-      <path d="M32 18 C32 13 31 10 32 7" stroke="rgb(var(--b-300))" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M31 10 C25 3 16 3 13 7 C18 13 27 14 31 10Z" fill="rgb(var(--b-200))" />
-      <path d="M33 9 C38 1 48 0 51 5 C47 12 38 14 33 9Z" fill="rgb(var(--b-300))" />
-      <rect x="8" y="17" width="48" height="38" rx="11" fill="url(#lg-w)" />
-      <rect x="40" y="29" width="18" height="14" rx="5" fill="rgb(var(--b-600))" />
-      <circle cx="47" cy="36" r="2.6" fill="rgb(var(--b-50))" />
-      <g fill="rgb(var(--b-900))"><rect x="16" y="38" width="5" height="9" rx="1.5" /><rect x="23" y="34" width="5" height="13" rx="1.5" /><rect x="30" y="30" width="5" height="17" rx="1.5" /></g>
+      <rect x="8" y="14" width="48" height="40" rx="12" fill="url(#lg-w)" />
+      <rect x="40" y="28" width="18" height="14" rx="5" fill="rgb(var(--b-700))" />
+      <circle cx="47" cy="35" r="2.6" fill="rgb(var(--b-50))" />
+      <g fill="rgb(var(--b-900))"><rect x="16" y="36" width="5" height="10" rx="1.5" /><rect x="23" y="31" width="5" height="15" rx="1.5" /><rect x="30" y="26" width="5" height="20" rx="1.5" /></g>
     </svg>
   );
 }

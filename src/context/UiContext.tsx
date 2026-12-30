@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Celebrate, type CelebrateInfo } from '../components/Celebrate';
 import { success } from '../lib/haptics';
+import { useCharacter } from './CharacterContext';
 
 type Toast = { id: number; text: string; kind: 'ok' | 'err' };
 interface UiCtx { toast: (text: string, kind?: 'ok' | 'err') => void; celebrate: (c: CelebrateInfo) => void }
@@ -17,13 +18,14 @@ export function UiProvider({ children }: { children: ReactNode }) {
     setItems((a) => [...a, { id, text, kind }]);
     setTimeout(() => setItems((a) => a.filter((t) => t.id !== id)), kind === 'err' ? 4500 : 2500);
   }, []);
+  const ch = useCharacter();
   return (
     <Ctx.Provider value={{ toast, celebrate }}>
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`flex max-w-md items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg ${t.kind === 'ok' ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-white' : 'bg-red-600 text-white'}`}>
-            {t.kind === 'ok' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
+            {t.kind === 'ok' ? (ch.front ? <img src={ch.front} alt="" className="-my-2 -ml-2 h-10 w-8 flex-none object-contain object-bottom" /> : <CheckCircle2 size={18} />) : <AlertTriangle size={18} />}
             {t.text}
           </div>
         ))}

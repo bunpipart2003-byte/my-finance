@@ -3,9 +3,12 @@ import { Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { checkConfig, saveConfig, testConfig, thaiError } from '../lib/supabase';
 import { Button, ErrorText, Field, Input, Seg } from '../components/ui';
+import { Mascot } from '../components/Mascot';
+import { useCharacter } from '../context/CharacterContext';
 
 export function AuthPage() {
   const { signIn, signUp, resetPassword } = useAuth();
+  const ch = useCharacter();
   const [mode, setMode] = useState<'in' | 'up' | 'reset'>('in');
   const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [pw2, setPw2] = useState(''), [name, setName] = useState('');
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [msg, setMsg] = useState<string | null>(null);
@@ -37,9 +40,9 @@ export function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-ink-900 px-5 py-10 text-white">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-brand-600"><Wallet size={32} /></div>
+          <Mascot mood="happy" view="front" size={128} />
           <h1 className="text-3xl font-bold tracking-wide">MY FINANCE</h1>
-          <p className="text-neutral-400">ระบบจัดการการเงินส่วนบุคคล</p>
+          <p className="text-neutral-400">{ch.front || ch.side ? `${ch.name} ยินดีต้อนรับ เข้าสู่ระบบเพื่อดูเงินของคุณ` : 'ระบบจัดการการเงินส่วนบุคคล'}</p>
         </div>
         {mode !== 'reset' && <Seg value={mode} onChange={(v) => { setMode(v); setErr(null); setMsg(null); }} options={[{ value: 'in', label: 'เข้าสู่ระบบ' }, { value: 'up', label: 'สมัครสมาชิก' }]} />}
         <form onSubmit={submit} className="space-y-4">

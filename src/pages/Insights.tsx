@@ -48,7 +48,7 @@ export function InsightsPage() {
     return { perDayCur, perDayPrev, wdAvg, topWd, changes, latte, topNotes, noSpend, day, curSum, inc };
   }, [data]);
 
-  if (!data.transactions.some((t) => t.type === 'expense')) return <div><PageHeader title="วิเคราะห์การใช้เงิน" back /><Empty title="ยังไม่มีรายจ่าย" text="จดรายจ่ายสักพัก แล้วน้องกล้าจะวิเคราะห์ให้" /></div>;
+  if (!data.transactions.some((t) => t.type === 'expense')) return <div><PageHeader title="วิเคราะห์การใช้เงิน" back /><Empty title="ยังไม่มีรายจ่าย" text="จดรายจ่ายสักพัก แล้วแอปจะวิเคราะห์ให้" /></div>;
   const diff = r.perDayCur - r.perDayPrev;
   return (
     <div className="space-y-4">

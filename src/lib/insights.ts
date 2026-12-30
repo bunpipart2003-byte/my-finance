@@ -48,7 +48,7 @@ export function smartInsights(d: AppData, today = new Date()): Insight[] {
   if (d.transactions.length) {
     const last = d.transactions.reduce((a, t) => (t.occurred_at > a ? t.occurred_at : a), '');
     const gap = Math.floor((today.getTime() - new Date(last).getTime()) / 86400000);
-    if (gap >= 3 && gap < 60) out.push({ ref_id: INSIGHT_REF.nolog, due_date: toDateKey(today), title: `ไม่ได้จดรายการมา ${gap} วันแล้ว`, body: 'น้องกล้ารออยู่นะ จดสั้น ๆ ก็ได้ ตัวเลขจะได้ตรงกับเงินจริง' });
+    if (gap >= 3 && gap < 60) out.push({ ref_id: INSIGHT_REF.nolog, due_date: toDateKey(today), title: `ไม่ได้จดรายการมา ${gap} วันแล้ว`, body: 'จดสั้น ๆ ก็ได้ ตัวเลขจะได้ตรงกับเงินจริง' });
   }
   return out;
 }

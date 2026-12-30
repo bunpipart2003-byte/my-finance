@@ -111,7 +111,7 @@ export function Spinner({ label = 'กำลังโหลด…', rows = 5 }: 
   );
 }
 
-/** หน้าว่าง: น้องกล้าบอกว่าเริ่มตรงไหน */
+/** หน้าว่าง: ตัวละครบอกว่าเริ่มตรงไหน */
 export function Empty({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="flex min-h-[44vh] flex-col items-center justify-center gap-2 px-6 py-6 text-center text-neutral-500">

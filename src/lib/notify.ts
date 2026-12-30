@@ -24,7 +24,7 @@ export async function testNotification(): Promise<'ok' | 'denied' | 'web'> {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const perm = await LocalNotifications.checkPermissions();
   if (perm.display !== 'granted' && (await LocalNotifications.requestPermissions()).display !== 'granted') return 'denied';
-  await LocalNotifications.schedule({ notifications: [{ id: 999, title: 'MY FINANCE', body: 'แจ้งเตือนทำงานแล้ว น้องกล้าจะเตือนก่อนวันจ่ายหนี้และบิล', schedule: { at: new Date(Date.now() + 5000) } }] });
+  await LocalNotifications.schedule({ notifications: [{ id: 999, title: 'MY FINANCE', body: 'แจ้งเตือนทำงานแล้ว แอปจะเตือนก่อนวันจ่ายหนี้และบิล', schedule: { at: new Date(Date.now() + 5000) } }] });
   return 'ok';
 }
 

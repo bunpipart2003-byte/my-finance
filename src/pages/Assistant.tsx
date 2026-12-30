@@ -99,7 +99,7 @@ export function Assistant() {
       <PageHeader title="ผู้ช่วย AI" back />
       <Card className="space-y-3 text-center">
         <Mascot mood="happy" size={110} className="mx-auto" />
-        <p className="font-round text-xl font-semibold">น้องกล้าช่วยตอบเรื่องเงินของคุณ</p>
+        <p className="font-round text-xl font-semibold">ผู้ช่วย AI ตอบเรื่องเงินของคุณ</p>
         <p className="text-sm text-neutral-500">ถามจากข้อมูลจริงในแอป แนบรูปใบเสร็จหรือ PDF ให้อ่านได้ ถ้าเจอรายการ จะเสนอให้คุณกดยืนยันก่อนบันทึก</p>
         <p className="rounded-2xl bg-amber-50 p-3 text-left text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">ตอนคุยกับ AI แอปจะส่งสรุปข้อมูลการเงินของคุณ คำถาม และไฟล์ที่แนบไปที่ Google Gemini โควตาฟรีของ Google อาจนำข้อมูลไปใช้ปรับปรุงบริการได้ ไม่ควรแนบเอกสารที่มีเลขบัตรประชาชนหรือเลขบัญชี คำตอบของ AI อาจผิดได้ ควรตรวจก่อนใช้</p>
         <Button block onClick={() => { void sset('ai_ok', '1'); setOk(true); }}>เข้าใจแล้ว เริ่มใช้</Button>
@@ -133,7 +133,7 @@ export function Assistant() {
             </div>
           </div>
         ))}
-        {busy && <div className="flex items-center gap-2 text-sm text-neutral-500"><Loader2 size={16} className="animate-spin" />น้องกล้ากำลังคิด…</div>}
+        {busy && <div className="flex items-center gap-2 text-sm text-neutral-500"><Loader2 size={16} className="animate-spin" />กำลังคิด…</div>}
         <div ref={end} />
       </div>
       <div className="fixed inset-x-0 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-30 px-4">

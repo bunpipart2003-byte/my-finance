@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
+import { Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, UserRound, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHeader } from '../components/ui';
 import { Mascot } from '../components/Mascot';
@@ -20,7 +20,7 @@ const GROUPS: { title: string; items: { to: string; label: string; icon: LucideI
   { title: 'อื่น ๆ', items: [
     { to: '/assistant', label: 'ผู้ช่วย AI', icon: Bot }, { to: '/debts/scan', label: 'สแกนเอกสารหนี้', icon: ScanLine },
     { to: '/rewards', label: 'รางวัลและท้าทาย', icon: Gem }, { to: '/audit', label: 'ประวัติการแก้ไข', icon: History },
-    { to: '/notifications', label: 'การแจ้งเตือน', icon: ClipboardList }, { to: '/settings/theme', label: 'ปรับแต่งธีม', icon: Palette }, { to: '/settings', label: 'ตั้งค่า', icon: Settings },
+    { to: '/notifications', label: 'การแจ้งเตือน', icon: ClipboardList }, { to: '/settings/theme', label: 'ปรับแต่งธีม', icon: Palette }, { to: '/settings/character', label: 'ตัวละคร', icon: UserRound }, { to: '/settings', label: 'ตั้งค่า', icon: Settings },
   ] },
 ];
 

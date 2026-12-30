@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { UiProvider } from './context/UiContext';
+import { CharacterProvider } from './context/CharacterContext';
 import { SplashProvider, useSplash } from './context/SplashContext';
 import { Splash } from './components/Splash';
 import { supabaseConfigured } from './lib/supabase';
@@ -39,6 +40,7 @@ import { EmergencyPage, ForecastPage, SalaryPlanner } from './pages/Planning';
 import { AuditPage, InsightsPage } from './pages/Insights';
 import { Tools } from './pages/Tools';
 import { ThemePage } from './pages/ThemePage';
+import { CharacterPage } from './pages/CharacterPage';
 import { useBadgeWatcher } from './lib/useGame';
 
 
@@ -155,6 +157,7 @@ function Shell() {
         <Route path="audit" element={<AuditPage />} />
         <Route path="tools" element={<Tools />} />
         <Route path="settings/theme" element={<ThemePage />} />
+        <Route path="settings/character" element={<CharacterPage />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />
@@ -191,6 +194,7 @@ function Gate() {
 
 export default function App() {
   return (
+    <CharacterProvider>
     <UiProvider>
       <SplashProvider>
         <Splash />
@@ -201,5 +205,6 @@ export default function App() {
         </AuthProvider>
       </SplashProvider>
     </UiProvider>
+    </CharacterProvider>
   );
 }

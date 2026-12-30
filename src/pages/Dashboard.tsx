@@ -20,6 +20,7 @@ import { thaiError } from '../lib/supabase';
 import { missionClaimed } from '../lib/game';
 import { useClaimMission, useGameState } from '../lib/useGame';
 import type { Transaction, TxType } from '../lib/types';
+import { useCharacter } from '../context/CharacterContext';
 
 const PIE = ['rgb(var(--b-400))', '#fb923c', '#6ee7b7', '#c4b5fd', '#fb7185', '#fde68a', 'rgb(var(--b-200))', '#b8c9dc'];
 const tip = { borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 13 };
@@ -29,6 +30,7 @@ export function Dashboard() {
   const { toast } = useUi();
   const nav = useNavigate();
   const g = useGameState();
+  const ch = useCharacter();
   const claim = useClaimMission();
   const [form, setForm] = useState<{ open: boolean; initial: Transaction | null; type: TxType }>({ open: false, initial: null, type: 'expense' });
   const hide = !!data.profile?.hide_amounts;
@@ -53,7 +55,7 @@ export function Dashboard() {
   const daily = g.missions.filter((x) => x.scope === 'daily');
   const dailyDone = daily.filter((x) => x.progress >= x.goal).length;
   const hour = new Date().getHours();
-  const [mood, say]: [Mood, string] = !data.transactions.length ? ['happy', 'สวัสดี! ผมชื่อกล้า มาเริ่มจดรายการแรกกันนะ']
+  const [mood, say]: [Mood, string] = !data.transactions.length ? ['happy', ch.front || ch.side ? `สวัสดี! ${ch.name} เอง มาเริ่มจดรายการแรกกันนะ` : 'สวัสดี! มาเริ่มจดรายการแรกกันนะ']
     : g.ready && dailyDone === daily.length ? ['cheer', 'ภารกิจวันนี้ครบแล้ว เก่งมาก!']
     : s.month.income > 0 && s.month.net < 0 ? ['worried', 'เดือนนี้จ่ายเกินรายรับแล้ว ลองดูหมวดที่ใช้เยอะกัน']
     : g.streak.doneToday ? ['happy', g.streak.current > 1 ? `ต่อสตรีกได้ ${g.streak.current} วันติดแล้ว!` : 'วันนี้จดแล้ว ดีมาก!']
@@ -80,7 +82,7 @@ export function Dashboard() {
         <Link to="/notifications" className={`${iconBtn} relative`} aria-label="การแจ้งเตือน">
           <Bell size={19} />{unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white">{unread}</span>}
         </Link>
-        <Link to="/assistant" className={iconBtn} aria-label="ถามน้องกล้า ผู้ช่วย AI"><Sparkles size={19} /></Link>
+        <Link to="/assistant" className={iconBtn} aria-label="ผู้ช่วย AI"><Sparkles size={19} /></Link>
       </header>
 
       {/* ยอดเงินคงเหลือ */}
@@ -106,9 +108,9 @@ export function Dashboard() {
       {/* มาสคอตและภารกิจวันนี้ */}
       <section className="neon p-4 animate-rise">
         <div className="flex items-center gap-3">
-          <Mascot mood={mood} size={68} className="flex-none" />
+          <Mascot mood={mood} view="front" size={76} className="flex-none" />
           <div className="min-w-0 flex-1">
-            <p className="rounded-2xl rounded-tl-md bg-cream-100 px-3 py-2 text-sm dark:bg-ink-700">{say}</p>
+            <p className="rounded-2xl rounded-tl-md bg-cream-100 px-3 py-2 text-sm dark:bg-ink-700">{(ch.front || ch.side) && <b className="mr-1 text-brand-700 dark:text-brand-300">{ch.name}:</b>}{say}</p>
             <Link to="/rewards" className="mt-2 flex items-center gap-2">
               <span className="grid h-7 min-w-7 place-items-center rounded-lg bg-brand-500 px-1.5 font-game text-sm font-black text-white">{g.level.level}</span>
               <div className="flex-1"><XpBar pct={g.level.pct} /></div>
