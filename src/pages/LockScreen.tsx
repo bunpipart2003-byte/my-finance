@@ -1,64 +1,156 @@
-import { useEffect, useState } from 'react';
-import { Delete, Lock } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fingerprint, KeyRound, LogOut, ScanFace } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
-import { hashPin, PIN_LENGTH } from '../lib/pin';
+import { useUi } from '../context/UiContext';
+import { Mascot, type Mood } from '../components/Mascot';
+import { PinDots, PinPad } from '../components/PinPad';
+import { Button, ErrorText, Field, Input, Sheet } from '../components/ui';
+import { hashPin, PIN_LENGTH, verifyPin } from '../lib/pin';
+import { bioEnabled, clearFails, disableBiometric, getLockState, MAX_FAILS, recordFail, unlockBiometric, type LockState } from '../lib/security';
+import { supabase, thaiError } from '../lib/supabase';
+
+const fmtWait = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} นาที` : `${s} วินาที`);
 
 export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const { user, signOut } = useAuth();
-  const { data } = useData();
+  const { data, saveProfile } = useData();
   const [pin, setPin] = useState('');
-  const [err, setErr] = useState('');
-  const [tries, setTries] = useState(0);
-  const [wait, setWait] = useState(0);
+  const [msg, setMsg] = useState('');
+  const [mood, setMood] = useState<Mood>('calm');
+  const [shake, setShake] = useState(false);
+  const [state, setState] = useState<LockState>({ fails: 0, until: 0 });
+  const [now, setNow] = useState(Date.now());
+  const [bio, setBio] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const tried = useRef(false);
+  const uid = user?.id ?? '';
+  const wait = Math.max(0, Math.ceil((state.until - now) / 1000));
+  const forced = state.fails >= MAX_FAILS;
+
+  const done = useCallback(async () => {
+    await clearFails(uid);
+    setMood('cheer');
+    setTimeout(onUnlock, 350);
+  }, [uid, onUnlock]);
+
+  const tryBio = useCallback(async () => {
+    if (!uid) return;
+    try { if (await unlockBiometric(uid)) await done(); } catch { /* ใช้ PIN แทน */ }
+  }, [uid, done]);
 
   useEffect(() => {
-    if (!wait) return;
-    const t = setInterval(() => setWait((w) => Math.max(0, w - 1)), 1000);
+    if (!uid) return;
+    (async () => {
+      const s = await getLockState(uid);
+      setState(s);
+      const on = await bioEnabled(uid);
+      setBio(on);
+      // เปิดการสแกนให้อัตโนมัติครั้งเดียว ถ้าไม่ได้ถูกล็อกจากการใส่ผิด
+      if (on && !tried.current && s.fails < MAX_FAILS && s.until <= Date.now()) { tried.current = true; void tryBio(); }
+    })();
+  }, [uid, tryBio]);
+
+  useEffect(() => {
+    if (!wait) { if (mood === 'sleepy') setMood('calm'); return; }
+    setMood('sleepy');
+    const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
-  }, [wait]);
+  }, [wait, mood]);
 
   async function check(p: string) {
     if (!user || !data.profile?.pin_hash) return;
-    if ((await hashPin(p, user.id)) === data.profile.pin_hash) return onUnlock();
-    const n = tries + 1;
-    setTries(n);
-    setPin('');
-    if (n % 5 === 0) { setWait(30); setErr('ใส่ผิดหลายครั้ง รอ 30 วินาที'); } else setErr('PIN ไม่ถูกต้อง');
+    setChecking(true);
+    const r = await verifyPin(p, user.id, data.profile.pin_hash);
+    setChecking(false);
+    if (r.ok) {
+      if (r.upgrade) saveProfile({ pin_hash: await hashPin(p, user.id) }).catch(() => {});
+      return done();
+    }
+    const s = await recordFail(uid);
+    setState(s); setNow(Date.now()); setPin('');
+    setShake(true); setTimeout(() => setShake(false), 450);
+    setMood('worried');
+    const left = Math.max(0, 4 - s.fails);
+    setMsg(s.fails >= MAX_FAILS ? 'ใส่ผิดครบ 10 ครั้ง ต้องยืนยันด้วยรหัสผ่านบัญชี'
+      : s.until > Date.now() ? 'ใส่ผิดหลายครั้ง ต้องรอก่อนลองใหม่'
+      : left ? `PIN ไม่ถูกต้อง ลองได้อีก ${left} ครั้งก่อนต้องรอ` : 'PIN ไม่ถูกต้อง');
   }
 
   function press(d: string) {
-    if (wait) return;
-    setErr('');
-    const p = (pin + d).slice(0, 6);
+    if (wait || forced || checking) return;
+    setMsg('');
+    if (mood === 'worried') setMood('calm');
+    const p = (pin + d).slice(0, PIN_LENGTH);
     setPin(p);
-    if (p.length === PIN_LENGTH) check(p);
+    if (p.length === PIN_LENGTH) void check(p);
   }
 
+  const bioBtn = bio && !forced ? (
+    <button type="button" onClick={tryBio} disabled={!!wait} className="grid h-[68px] w-full place-items-center rounded-[22px] text-brand-600 transition active:scale-95 disabled:opacity-40 dark:text-brand-300" aria-label="ปลดล็อกด้วยลายนิ้วมือหรือใบหน้า">
+      <span className="flex items-center gap-0.5"><Fingerprint size={28} /><ScanFace size={22} className="opacity-70" /></span>
+    </button>
+  ) : null;
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-ink-900 px-6 text-white">
-      <div className="flex flex-col items-center gap-3">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-700"><Lock size={26} /></div>
-        <h1 className="text-xl font-bold">ใส่ PIN 6 หลักเพื่อเข้าใช้งาน</h1>
-        <div className="flex gap-3" aria-label={`ใส่แล้ว ${pin.length} หลัก`}>
-          {Array.from({ length: PIN_LENGTH }, (_, i) => <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < pin.length ? 'bg-brand-400' : 'bg-white/20'}`} />)}
+    <div className="fixed inset-0 z-[80] flex flex-col bg-brand-900 text-white">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <Mascot mood={mood} size={104} />
+        <h1 className="font-round text-xl font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : 'ใส่ PIN เพื่อเข้าใช้งาน'}</h1>
+        {!forced && <PinDots len={pin.length} shake={shake} tone="dark" />}
+        <p className="min-h-[20px] text-center text-sm text-brand-100" aria-live="polite">{wait ? `ลองใหม่ได้ใน ${fmtWait(wait)}` : msg}</p>
+      </div>
+      <div className="rounded-t-[36px] bg-cream-100 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 text-neutral-800 dark:bg-ink-900 dark:text-white">
+        {forced ? (
+          <div className="mx-auto max-w-[320px] space-y-3 py-4 text-center">
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">เพื่อความปลอดภัย ใส่รหัสผ่านบัญชีเพื่อปลดล็อกและตั้ง PIN ใหม่ ข้อมูลการเงินยังอยู่ครบ</p>
+            <Button block onClick={() => setForgot(true)}><KeyRound size={18} />ใช้รหัสผ่านบัญชี</Button>
+          </div>
+        ) : (
+          <PinPad onDigit={press} onDelete={() => setPin((x) => x.slice(0, -1))} extra={bioBtn} disabled={!!wait || checking} />
+        )}
+        <div className="mx-auto mt-4 flex max-w-[320px] justify-between text-sm">
+          <button onClick={() => setForgot(true)} className="py-2 font-medium text-brand-700 dark:text-brand-300">ลืม PIN?</button>
+          <button onClick={() => signOut()} className="flex items-center gap-1 py-2 text-neutral-500"><LogOut size={15} />ออกจากระบบ</button>
         </div>
-        <p className="h-5 text-sm text-red-400">{wait ? `ลองใหม่ใน ${wait} วินาที` : err}</p>
       </div>
-      <div className="grid w-full max-w-xs grid-cols-3 gap-3">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <Key key={d} onClick={() => press(d)}>{d}</Key>)}
-        <Key onClick={() => signOut()} small>ออกจากระบบ</Key>
-        <Key onClick={() => press('0')}>0</Key>
-        <Key onClick={() => setPin(pin.slice(0, -1))} label="ลบ"><Delete size={22} /></Key>
-      </div>
+      <Recover open={forgot} onClose={() => setForgot(false)} onDone={async () => {
+        await saveProfile({ pin_hash: null });
+        await disableBiometric(uid);
+        await clearFails(uid);
+        onUnlock();
+      }} email={user?.email ?? ''} />
     </div>
   );
 }
 
-function Key({ children, onClick, small, label }: { children: React.ReactNode; onClick: () => void; small?: boolean; label?: string }) {
+/** กู้คืนเมื่อลืม PIN: ยืนยันด้วยรหัสผ่านบัญชี Supabase แล้วล้าง PIN (ไม่แตะข้อมูลการเงิน) */
+function Recover({ open, onClose, onDone, email }: { open: boolean; onClose: () => void; onDone: () => Promise<void>; email: string }) {
+  const { toast } = useUi();
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setPw(''); setErr(null); } }, [open]);
+  async function go() {
+    if (!pw) return setErr('กรุณาใส่รหัสผ่าน');
+    setBusy(true); setErr(null);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
+      if (error) throw error;
+      await onDone();
+      toast('ปลดล็อกแล้ว ตั้ง PIN ใหม่ได้ในตั้งค่า > ความปลอดภัย');
+    } catch (e) { setErr(thaiError(e)); } finally { setBusy(false); }
+  }
   return (
-    <button onClick={onClick} aria-label={label} className={`grid h-16 place-items-center rounded-2xl bg-white/5 font-semibold active:bg-white/15 ${small ? 'text-xs text-neutral-400' : 'text-2xl'}`}>
-      {children}
-    </button>
+    <Sheet open={open} onClose={onClose} title="ลืม PIN" top>
+      <div className="space-y-4 text-neutral-800 dark:text-white">
+        <p className="text-sm text-neutral-500">ใส่รหัสผ่านของบัญชี {email} ระบบจะล้าง PIN และการสแกนนิ้ว แล้วให้คุณตั้งใหม่ ข้อมูลการเงินไม่ถูกลบ</p>
+        <Field label="รหัสผ่านบัญชี"><Input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} /></Field>
+        <ErrorText>{err}</ErrorText>
+        <Button block loading={busy} onClick={go}>ยืนยัน</Button>
+        <p className="text-xs text-neutral-500">ลืมรหัสผ่านบัญชีด้วย ให้ออกจากระบบ แล้วใช้ "ลืมรหัสผ่าน" ที่หน้าเข้าสู่ระบบ</p>
+      </div>
+    </Sheet>
   );
 }

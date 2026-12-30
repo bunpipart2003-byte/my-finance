@@ -8,6 +8,8 @@ import { syncNotifications } from './lib/notify';
 import { Layout } from './components/Layout';
 import { Button, Spinner } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
+import { App as CapApp } from '@capacitor/app';
+import { getAutoLock, isNative } from './lib/security';
 import { LockScreen } from './pages/LockScreen';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
@@ -23,7 +25,6 @@ import { Rewards } from './pages/Rewards';
 import { DebtScan } from './pages/DebtScan';
 import { useBadgeWatcher } from './lib/useGame';
 
-const LOCK_AFTER_MS = 60_000;
 
 function useTheme() {
   const { data, saveProfile } = useData();
@@ -53,6 +54,7 @@ function useTheme() {
 function Shell() {
   const { data, loading, error, reload, setLocal } = useData();
   const [locked, setLocked] = useState(true);
+  const [cover, setCover] = useState(false);
   const synced = useRef(false);
   useTheme();
   useBadgeWatcher();
@@ -64,16 +66,24 @@ function Shell() {
     syncNotifications(data).then((rows) => setLocal('notifications', rows)).catch(() => {});
   }, [loading, data, setLocal]);
 
-  // ล็อกหน้าจอเมื่อออกจากแอปเกิน 1 นาที
+  // ล็อกอัตโนมัติ: จดเวลาตอนแอปไปอยู่เบื้องหลัง แล้วล็อกเมื่อกลับมาถ้าเกินเวลาที่ตั้งไว้ (ค่าเริ่มต้น = ทันที)
+  const hasPin = !!data.profile?.pin_hash;
   useEffect(() => {
+    if (!hasPin) return;
     let hiddenAt = 0;
-    const onVis = () => {
-      if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) setLocked(true);
+    const away = () => { if (!hiddenAt) hiddenAt = Date.now(); setCover(true); };
+    const back = async () => {
+      const sec = await getAutoLock();
+      if (hiddenAt && Date.now() - hiddenAt >= sec * 1000) setLocked(true);
+      hiddenAt = 0;
+      setCover(false);
     };
+    const onVis = () => (document.hidden ? away() : void back());
     document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
+    let sub: { remove: () => void } | null = null;
+    if (isNative) void CapApp.addListener('appStateChange', ({ isActive }) => (isActive ? void back() : away())).then((h) => { sub = h; });
+    return () => { document.removeEventListener('visibilitychange', onVis); sub?.remove(); };
+  }, [hasPin]);
 
   if (loading && !data.profile) return <div className="min-h-screen bg-ink-900 text-white"><Spinner label="กำลังโหลดข้อมูล…" /></div>;
   if (error && !data.profile)
@@ -83,10 +93,12 @@ function Shell() {
         <Button onClick={reload}>ลองใหม่</Button>
       </div>
     );
-  if (data.profile?.pin_hash && locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-
+  // หน้าล็อกวางทับหน้าเดิม เพื่อให้สิ่งที่กรอกค้างไว้ (เช่น ระหว่างสแกนเอกสาร) ไม่หายหลังปลดล็อก
   return (
-    <Routes>
+    <>
+    {hasPin && locked && <LockScreen onUnlock={() => setLocked(false)} />}
+    {hasPin && !locked && cover && <div className="fixed inset-0 z-[85] grid place-items-center bg-brand-900" aria-hidden="true"><span className="font-round text-xl font-semibold text-white">MY FINANCE</span></div>}
+    <div aria-hidden={hasPin && locked ? true : undefined} {...(hasPin && locked ? { inert: '' } : {})}><Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="transactions" element={<Transactions />} />
@@ -107,7 +119,8 @@ function Shell() {
         <Route path="notifications" element={<Notifications />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
-    </Routes>
+    </Routes></div>
+    </>
   );
 }
 

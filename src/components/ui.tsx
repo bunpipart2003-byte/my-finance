@@ -73,7 +73,7 @@ export const Select = ({ className, children, ...p }: SelectHTMLAttributes<HTMLS
 export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={clsx(inputCls, 'h-20 py-3', className)} />;
 export const MoneyInput = (p: InputHTMLAttributes<HTMLInputElement>) => <Input inputMode="decimal" autoComplete="off" placeholder="0.00" {...p} className="h-14 text-2xl font-bold" />;
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, top }: { open: boolean; onClose: () => void; title: string; children: ReactNode; top?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -84,7 +84,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={clsx('fixed inset-0 flex items-end', top ? 'z-[90]' : 'z-50', ' justify-center bg-black/40 backdrop-blur-[2px] sm:items-center')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full max-w-lg animate-rise overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] dark:bg-ink-850 sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold">{title}</h2>

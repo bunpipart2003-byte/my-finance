@@ -5,10 +5,9 @@ import { Bell, ChevronRight, Database, KeyRound, LogOut, Moon, Receipt, Tags, Up
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Button, Card, ConfirmButton, Empty, ErrorText, Fab, Field, Input, Money, PageHeader, Select, Seg, Sheet } from '../components/ui';
+import { Button, Card, ConfirmButton, Empty, Fab, Field, Input, Money, PageHeader, Select, Seg, Sheet } from '../components/ui';
 import { BillForm } from '../components/forms/OtherForms';
-import { useSave } from '../components/forms/useSave';
-import { hashPin, validPin } from '../lib/pin';
+import { LockSettings } from '../components/LockSettings';
 import { resetConfig, supabaseUrl, thaiError } from '../lib/supabase';
 import { saveFile } from '../lib/export';
 import { makeBackup, restoreBackup } from '../services/backup';
@@ -22,7 +21,6 @@ export function Settings() {
   const { toast } = useUi();
   const p = data.profile;
   const [name, setName] = useState(p?.display_name ?? '');
-  const [pinOpen, setPinOpen] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => setName(p?.display_name ?? ''), [p?.display_name]);
@@ -76,11 +74,7 @@ export function Settings() {
 
       <Section icon={<KeyRound size={18} />} title="ความปลอดภัย">
         <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <div><p className="font-medium">รหัส PIN และล็อกหน้าจอ</p><p className="text-xs text-neutral-500">{p?.pin_hash ? 'เปิดอยู่ · ล็อกเมื่อเปิดแอปและเมื่อออกจากแอปเกิน 1 นาที' : 'ยังไม่ได้ตั้ง'}</p></div>
-          <Button variant="soft" onClick={() => setPinOpen(true)}>{p?.pin_hash ? 'เปลี่ยน' : 'ตั้ง PIN'}</Button>
-        </div>
-        {p?.pin_hash && <ConfirmButton className="mt-3 w-full" onConfirm={() => save({ pin_hash: null }, 'ปิดการใช้ PIN แล้ว')}>ปิดการใช้ PIN</ConfirmButton>}
+        <LockSettings />
       </Section>
 
       <Section icon={<Database size={18} />} title="ข้อมูล">
@@ -102,41 +96,10 @@ export function Settings() {
 
       <Button variant="danger" block onClick={() => signOut()}><LogOut size={18} />ออกจากระบบ</Button>
       <p className="pb-4 text-center text-xs text-neutral-500">MY FINANCE เวอร์ชัน 1.0.0</p>
-      <PinSheet open={pinOpen} onClose={() => setPinOpen(false)} />
     </div>
   );
 }
 
-function PinSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user } = useAuth();
-  const { data, saveProfile } = useData();
-  const { busy, err, setErr, run } = useSave();
-  const [cur, setCur] = useState(''), [a, setA] = useState(''), [b, setB] = useState('');
-  useEffect(() => { if (open) { setCur(''); setA(''); setB(''); setErr(null); } }, [open, setErr]);
-  const has = !!data.profile?.pin_hash;
-  async function submit() {
-    if (!user) return;
-    if (has && (await hashPin(cur, user.id)) !== data.profile?.pin_hash) return setErr('PIN เดิมไม่ถูกต้อง');
-    if (!validPin(a)) return setErr('PIN ต้องเป็นตัวเลข 6 หลัก');
-    if (a !== b) return setErr('PIN ทั้งสองช่องไม่ตรงกัน');
-    if (await run(async () => saveProfile({ pin_hash: await hashPin(a, user.id) }), 'ตั้ง PIN แล้ว')) onClose();
-  }
-  const pinInput = (v: string, set: (s: string) => void, label: string) => (
-    <Field label={label}><Input type="password" inputMode="numeric" maxLength={6} value={v} onChange={(e) => set(e.target.value.replace(/\D/g, ''))} autoComplete="off" /></Field>
-  );
-  return (
-    <Sheet open={open} onClose={onClose} title={has ? 'เปลี่ยน PIN' : 'ตั้ง PIN'}>
-      <div className="space-y-4">
-        {has && pinInput(cur, setCur, 'PIN เดิม')}
-        {pinInput(a, setA, 'PIN ใหม่ 6 หลัก')}
-        {pinInput(b, setB, 'ยืนยัน PIN ใหม่')}
-        <p className="text-xs text-neutral-500">ถ้าลืม PIN ให้แตะ "ออกจากระบบ" ที่หน้าล็อก แล้วเข้าสู่ระบบด้วยอีเมลและรหัสผ่านอีกครั้ง จากนั้นตั้ง PIN ใหม่ที่หน้านี้</p>
-        <ErrorText>{err}</ErrorText>
-        <Button block loading={busy} onClick={submit}>บันทึก PIN</Button>
-      </div>
-    </Sheet>
-  );
-}
 
 function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return <Card><h2 className="mb-3 flex items-center gap-2 font-semibold"><span className="text-brand-600 dark:text-brand-300">{icon}</span>{title}</h2><div className="space-y-3">{children}</div></Card>;
