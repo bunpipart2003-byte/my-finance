@@ -12,7 +12,7 @@ import { supabase, thaiError } from '../lib/supabase';
 
 const fmtWait = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} นาที` : `${s} วินาที`);
 
-export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
+export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void; autoBio?: boolean }) {
   const { user, signOut } = useAuth();
   const { data, saveProfile } = useData();
   const [pin, setPin] = useState('');
@@ -47,10 +47,12 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       setState(s);
       const on = await bioEnabled(uid);
       setBio(on);
-      // เปิดการสแกนให้อัตโนมัติครั้งเดียว ถ้าไม่ได้ถูกล็อกจากการใส่ผิด
-      if (on && !tried.current && s.fails < MAX_FAILS && s.until <= Date.now()) { tried.current = true; void tryBio(); }
     })();
-  }, [uid, tryBio]);
+  }, [uid]);
+  // เปิดการสแกนให้อัตโนมัติครั้งเดียว หลังหน้าเปิดแอปหายไปแล้ว
+  useEffect(() => {
+    if (bio && autoBio && !tried.current && state.fails < MAX_FAILS && state.until <= Date.now()) { tried.current = true; void tryBio(); }
+  }, [bio, autoBio, state, tryBio]);
 
   useEffect(() => {
     if (!wait) { if (mood === 'sleepy') setMood('calm'); return; }

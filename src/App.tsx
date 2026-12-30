@@ -3,13 +3,15 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider, useData } from './context/DataContext';
 import { UiProvider } from './context/UiContext';
+import { SplashProvider, useSplash } from './context/SplashContext';
+import { Splash } from './components/Splash';
 import { supabaseConfigured } from './lib/supabase';
 import { syncNotifications } from './lib/notify';
 import { Layout } from './components/Layout';
 import { Button, Spinner } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
-import { getAutoLock, isNative } from './lib/security';
+import { bioEnabled, getAutoLock, getLockState, isNative } from './lib/security';
 import { LockScreen } from './pages/LockScreen';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
@@ -52,7 +54,24 @@ function useTheme() {
 }
 
 function Shell() {
-  const { data, loading, error, reload, setLocal } = useData();
+  const { data, loading, error, reload, setLocal, progress } = useData();
+  const { user } = useAuth();
+  const splash = useSplash();
+  const checked = useRef(false);
+
+  // หน้าเปิดแอป: ขั้นโหลดข้อมูล (20-85%) และขั้นตรวจความปลอดภัย (85-100%) ตามงานจริง
+  useEffect(() => {
+    if (splash.ready) return;
+    if (error && !data.profile) return splash.fail(error, () => { void reload(); });
+    if (loading || !data.profile) return splash.report(1, 20 + (65 * progress.done) / Math.max(1, progress.total));
+    if (checked.current || !user) return;
+    checked.current = true;
+    splash.report(2, 88);
+    (async () => {
+      try { if (data.profile?.pin_hash) await Promise.all([getLockState(user.id), bioEnabled(user.id), getAutoLock()]); } catch { /* หน้าล็อกจะตรวจซ้ำเอง */ }
+      splash.complete();
+    })();
+  }, [splash, loading, error, data.profile, progress, reload, user]);
   const [locked, setLocked] = useState(true);
   const [cover, setCover] = useState(false);
   const synced = useRef(false);
@@ -85,6 +104,7 @@ function Shell() {
     return () => { document.removeEventListener('visibilitychange', onVis); sub?.remove(); };
   }, [hasPin]);
 
+  if (!splash.ready) return null;
   if (loading && !data.profile) return <div className="min-h-screen bg-ink-900 text-white"><Spinner label="กำลังโหลดข้อมูล…" /></div>;
   if (error && !data.profile)
     return (
@@ -96,7 +116,7 @@ function Shell() {
   // หน้าล็อกวางทับหน้าเดิม เพื่อให้สิ่งที่กรอกค้างไว้ (เช่น ระหว่างสแกนเอกสาร) ไม่หายหลังปลดล็อก
   return (
     <>
-    {hasPin && locked && <LockScreen onUnlock={() => setLocked(false)} />}
+    {hasPin && locked && <LockScreen onUnlock={() => setLocked(false)} autoBio={splash.finished} />}
     {hasPin && !locked && cover && <div className="fixed inset-0 z-[85] grid place-items-center bg-brand-900" aria-hidden="true"><span className="font-round text-xl font-semibold text-white">MY FINANCE</span></div>}
     <div aria-hidden={hasPin && locked ? true : undefined} {...(hasPin && locked ? { inert: '' } : {})}><Routes>
       <Route element={<Layout />}>
@@ -126,8 +146,16 @@ function Shell() {
 
 function Gate() {
   const { ready, user } = useAuth();
+  const splash = useSplash();
+  // ขั้นเตรียมระบบ: ตรวจการตั้งค่า แล้วรอเช็กการเข้าสู่ระบบ (0-20%)
+  useEffect(() => {
+    if (!supabaseConfigured) return splash.complete();
+    if (!ready) return splash.report(0, 8);
+    splash.report(0, 20);
+    if (!user) splash.complete();
+  }, [ready, user, splash]);
   if (!supabaseConfigured) return <SetupNeeded />;
-  if (!ready) return <div className="min-h-screen bg-ink-900 text-white"><Spinner /></div>;
+  if (!ready) return null;
   if (!user) return <AuthPage />;
   return (
     <DataProvider>
@@ -139,11 +167,14 @@ function Gate() {
 export default function App() {
   return (
     <UiProvider>
-      <AuthProvider>
-        <HashRouter>
-          <Gate />
-        </HashRouter>
-      </AuthProvider>
+      <SplashProvider>
+        <Splash />
+        <AuthProvider>
+          <HashRouter>
+            <Gate />
+          </HashRouter>
+        </AuthProvider>
+      </SplashProvider>
     </UiProvider>
   );
 }

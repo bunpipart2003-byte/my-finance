@@ -35,6 +35,8 @@ interface DataCtx {
   data: AppData;
   gameReady: boolean;
   quickReady: boolean;
+  /** ความคืบหน้าการโหลดจริง: จำนวนตารางที่โหลดเสร็จ / ทั้งหมด */
+  progress: { done: number; total: number };
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
@@ -54,6 +56,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [gameReady, setGameReady] = useState(true);
   const [quickReady, setQuickReady] = useState(true);
+  const [progress, setProgress] = useState({ done: 0, total: 1 });
 
   const reload = useCallback(async () => {
     if (!user) return;
@@ -62,9 +65,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     let gameMissing = false, quickMissing = false;
     try {
       const keys = Object.keys(ORDER) as DataKey[];
+      const total = keys.length + 1;
+      let done = 0;
+      setProgress({ done: 0, total });
+      const tick = <T,>(p: PromiseLike<T>): Promise<T> => Promise.resolve(p).finally(() => setProgress({ done: ++done, total }));
       const [profileRes, ...lists] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-        ...keys.map((k) => (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { if (k === 'quickEntries') quickMissing = true; else gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]))),
+        tick(supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()),
+        ...keys.map((k) => tick( (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { if (k === 'quickEntries') quickMissing = true; else gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])))),
       ]);
       if (profileRes.error) throw profileRes.error;
       let profile = profileRes.data as Profile | null;
@@ -102,7 +109,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const setLocal = useCallback((key: DataKey, rows: Row[]) => setData((d) => ({ ...d, [key]: sortKey(key, rows) })), []);
 
   const value = useMemo<DataCtx>(() => ({
-    data, gameReady, quickReady, loading, error, reload, setLocal,
+    data, gameReady, quickReady, progress, loading, error, reload, setLocal,
     async create<T extends Row>(key: DataKey, row: Record<string, unknown>) {
       const saved = await insertRow<T>(TABLES[key], row);
       setData((d) => ({ ...d, [key]: sortKey(key, [...(d[key] as Row[]).filter((r) => r.id !== saved.id), saved]) }));
@@ -130,7 +137,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       setData((d) => ({ ...d, profile: row as Profile }));
     },
-  }), [data, gameReady, quickReady, loading, error, reload, setLocal]);
+  }), [data, gameReady, quickReady, progress, loading, error, reload, setLocal]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
