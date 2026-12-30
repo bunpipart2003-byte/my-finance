@@ -11,7 +11,7 @@ import { savingsBalance, totals, txMonthKey } from '../lib/calc';
 import { fmtDate, money, monthKey, parseAmount, round2, shiftMonth } from '../lib/format';
 import type { SalaryPlan } from '../lib/types';
 
-const tip = { borderRadius: 14, border: '1px solid rgba(110,231,183,.25)', background: '#0f1513', color: '#e7f5ee', fontSize: 12 };
+const tip = { borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 12 };
 const short = (k: string) => fmtDate(k, { day: 'numeric', month: 'short' });
 
 // ---------------------------------------------------------------- คาดการณ์เงินคงเหลือ
@@ -35,13 +35,13 @@ export function ForecastPage() {
         <div className="mt-3 h-52">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={f.points} margin={{ left: -8, right: 6, top: 6 }}>
-              <defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" stopOpacity={0.45} /><stop offset="100%" stopColor="#34d399" stopOpacity={0} /></linearGradient></defs>
+              <defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="rgb(var(--b-400))" stopOpacity={0.45} /><stop offset="100%" stopColor="rgb(var(--b-400))" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid strokeDasharray="3 6" stroke="rgba(128,128,128,.15)" vertical={false} />
               <XAxis dataKey="date" tickFormatter={short} tick={{ fontSize: 11 }} minTickGap={28} stroke="currentColor" opacity={0.5} />
               <YAxis tickFormatter={(v) => (hide ? '' : Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} tick={{ fontSize: 11 }} width={44} stroke="currentColor" opacity={0.5} />
               <ReferenceLine y={0} stroke="#f43f5e" strokeDasharray="4 4" />
               <Tooltip contentStyle={tip} labelFormatter={(l) => fmtDate(String(l), { weekday: 'short', day: 'numeric', month: 'short' })} formatter={(v: number) => [hide ? '••••' : `${money(v)} บาท`, 'คงเหลือ']} />
-              <Area type="monotone" dataKey="balance" stroke="#34d399" strokeWidth={2.2} fill="url(#fcg)" animationDuration={700} />
+              <Area type="monotone" dataKey="balance" stroke="rgb(var(--b-400))" strokeWidth={2.2} fill="url(#fcg)" animationDuration={700} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

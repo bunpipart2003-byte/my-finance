@@ -17,14 +17,14 @@ const COINS = [{ l: '30%', d: '0s', s: 14 }, { l: '68%', d: '1.4s', s: 12 }, { l
 function Logo() {
   return (
     <svg viewBox="0 0 64 64" className="h-16 w-16" aria-hidden="true">
-      <defs><linearGradient id="lg-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4ade80" /><stop offset="1" stopColor="#10b981" /></linearGradient></defs>
-      <path d="M32 18 C32 13 31 10 32 7" stroke="#4ade80" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M31 10 C25 3 16 3 13 7 C18 13 27 14 31 10Z" fill="#86efac" />
-      <path d="M33 9 C38 1 48 0 51 5 C47 12 38 14 33 9Z" fill="#4ade80" />
+      <defs><linearGradient id="lg-w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--b-300))" /><stop offset="1" stopColor="rgb(var(--b-500))" /></linearGradient></defs>
+      <path d="M32 18 C32 13 31 10 32 7" stroke="rgb(var(--b-300))" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M31 10 C25 3 16 3 13 7 C18 13 27 14 31 10Z" fill="rgb(var(--b-200))" />
+      <path d="M33 9 C38 1 48 0 51 5 C47 12 38 14 33 9Z" fill="rgb(var(--b-300))" />
       <rect x="8" y="17" width="48" height="38" rx="11" fill="url(#lg-w)" />
-      <rect x="40" y="29" width="18" height="14" rx="5" fill="#059669" />
-      <circle cx="47" cy="36" r="2.6" fill="#d1fae5" />
-      <g fill="#064e3b"><rect x="16" y="38" width="5" height="9" rx="1.5" /><rect x="23" y="34" width="5" height="13" rx="1.5" /><rect x="30" y="30" width="5" height="17" rx="1.5" /></g>
+      <rect x="40" y="29" width="18" height="14" rx="5" fill="rgb(var(--b-600))" />
+      <circle cx="47" cy="36" r="2.6" fill="rgb(var(--b-50))" />
+      <g fill="rgb(var(--b-900))"><rect x="16" y="38" width="5" height="9" rx="1.5" /><rect x="23" y="34" width="5" height="13" rx="1.5" /><rect x="30" y="30" width="5" height="17" rx="1.5" /></g>
     </svg>
   );
 }
@@ -44,7 +44,7 @@ export function Splash() {
   if (sp.finished) return null;
   return (
     <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))] text-white transition-opacity duration-500 ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
-      style={{ background: 'radial-gradient(110% 70% at 50% 55%, #065f46 0%, #053d2c 45%, #02160f 100%)' }} role="status" aria-live="polite" aria-label="กำลังเปิด MY FINANCE">
+      style={{ background: 'radial-gradient(110% 70% at 50% 55%, rgb(var(--b-900)) 0%, rgb(var(--b-950)) 45%, rgb(var(--i-950)) 100%)' }} role="status" aria-live="polite" aria-label="กำลังเปิด MY FINANCE">
       {/* โค้งตกแต่งที่มุม */}
       <span className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full border-[18px] border-emerald-500/10" />
       <span className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-emerald-500/10" />
@@ -65,13 +65,13 @@ export function Splash() {
         <div className="relative grid place-items-center">
           {/* วงโคจรพลังงาน (ด้านหลัง) */}
           <svg viewBox="0 0 300 120" className="absolute left-1/2 top-[52%] w-[300px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
-            <ellipse cx="150" cy="60" rx="140" ry="40" fill="none" stroke="#34d399" strokeOpacity=".25" strokeWidth="2" transform="rotate(-12 150 60)" />
-            <ellipse cx="150" cy="60" rx="140" ry="40" fill="none" stroke="#6ee7b7" strokeWidth="3" strokeLinecap="round" strokeDasharray="120 640" className="animate-orbit" transform="rotate(-12 150 60)" />
+            <ellipse cx="150" cy="60" rx="140" ry="40" fill="none" stroke="rgb(var(--b-400))" strokeOpacity=".25" strokeWidth="2" transform="rotate(-12 150 60)" />
+            <ellipse cx="150" cy="60" rx="140" ry="40" fill="none" stroke="rgb(var(--b-200))" strokeWidth="3" strokeLinecap="round" strokeDasharray="120 640" className="animate-orbit" transform="rotate(-12 150 60)" />
           </svg>
           {/* แท่นเรืองแสง */}
           <svg viewBox="0 0 220 60" className="absolute -bottom-6 left-1/2 w-[220px] -translate-x-1/2" aria-hidden="true">
-            <ellipse cx="110" cy="30" rx="100" ry="22" fill="#064e3b" stroke="#34d399" strokeWidth="2.5" />
-            <ellipse cx="110" cy="26" rx="70" ry="13" fill="none" stroke="#6ee7b7" strokeOpacity=".6" strokeWidth="1.5" />
+            <ellipse cx="110" cy="30" rx="100" ry="22" fill="rgb(var(--b-900))" stroke="rgb(var(--b-400))" strokeWidth="2.5" />
+            <ellipse cx="110" cy="26" rx="70" ry="13" fill="none" stroke="rgb(var(--b-200))" strokeOpacity=".6" strokeWidth="1.5" />
           </svg>
           <span className="absolute -bottom-4 left-1/2 h-8 w-44 -translate-x-1/2 animate-glowpulse rounded-full bg-emerald-300/40 blur-xl" />
           {COINS.map((c, i) => (

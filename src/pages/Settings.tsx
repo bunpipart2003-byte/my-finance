@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, Trash2 } from 'lucide-react';
-import { Bell, ChevronRight, History, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
+import { Bell, ChevronRight, History, Palette, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
@@ -16,6 +16,7 @@ import { todayKey } from '../lib/format';
 import { nextOccurrence } from '../lib/calc';
 import type { Bill, Category } from '../lib/types';
 import { AutoBackup } from '../components/AutoBackup';
+import { saveMode, savedMode, savedTheme, themeById, type Mode } from '../lib/theme';
 import { sget, sset } from '../lib/security';
 
 export function Settings() {
@@ -27,6 +28,7 @@ export function Settings() {
   const [restoring, setRestoring] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [hideOnOpen, setHideOnOpen] = useState(false);
+  const [mode, setModeState] = useState<Mode>(savedMode());
   useEffect(() => { void sget('hide_on_open').then((v) => setHideOnOpen(v === '1')); }, []);
   useEffect(() => setName(p?.display_name ?? ''), [p?.display_name]);
 
@@ -72,7 +74,8 @@ export function Settings() {
       </Section>
 
       <Section icon={<Moon size={18} />} title="หน้าตาแอป">
-        <Seg value={p?.theme ?? 'light'} onChange={(v) => save({ theme: v })} options={[{ value: 'light', label: 'โหมดสว่าง' }, { value: 'dark', label: 'โหมดมืด' }, { value: 'system', label: 'ตามเครื่อง' }]} />
+        <LinkRow to="/settings/theme" icon={<Palette size={18} />} label={`ปรับแต่งธีม · ${themeById(savedTheme()).name}`} />
+        <Seg value={mode} onChange={(v) => { saveMode(v); setModeState(v); if (v !== 'system') void save({ theme: v }, 'เปลี่ยนโหมดแล้ว'); }} options={[{ value: 'dark', label: 'โหมดมืด' }, { value: 'light', label: 'โหมดสว่าง' }, { value: 'system', label: 'ตามเครื่อง' }]} />
       </Section>
 
       <Favorites />

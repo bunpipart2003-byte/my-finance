@@ -7,7 +7,7 @@ import { clsx } from '../lib/format';
 export type Mood = 'happy' | 'cheer' | 'calm' | 'encourage' | 'sleepy' | 'worried';
 export const MASCOT_NAME = 'กล้า';
 
-const INK = '#0b2e1f';
+const INK = '#14213a';
 
 export function Mascot({ mood = 'happy', size = 96, className, still, wallet = true }: { mood?: Mood; size?: number; className?: string; still?: boolean; wallet?: boolean }) {
   const thumbs = mood === 'happy' || mood === 'encourage';
@@ -15,16 +15,16 @@ export function Mascot({ mood = 'happy', size = 96, className, still, wallet = t
   return (
     <svg viewBox="0 0 140 150" width={size} height={size * 150 / 140} className={clsx(!still && (mood === 'cheer' ? 'animate-wiggle' : 'animate-bob'), className)} role="img" aria-label={`${MASCOT_NAME} ${moodLabel[mood]}`}>
       <defs>
-        <radialGradient id="kla-body" cx="38%" cy="30%" r="75%"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f3f7f4" /><stop offset="1" stopColor="#dfe9e3" /></radialGradient>
+        <radialGradient id="kla-body" cx="38%" cy="30%" r="75%"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f2f6fb" /><stop offset="1" stopColor="#dce5f0" /></radialGradient>
         <linearGradient id="kla-leaf-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9be15d" /><stop offset="1" stopColor="#4fb337" /></linearGradient>
         <linearGradient id="kla-leaf-r" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a8e86a" /><stop offset="1" stopColor="#5cc23a" /></linearGradient>
-        <linearGradient id="kla-wallet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#14532d" /><stop offset="1" stopColor="#0b3b22" /></linearGradient>
+        <linearGradient id="kla-wallet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="rgb(var(--b-800))" /><stop offset="1" stopColor="rgb(var(--b-950))" /></linearGradient>
       </defs>
       <ellipse cx="70" cy="145" rx="32" ry="4" fill="#000" opacity=".1" />
 
       {/* เท้า */}
-      <ellipse cx="55" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
-      <ellipse cx="85" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+      <ellipse cx="55" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" />
+      <ellipse cx="85" cy="136" rx="11" ry="8" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" />
 
       {/* ต้นอ่อน */}
       <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }} transform={mood === 'sleepy' ? 'rotate(14 70 38)' : mood === 'worried' ? 'rotate(-8 70 38)' : undefined}>
@@ -35,24 +35,24 @@ export function Mascot({ mood = 'happy', size = 96, className, still, wallet = t
 
       {/* แขนขวา */}
       {armUp ? (
-        <g><path d="M108 82 Q120 66 118 54" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" /><circle cx="118" cy="52" r="7.5" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" /></g>
+        <g><path d="M108 82 Q120 66 118 54" stroke="#e2eaf5" strokeWidth="11" strokeLinecap="round" fill="none" /><circle cx="118" cy="52" r="7.5" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" /></g>
       ) : thumbs ? (
         <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }}>
-          <path d="M108 100 Q118 96 120 88" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
-          <rect x="112" y="80" width="15" height="14" rx="6" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
-          <rect x="116" y="68" width="7" height="15" rx="3.5" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+          <path d="M108 100 Q118 96 120 88" stroke="#e2eaf5" strokeWidth="11" strokeLinecap="round" fill="none" />
+          <rect x="112" y="80" width="15" height="14" rx="6" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" />
+          <rect x="116" y="68" width="7" height="15" rx="3.5" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" />
         </g>
       ) : (
-        <path d="M108 100 Q118 110 116 120" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
+        <path d="M108 100 Q118 110 116 120" stroke="#e2eaf5" strokeWidth="11" strokeLinecap="round" fill="none" />
       )}
 
       {/* ตัว */}
-      <ellipse cx="70" cy="86" rx="45" ry="49" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.5" />
+      <ellipse cx="70" cy="86" rx="45" ry="49" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.5" />
       <ellipse cx="46" cy="94" rx="8" ry="5" fill="#fda4af" opacity=".75" />
       <ellipse cx="94" cy="94" rx="8" ry="5" fill="#fda4af" opacity=".75" />
       <Face mood={mood} />
       {wallet && <Wallet still={still} />}
-      {!wallet && <path d="M32 100 Q22 110 24 120" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />}
+      {!wallet && <path d="M32 100 Q22 110 24 120" stroke="#e2eaf5" strokeWidth="11" strokeLinecap="round" fill="none" />}
 
       {mood === 'cheer' && <g fill="#fbbf24"><path d="M18 30 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" /><path d="M124 24 l1.8 4.6 4.6 1.8 -4.6 1.8 -1.8 4.6 -1.8 -4.6 -4.6 -1.8 4.6 -1.8z" /></g>}
       {mood === 'sleepy' && <text x="108" y="44" fontSize="15" fontWeight="800" fill="#38bdf8" fontFamily="Nunito, sans-serif">z</text>}
@@ -101,15 +101,15 @@ function Wallet({ still }: { still?: boolean }) {
     <g className={still ? undefined : 'animate-sway'} style={{ transformBox: 'fill-box', transformOrigin: '20% 80%' }}>
       <g transform="rotate(-8 60 116)">
         <rect x="34" y="100" width="50" height="34" rx="7" fill="url(#kla-wallet)" />
-        <rect x="37.5" y="103.5" width="43" height="27" rx="5" fill="none" stroke="#2f8f57" strokeWidth="1.2" strokeDasharray="2.5 2" />
-        <rect x="74" y="108" width="14" height="14" rx="4" fill="#14532d" />
-        <circle cx="80" cy="115" r="2" fill="#4ade80" />
+        <rect x="37.5" y="103.5" width="43" height="27" rx="5" fill="none" stroke="rgb(var(--b-300))" strokeOpacity=".7" strokeWidth="1.2" strokeDasharray="2.5 2" />
+        <rect x="74" y="108" width="14" height="14" rx="4" fill="rgb(var(--b-900))" />
+        <circle cx="80" cy="115" r="2" fill="rgb(var(--b-300))" />
         <path d="M56 125 C50 119 52 110 61 108 C64 115 62 122 56 125Z" fill="#4ade80" />
         <path d="M57 124 C59 118 62 114 66 111 C67 118 63 123 57 124Z" fill="#22c55e" />
       </g>
       {/* มือซ้ายจับกระเป๋า */}
-      <path d="M32 98 Q24 108 32 118" stroke="#e3ece7" strokeWidth="11" strokeLinecap="round" fill="none" />
-      <circle cx="35" cy="120" r="7" fill="url(#kla-body)" stroke="#d6e2db" strokeWidth="1.2" />
+      <path d="M32 98 Q24 108 32 118" stroke="#e2eaf5" strokeWidth="11" strokeLinecap="round" fill="none" />
+      <circle cx="35" cy="120" r="7" fill="url(#kla-body)" stroke="#d3deec" strokeWidth="1.2" />
     </g>
   );
 }

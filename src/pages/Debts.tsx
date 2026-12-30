@@ -176,12 +176,12 @@ export function DebtDetail() {
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chart} margin={{ left: -10, right: 6 }}>
-                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10b981" stopOpacity={0.5} /><stop offset="1" stopColor="#10b981" stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="rgb(var(--b-400))" stopOpacity={0.5} /><stop offset="1" stopColor="rgb(var(--b-400))" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.08} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-                <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 14, border: '1px solid #efe7d6', background: '#fffdf8', color: '#1f2937' }} />
-                <Area type="monotone" dataKey="คงเหลือ" stroke="#10b981" strokeWidth={2} fill="url(#g)" />
+                <Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 13 }} />
+                <Area type="monotone" dataKey="คงเหลือ" stroke="rgb(var(--b-400))" strokeWidth={2} fill="url(#g)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

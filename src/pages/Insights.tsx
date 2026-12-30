@@ -10,7 +10,7 @@ import { daysInMonth, fmtDate, money, monthKey, round2, shiftMonth, toDateKey } 
 import { supabase } from '../lib/supabase';
 
 const WD = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
-const tip = { borderRadius: 14, border: '1px solid rgba(110,231,183,.25)', background: '#0f1513', color: '#e7f5ee', fontSize: 12 };
+const tip = { borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 12 };
 
 /** วิเคราะห์พฤติกรรมการใช้เงินจากข้อมูลจริง */
 export function InsightsPage() {
@@ -66,8 +66,8 @@ export function InsightsPage() {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={r.wdAvg} margin={{ left: 0, right: 0 }}>
               <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="currentColor" opacity={0.6} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: 'rgba(52,211,153,.08)' }} contentStyle={tip} formatter={(v: number) => [hide ? '••••' : `${money(v)} บาท`, 'เฉลี่ย']} />
-              <Bar dataKey="v" radius={[8, 8, 4, 4]} animationDuration={700}>{r.wdAvg.map((w) => <Cell key={w.name} fill={w.name === r.topWd.name ? '#34d399' : 'rgba(52,211,153,.35)'} />)}</Bar>
+              <Tooltip cursor={{ fill: 'rgb(var(--b-400) / .08)' }} contentStyle={tip} formatter={(v: number) => [hide ? '••••' : `${money(v)} บาท`, 'เฉลี่ย']} />
+              <Bar dataKey="v" radius={[8, 8, 4, 4]} animationDuration={700}>{r.wdAvg.map((w) => <Cell key={w.name} fill={w.name === r.topWd.name ? 'rgb(var(--b-400))' : 'rgb(var(--b-400) / .35)'} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

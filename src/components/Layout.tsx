@@ -22,16 +22,16 @@ export function Layout() {
         </div>
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(.6rem,env(safe-area-inset-bottom))]" aria-label="เมนูหลัก">
-        <div className="mx-auto grid max-w-md grid-cols-5 rounded-[26px] bg-white/95 p-1.5 shadow-[0_10px_30px_-12px_rgba(15,40,30,.35)] ring-1 ring-black/5 dark:bg-[#0b1110]/95 dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,.9)] dark:ring-mint-400/10">
+        <div className="glass-nav mx-auto grid max-w-md grid-cols-5 rounded-[24px] p-1.5">
           {ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}
               className={({ isActive }) => clsx('press relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors duration-200',
-                isActive ? 'text-brand-700 dark:text-mint-400' : 'text-neutral-400 dark:text-neutral-500')}>
+                isActive ? 'text-brand-700 dark:text-brand-300' : 'text-[#7b8796] dark:text-[#b8c9dc]')}>
               {({ isActive }) => (<>
-                {isActive && <span className="absolute inset-1 -z-0 rounded-2xl bg-brand-50 dark:bg-gradient-to-b dark:from-mint-400/[.12] dark:to-transparent" />}
+                {isActive && <span className="absolute inset-1 -z-0 rounded-2xl bg-brand-500/10 dark:bg-gradient-to-b dark:from-brand-300/[.16] dark:to-transparent" />}
                 <Icon size={21} strokeWidth={isActive ? 2.3 : 1.9} className="relative" />
                 <span className="relative truncate">{label}</span>
-                {isActive && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brand-500 shadow-[0_0_8px_2px_rgba(52,211,153,.6)] dark:bg-mint-400" />}
+                {isActive && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-brand-500 shadow-[0_0_10px_3px_rgb(var(--b-400)/.65)] dark:bg-brand-300" />}
               </>)}
             </NavLink>
           ))}

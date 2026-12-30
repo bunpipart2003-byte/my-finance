@@ -93,8 +93,8 @@ export function Transactions() {
           </div>
         ) : <p className="mb-2 text-center text-sm font-semibold">{sq.hasDate ? sq.chips.join(' · ') : 'ย้อนหลังทั้งหมด'}</p>}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div><p className="text-xs text-neutral-500">รายรับ</p><p className="num truncate font-bold text-brand-700 dark:text-brand-300"><Money value={sum.income} /></p></div>
-          <div><p className="text-xs text-neutral-500">รายจ่าย</p><p className="num truncate font-bold text-rose-600 dark:text-rose-300"><Money value={sum.expense} /></p></div>
+          <div><p className="text-xs text-neutral-500">รายรับ</p><p className="num truncate font-bold text-emerald-600 dark:text-emerald-300"><Money value={sum.income} /></p></div>
+          <div><p className="text-xs text-neutral-500">รายจ่าย</p><p className="num truncate font-bold text-orange-600 dark:text-orange-300"><Money value={sum.expense} /></p></div>
           <div><p className="text-xs text-neutral-500">คงเหลือ</p><p className="num truncate font-bold"><Money value={sum.net} sign /></p></div>
         </div>
       </Card>

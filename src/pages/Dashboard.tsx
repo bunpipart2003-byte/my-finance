@@ -21,8 +21,8 @@ import { missionClaimed } from '../lib/game';
 import { useClaimMission, useGameState } from '../lib/useGame';
 import type { Transaction, TxType } from '../lib/types';
 
-const PIE = ['#10b981', '#f59e0b', '#0ea5e9', '#8b5cf6', '#f43f5e', '#14b8a6', '#f97316', '#a8a29e'];
-const tip = { borderRadius: 14, border: '1px solid #efe7d6', background: '#fffdf8', color: '#1f2937', fontSize: 13 };
+const PIE = ['rgb(var(--b-400))', '#fb923c', '#6ee7b7', '#c4b5fd', '#fb7185', '#fde68a', 'rgb(var(--b-200))', '#b8c9dc'];
+const tip = { borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 13 };
 
 export function Dashboard() {
   const { data, saveProfile, walletReady } = useData();
@@ -87,17 +87,17 @@ export function Dashboard() {
       <section className="balance-card p-5 animate-rise">
         <div className="relative z-10">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-mint-300/90">เงินคงเหลือ</p>
+            <p className="text-sm font-medium text-white/75">เงินคงเหลือ</p>
             {walletReady && data.wallets.length > 1 && <Link to="/wallets" className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/85 ring-1 ring-white/10">{data.wallets.filter((w) => !w.archived).length} บัญชี</Link>}
           </div>
-          <p className="num mt-1 text-[44px] font-extrabold leading-none tracking-tight"><Money value={s.balance} animate /><span className="ml-1.5 text-xl font-semibold text-mint-300/80">฿</span></p>
+          <p className="num mt-1 text-[44px] font-extrabold leading-none tracking-tight"><Money value={s.balance} animate /><span className="ml-1.5 text-xl font-semibold text-white/60">฿</span></p>
           <div className="mt-5 grid grid-cols-3 gap-2 text-[12.5px]">
             <Stat label="รายรับเดือนนี้" value={s.month.income} cls="balance-chip text-mint-300" />
-            <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="balance-chip text-rose-200" />
-            <Stat label="หนี้คงเหลือ" value={s.debtLeft} cls="balance-chip text-amber-200" onClick={() => nav('/debts')} />
+            <Stat label="รายจ่ายเดือนนี้" value={s.month.expense} cls="balance-chip text-orange-200" />
+            <Stat label="หนี้คงเหลือ" value={s.debtLeft} cls="balance-chip text-rose-200" onClick={() => nav('/debts')} />
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="press flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-semibold text-brand-800 shadow-lg shadow-black/20"><Plus size={20} />รายรับ</button>
+            <button onClick={() => setForm({ open: true, initial: null, type: 'income' })} className="btn-primary press flex items-center justify-center gap-2 rounded-2xl py-3.5 font-semibold"><Plus size={20} />รายรับ</button>
             <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3.5 font-semibold text-white ring-1 ring-white/20"><Minus size={20} />รายจ่าย</button>
           </div>
         </div>
@@ -159,7 +159,7 @@ export function Dashboard() {
               <BarChart data={s.chart} margin={{ left: 0, right: 0, top: 4 }} barGap={3}>
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
                 <Tooltip cursor={CURSOR} formatter={fmtV} contentStyle={tip} />
-                <Bar dataKey="รายรับ" fill="#10b981" radius={[8, 8, 8, 8]} maxBarSize={18} /><Bar dataKey="รายจ่าย" fill="#fda4af" radius={[8, 8, 8, 8]} maxBarSize={18} />
+                <Bar dataKey="รายรับ" fill="var(--income)" radius={[8, 8, 8, 8]} maxBarSize={18} /><Bar dataKey="รายจ่าย" fill="var(--expense)" radius={[8, 8, 8, 8]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           )}

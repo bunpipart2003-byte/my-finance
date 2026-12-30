@@ -16,7 +16,7 @@ export function TxRow({ t, onClick }: { t: Transaction; onClick?: () => void }) 
         <span className="flex items-center gap-1 font-medium">{catName(data, t)}{t.receipt_path && <Paperclip size={13} className="text-neutral-400" />}</span>
         <span className="block truncate text-xs text-neutral-500">{time}{t.note ? ` · ${t.note}` : ''}</span>
       </span>
-      <Money value={inc ? t.amount : -t.amount} sign className={`whitespace-nowrap font-game font-extrabold ${inc ? 'text-brand-600 dark:text-brand-300' : 'text-neutral-800 dark:text-neutral-100'}`} />
+      <Money value={inc ? t.amount : -t.amount} sign className={`num whitespace-nowrap font-bold ${inc ? 'text-emerald-600 dark:text-emerald-300' : 'text-orange-600 dark:text-orange-300'}`} />
     </button>
   );
 }

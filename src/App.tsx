@@ -13,6 +13,7 @@ import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
 import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget, sget } from './lib/security';
 import { runAutoBackup } from './lib/autoBackup';
+import { DEFAULT_MODE, DEFAULT_THEME, saveMode, saveTheme } from './lib/theme';
 import { cashBalance, debtStats } from './lib/calc';
 import { money } from './lib/format';
 import { LockScreen } from './pages/LockScreen';
@@ -37,34 +38,20 @@ import { Wallets } from './pages/Wallets';
 import { EmergencyPage, ForecastPage, SalaryPlanner } from './pages/Planning';
 import { AuditPage, InsightsPage } from './pages/Insights';
 import { Tools } from './pages/Tools';
+import { ThemePage } from './pages/ThemePage';
 import { useBadgeWatcher } from './lib/useGame';
 
 
+/** ธีมและโหมดสีจัดการโดย Theme Manager (src/lib/theme.ts) เก็บในเครื่อง
+ *  เปิดรุ่นนี้ครั้งแรก: ตั้งเป็น Karina Midnight Ice โหมดมืดตามที่เลือกเป็นธีมหลัก (เปลี่ยนได้ใน เมนู > ตั้งค่า > ปรับแต่งธีม) */
 function useTheme() {
-  const { data, saveProfile } = useData();
-  const theme = data.profile?.theme ?? 'light';
-  // ธีมหลักเป็นเขียวขาว (โหมดสว่าง): ถ้ารุ่น 19 เปลี่ยนเป็นโหมดมืดให้อัตโนมัติ เปลี่ยนกลับให้ครั้งเดียว (โหมดมืดยังเลือกได้ในตั้งค่า)
   useEffect(() => {
-    if (!data.profile) return;
-    let fromAuto = false;
     try {
-      if (localStorage.getItem('mf_light_v2')) return;
-      localStorage.setItem('mf_light_v2', '1');
-      fromAuto = !!localStorage.getItem('mf_lux_v1');
+      if (localStorage.getItem('mf_ice_v1')) return;
+      localStorage.setItem('mf_ice_v1', '1');
     } catch { return; }
-    if (fromAuto && data.profile.theme === 'dark') void saveProfile({ theme: 'light' }).catch(() => {});
-  }, [data.profile, saveProfile]);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const dark = theme === 'dark' || (theme === 'system' && mq.matches);
-      document.documentElement.classList.toggle('dark', dark);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b0a' : '#f3f8f5');
-    };
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, [theme]);
+    saveTheme(DEFAULT_THEME); saveMode(DEFAULT_MODE);
+  }, []);
 }
 
 function Shell() {
@@ -167,6 +154,7 @@ function Shell() {
         <Route path="insights" element={<InsightsPage />} />
         <Route path="audit" element={<AuditPage />} />
         <Route path="tools" element={<Tools />} />
+        <Route path="settings/theme" element={<ThemePage />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />
