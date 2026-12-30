@@ -72,6 +72,8 @@ export function SetupNeeded() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr(null);
+    const fixed = normalizeUrl(url);
+    if (fixed && fixed !== url) setUrl(fixed);
     const bad = checkConfig(url, key);
     if (bad) return setErr(bad);
     setBusy(true);
@@ -94,7 +96,7 @@ export function SetupNeeded() {
         </div>
         {linked && host && <p className="mb-4 rounded-2xl bg-brand-500/15 p-3 text-sm text-brand-100 ring-1 ring-brand-400/30">กรอกให้จากลิงก์แล้ว จะเชื่อมกับฐานข้อมูล <b className="break-all">{host}</b> ถ้าเป็นของคุณ กดเชื่อมต่อได้เลย ถ้าไม่รู้จัก อย่ากด</p>}
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Project URL"><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://xxxx.supabase.co" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></Field>
+          <Field label="Project URL"><Input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => { const n = normalizeUrl(url); if (n) setUrl(n); }} onPaste={(e) => { const n = normalizeUrl(e.clipboardData.getData("text")); if (n) { e.preventDefault(); setUrl(n); } }} inputMode="url" placeholder="https://xxxx.supabase.co" autoCapitalize="off" autoCorrect="off" spellCheck={false} /></Field>
           <Field label="anon public key หรือ publishable key"><Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="eyJ... หรือ sb_publishable_..." autoCapitalize="off" autoCorrect="off" spellCheck={false} /></Field>
           <p className="text-xs text-neutral-500">ห้ามใส่ service_role key หรือ secret key</p>
           <ErrorText>{err}</ErrorText>
