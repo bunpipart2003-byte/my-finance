@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { House, ArrowLeftRight, Target, Wallet, LayoutGrid, Lock, Fingerprint, Delete } from 'lucide-react';
+import { House, ArrowLeftRight, Wallet, LayoutGrid, Lock, Fingerprint, Delete, Plus } from 'lucide-react';
 import { clsx } from '../lib/format';
 import type { Prefs } from '../lib/media';
 import type { Item } from '../context/MediaContext';
@@ -49,10 +49,11 @@ function Figure({ on, p, fallback, className }: { on: boolean; p: P; fallback: R
 const CharDot = ({ size = 70 }: { size?: number }) => <span className="block flex-none rounded-2xl bg-brand-400/20" style={{ width: size, height: size * 1.07 }} />;
 
 function Nav({ at }: { at: number }) {
-  const icons = [House, ArrowLeftRight, Target, Wallet, LayoutGrid];
+  const icons = [House, ArrowLeftRight, null, Wallet, LayoutGrid];
   return (
     <div className="glass-nav absolute inset-x-3 bottom-3 z-10 grid grid-cols-5 rounded-[24px] p-1.5">
-      {icons.map((I, i) => <span key={i} className={clsx('grid h-14 place-items-center rounded-2xl', i === at ? 'bg-brand-500/10 text-brand-600' : 'text-neutral-400')}><I size={22} /></span>)}
+      {icons.map((I, i) => I ? <span key={i} className={clsx('grid h-14 place-items-center rounded-2xl', i === at ? 'bg-brand-500/10 text-brand-600' : 'text-neutral-400')}><I size={22} /></span>
+        : <span key={i} className="grid place-items-center"><span className="btn-primary -mt-6 grid h-[58px] w-[58px] place-items-center rounded-full"><Plus size={26} /></span></span>)}
     </div>
   );
 }
@@ -62,7 +63,7 @@ function AppMock({ scr, ...p }: P & { scr: string }) {
   const bgSlot = id === 'app_bg' || id.startsWith('page_');
   const isChar = id === 'char_front' || id === 'char_side';
   const title: Record<string, string> = { tx: 'รายรับ-รายจ่าย', debts: 'หนี้สิน', goals: 'เป้าหมายการออม', profile: 'โปรไฟล์', empty: 'รายรับ-รายจ่าย', celebrate: 'หน้าหลัก', reports: 'รายงาน', menu: 'เมนู' };
-  const navAt = { home: 0, celebrate: 0, tx: 1, empty: 1, goals: 2, debts: 3, menu: 4, reports: 4, profile: 0 }[scr] ?? 0;
+  const navAt = { home: 0, celebrate: 0, tx: 1, empty: 1, goals: 4, debts: 3, menu: 4, reports: 4, profile: 0 }[scr] ?? 0;
   return (
     <div {...(bgSlot ? p.pan : {})} className="relative isolate h-full w-full overflow-hidden bg-cream-50 text-neutral-800 dark:bg-ink-950 dark:text-white">
       {bgSlot && p.item && <MediaLayer slot={id} tone="page" under item={p.item} prefs={p.prefs} />}

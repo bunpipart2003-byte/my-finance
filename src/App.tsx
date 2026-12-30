@@ -1,3 +1,4 @@
+import { Investments } from './pages/Investments';
 import { MediaPage } from './pages/MediaPage';
 import { MediaProvider } from './context/MediaContext';
 import { useEffect, useRef, useState } from 'react';
@@ -174,6 +175,7 @@ function Shell() {
         <Route path="health" element={<HealthPage />} />
         <Route path="assistant" element={<Assistant />} />
         <Route path="wallets" element={<Wallets />} />
+        <Route path="investments" element={<Investments />} />
         <Route path="forecast" element={<ForecastPage />} />
         <Route path="emergency" element={<EmergencyPage />} />
         <Route path="salary" element={<SalaryPlanner />} />

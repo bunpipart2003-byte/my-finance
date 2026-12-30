@@ -1,3 +1,4 @@
+import { investTotals, loadHoldings } from '../lib/investments';
 import { MediaLayer } from '../components/Media';
 import { useMedia } from '../context/MediaContext';
 import { useMemo, useRef, useState } from 'react';
@@ -44,6 +45,7 @@ export function Profile() {
   }
 
   const media = useMedia();
+  const inv = investTotals(loadHoldings(user?.id));
   const row = 'flex items-center gap-3 rounded-2xl py-2.5';
   return (
     <div className="space-y-4">
@@ -87,6 +89,8 @@ export function Profile() {
           <Info k="เงินออมสะสม" v={<Money value={s.saved} />} />
           <Info k="หนี้คงเหลือ" v={<Money value={s.debtLeft} />} />
           <Info k="ปลดหนี้ไปแล้ว" v={<Money value={s.debtPaid} />} />
+          {inv.value > 0 && <Info k="การลงทุน (กรอกเอง)" v={<Money value={inv.value} />} />}
+          {inv.value > 0 && <Info k="สุทธิรวมการลงทุน" v={<Money value={s.net + inv.value} />} />}
           <Info k="รายการทั้งหมด" v={`${data.transactions.length} รายการ`} />
           <Info k="ปิดหนี้แล้ว" v={`${s.closed} จาก ${data.debts.length} ก้อน`} />
         </dl>

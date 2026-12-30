@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { TABLES, type AppData } from '../lib/types';
 import { upsertRows } from './db';
+import { loadHoldings, mergeHoldings } from '../lib/investments';
 
 export const BACKUP_VERSION = 2;
 
@@ -10,6 +11,7 @@ export function makeBackup(d: AppData) {
     app: 'MY FINANCE', version: BACKUP_VERSION, exported_at: new Date().toISOString(),
     profile: profile ? { display_name: profile.display_name, currency: profile.currency, salary_day: profile.salary_day, theme: profile.theme, emergency_months: profile.emergency_months, salary_plan: profile.salary_plan ?? null, no_spend: profile.no_spend ?? null } : null,
     ...rest,
+    investments: loadHoldings(profile?.id),
   };
 }
 
@@ -69,5 +71,6 @@ export async function restoreBackup(json: unknown, current: AppData, userId: str
     const extra = current.wallets.length ? { ...(p.emergency_months ? { emergency_months: p.emergency_months } : {}), ...(p.salary_plan ? { salary_plan: p.salary_plan } : {}) } : {};
     await supabase.from('profiles').update({ display_name: p.display_name, salary_day: p.salary_day ?? null, ...extra }).eq('id', userId);
   }
+  count += mergeHoldings(userId, b.investments);
   return count;
 }

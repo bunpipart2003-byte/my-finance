@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Clapperboard, Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, UserRound, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
+import { TrendingUp, Clapperboard, Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, UserRound, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHeader } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 
 const GROUPS: { title: string; items: { to: string; label: string; icon: LucideIcon }[] }[] = [
   { title: 'เงินของฉัน', items: [
-    { to: '/wallets', label: 'บัญชีและการโอน', icon: Wallet }, { to: '/bills', label: 'รายการประจำ', icon: Receipt },
+    { to: '/goals', label: 'เป้าหมายออม', icon: Target }, { to: '/wallets', label: 'บัญชีและการโอน', icon: Wallet }, { to: '/investments', label: 'การลงทุน', icon: TrendingUp }, { to: '/bills', label: 'รายการประจำ', icon: Receipt },
     { to: '/budgets', label: 'งบประมาณ', icon: Target }, { to: '/calendar', label: 'ปฏิทินการเงิน', icon: CalendarDays },
   ] },
   { title: 'วางแผน', items: [

@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { WalletPicker, defaultWalletId, walletField } from '../WalletPicker';
-import { txMonthKey } from '../../lib/calc';
-import { warn as warnHaptic } from '../../lib/haptics';
 import { Check, ImagePlus, Loader2, Mic, Repeat, ScanLine, Star, Trash2 } from 'lucide-react';
 import { Button, ConfirmButton, ErrorText, Field, Input, MoneyInput, Seg, Sheet, Textarea } from '../ui';
 import { CatIcon } from '../CatIcon';
@@ -13,6 +11,7 @@ import { parseQuick, parseReceipt } from '../../lib/quickParse';
 import type { QuickEntry, Transaction, TxType } from '../../lib/types';
 import { deleteReceipt, receiptUrl, uploadReceipt } from '../../services/receipts';
 import { useSave } from './useSave';
+import { budgetWarn } from './budgetWarn';
 
 export interface TxPrefill { amount?: number; categoryId?: string | null; note?: string }
 
@@ -160,16 +159,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
       onClose();
       if (!initial) { saveLastUsed(`cat_${type}`, cat); if (walletReady && wallet) saveLastUsed('wallet', wallet); }
       // เตือนการใช้เงิน: รายจ่ายนี้ทำให้งบเดือนนั้นเกินหรือใกล้หมด
-      if (type === 'expense' && !initial) {
-        const m = txMonthKey(d.toISOString());
-        const spentBefore = (catId: string | null) => data.transactions.filter((t) => t.type === 'expense' && txMonthKey(t.occurred_at) === m && (catId === null || t.expense_category_id === catId)).reduce((x, t) => x + Number(t.amount), 0);
-        for (const b of data.budgets.filter((b) => b.month.slice(0, 7) === m && (b.expense_category_id === null || b.expense_category_id === cat))) {
-          const after = spentBefore(b.expense_category_id) + a, lim = Number(b.amount);
-          const nm = b.expense_category_id ? cats.find((c) => c.id === b.expense_category_id)?.name ?? 'หมวดนี้' : 'งบรวม';
-          if (after > lim) { warnHaptic(); setTimeout(() => toast(`${nm} เกินงบแล้ว ${money(after - lim)} บาท`, 'warn'), 900); break; }
-          if (after >= lim * (b.alert_percent / 100)) { setTimeout(() => toast(`${nm} ใช้ไป ${Math.round((after / lim) * 100)}% ของงบ เหลือ ${money(lim - after)} บาท`, 'warn'), 900); break; }
-        }
-      }
+      if (type === 'expense' && !initial) budgetWarn(data, cat, a, d, toast);
     }
   }
 
