@@ -14,9 +14,9 @@ export default {
       },
       fontFamily: { sans: ['"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'], game: ['Manrope', 'Mitr', '"IBM Plex Sans Thai"', 'sans-serif'], num: ['Manrope', '"IBM Plex Sans Thai"', 'sans-serif'], round: ['Mitr', '"IBM Plex Sans Thai"', 'sans-serif'] },
       keyframes: {
-        page: { '0%': { transform: 'translateX(14px)', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
+        page: { '0%': { transform: 'translateX(12px)' }, '100%': { transform: 'none' } },
         pop: { '0%': { transform: 'scale(.6)', opacity: '0' }, '60%': { transform: 'scale(1.08)', opacity: '1' }, '100%': { transform: 'scale(1)' } },
-        rise: { '0%': { transform: 'translateY(12px)', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
+        rise: { '0%': { transform: 'translateY(10px)' }, '100%': { transform: 'none' } },
         glow: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '1' } },
         sway: { '0%,100%': { transform: 'rotate(-6deg)' }, '50%': { transform: 'rotate(6deg)' } },
         spin: { to: { transform: 'rotate(360deg)' } },

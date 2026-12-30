@@ -7,7 +7,7 @@ import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
 import { XpBar } from '../components/GameBits';
 import { Mascot, type Mood } from '../components/Mascot';
-import { MediaLayer } from '../components/Media';
+import { MediaLayer, useCardMedia } from '../components/Media';
 import { GoalImage } from '../components/GoalImage';
 import { Avatar } from '../components/Avatar';
 import { RecurringCard } from '../components/RecurringCard';
@@ -32,6 +32,7 @@ export function Dashboard() {
   const nav = useNavigate();
   const g = useGameState();
   const ch = useCharacter();
+  const missionFrame = useCardMedia('card_home_mission'), otherFrame = useCardMedia('card_home_other');
   const claim = useClaimMission();
   const [form, setForm] = useState<{ open: boolean; initial: Transaction | null; type: TxType }>({ open: false, initial: null, type: 'expense' });
   const hide = !!data.profile?.hide_amounts;
@@ -108,9 +109,9 @@ export function Dashboard() {
       </section>
 
       {/* มาสคอตและภารกิจวันนี้ */}
-      <section className="neon p-4 animate-rise">
+      <section className={clsx('neon p-4 animate-rise', missionFrame.cls)}>{missionFrame.layer}
         <div className="flex items-center gap-3">
-          <Mascot mood={mood} view="front" size={76} className="flex-none" />
+          <Mascot mood={mood} view="front" size={76} spot="home" className="flex-none" />
           <div className="min-w-0 flex-1">
             <p className="rounded-2xl rounded-tl-md bg-cream-100 px-3 py-2 text-sm dark:bg-ink-700">{(ch.front || ch.side) && <b className="mr-1 text-brand-700 dark:text-brand-300">{ch.name}:</b>}{say}</p>
             <Link to="/rewards" className="mt-2 flex items-center gap-2">
@@ -146,7 +147,7 @@ export function Dashboard() {
 
 
       {(new Date().getDate() >= 26 || new Date().getDate() <= 7) && data.transactions.length > 0 && (
-        <Link to="/summary" className="neon flex items-center gap-3 p-4">
+        <Link to="/summary" className={clsx('neon flex items-center gap-3 p-4', otherFrame.cls)}>{otherFrame.layer}
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10"><ChartPie size={22} /></span>
           <span className="min-w-0 flex-1"><span className="block font-semibold">{new Date().getDate() <= 7 ? 'สรุปเดือนที่แล้วพร้อมแล้ว' : 'ดูสรุปเดือนนี้'}</span><span className="block text-xs text-neutral-500">ใช้เงินไปกับอะไร เทียบกับเดือนก่อน</span></span>
           <ChevronRight size={18} className="text-neutral-400" />
@@ -155,7 +156,7 @@ export function Dashboard() {
 
 
       {/* สรุปการเงิน */}
-      <Card>
+      <Card media="card_home_other">
         <div className="mb-2 flex items-center justify-between"><h2 className="font-semibold">สรุปการเงิน</h2><Link to="/reports" className="flex items-center text-sm font-medium text-brand-600 dark:text-brand-300">รายงาน<ChevronRight size={16} /></Link></div>
         <div className="h-40">
           {s.chart.every((c) => !c.รายรับ && !c.รายจ่าย) ? <ChartEmpty text="กราฟ 6 เดือนจะขึ้นเมื่อเริ่มบันทึก" /> : (
@@ -209,7 +210,7 @@ export function Dashboard() {
       </section>
 
       {(s.upcoming.length > 0 || s.budgets.length > 0) && (
-        <Card>
+        <Card media="card_home_other">
           <h2 className="mb-2 font-semibold">ต้องติดตาม</h2>
           <ul className="space-y-2 text-sm">
             {s.upcoming.map((e) => (
@@ -226,7 +227,7 @@ export function Dashboard() {
         ))}
       </div>
 
-      <Card>
+      <Card media="card_home_other">
         <div className="mb-1 flex items-center justify-between"><h2 className="font-semibold">รายการล่าสุด</h2><Link to="/transactions" className="text-sm font-medium text-brand-600 dark:text-brand-300">ดูทั้งหมด</Link></div>
         {data.transactions.length ? data.transactions.slice(0, 5).map((t) => <TxRow key={t.id} t={t} onClick={() => setForm({ open: true, initial: t, type: t.type })} />) : <Empty title="ยังไม่มีรายการ" text="แตะปุ่มรายรับหรือรายจ่ายด้านบน" />}
       </Card>

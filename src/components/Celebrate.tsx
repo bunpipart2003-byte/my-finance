@@ -58,7 +58,7 @@ export function Celebrate({ info, onDone }: { info: CelebrateInfo; onDone: () =>
       <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" />
       {big ? (
         <div className="relative mx-6 flex max-w-sm animate-pop flex-col items-center gap-3 rounded-[32px] bg-cream-50 px-8 py-7 text-center text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white">
-          <MediaFigure slot="celebrate" className="h-32 w-52" fallback={<Mascot mood="cheer" size={110} />} />
+          <MediaFigure slot="celebrate" className="h-32 w-52" fallback={<Mascot mood="cheer" size={110} spot="celebrate" />} />
           <h2 className="font-round text-2xl font-semibold text-brand-600 dark:text-brand-300">{info.title}</h2>
           {info.text && <p className="text-neutral-500 dark:text-neutral-300">{info.text}</p>}
           {info.xp ? <p className="rounded-full bg-amber-100 px-4 py-1 font-game text-lg font-black text-amber-600 dark:bg-amber-500/15">+{info.xp} XP</p> : null}

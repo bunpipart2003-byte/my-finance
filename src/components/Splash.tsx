@@ -76,7 +76,7 @@ export function Splash() {
           {COINS.map((c, i) => (
             <span key={i} className="absolute bottom-6 grid animate-floatup place-items-center rounded-full border border-amber-600/60 bg-amber-300 text-[8px] font-black text-amber-700" style={{ left: c.l, width: c.s, height: c.s, animationDelay: c.d }}>฿</span>
           ))}
-          <Mascot mood={sp.ready ? 'cheer' : sp.error ? 'worried' : 'happy'} size={170} className="relative" />
+          <Mascot mood={sp.ready ? 'cheer' : sp.error ? 'worried' : 'happy'} size={170} spot="splash" className="relative" />
           {sp.ready && !reduced() && <span className="pointer-events-none absolute inset-0 animate-flash rounded-full bg-emerald-100 blur-2xl" />}
         </div>
       </div>

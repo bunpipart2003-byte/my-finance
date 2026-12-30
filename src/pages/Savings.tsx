@@ -19,9 +19,9 @@ export function Savings() {
   return (
     <div>
       <PageHeader title="เป้าหมายการออม" add={data.savingsGoals.length ? { label: 'สร้างเป้าหมาย', onClick: () => setForm(true) } : undefined} />
-      <Card className="mb-4 !p-4">
+      <Card media="card_goal_summary" className="mb-4 !p-4">
         <div className="flex items-center gap-3">
-          <Mascot mood={target > 0 && total >= target ? 'cheer' : total > 0 ? 'happy' : 'encourage'} size={60} view="side" className="flex-none" />
+          <Mascot mood={target > 0 && total >= target ? 'cheer' : total > 0 ? 'happy' : 'encourage'} size={60} view="side" spot="goals" className="flex-none" />
           <div className="min-w-0 flex-1">
             <p className="text-sm text-neutral-500">เงินออมสะสม</p>
             <p className="num text-[28px] font-extrabold leading-tight text-brand-700 dark:text-brand-300"><Money value={total} animate /> <span className="text-base font-semibold text-neutral-400">฿</span></p>
@@ -36,7 +36,7 @@ export function Savings() {
           {data.savingsGoals.map((g) => {
             const bal = savingsBalance(g.id, data.savingsTx), pct = (bal / Number(g.target_amount)) * 100;
             return (
-              <Card key={g.id} onClick={() => nav(`/goals/${g.id}`)} className="flex items-center gap-3 !p-3.5">
+              <Card key={g.id} media={[`goal:${g.id}`, 'card_goal_item']} onClick={() => nav(`/goals/${g.id}`)} className="flex items-center gap-3 !p-3.5">
                 <GoalImage image={g.image} className="h-16 w-16 flex-none" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{g.name}{pct >= 100 && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">สำเร็จ</span>}</p>

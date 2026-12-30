@@ -28,7 +28,7 @@ const GROUPS: { title: string; items: { to: string; label: string; icon: LucideI
 export function Tools() {
   return (
     <div className="space-y-5">
-      <PageHeader title="เมนู" right={<Mascot mood="happy" size={44} still wallet={false} />} />
+      <PageHeader title="เมนู" right={<Mascot mood="happy" size={44} still wallet={false} spot="menu" />} />
       {GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">{g.title}</h2>

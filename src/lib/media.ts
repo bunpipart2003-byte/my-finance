@@ -3,14 +3,16 @@
  *  ใช้ฐานข้อมูลเดิมของตัวละคร: ช่องตัวละครยังใช้คีย์เดิม (front, side) และหน้า PIN ใช้คีย์เดิม (lockVideo) ของที่ตั้งไว้แล้วจึงไม่หาย */
 export type Kind = 'image' | 'video';
 export type Fit = 'cover' | 'contain';
-export type Pos = 'center' | 'top' | 'bottom';
-export type Role = 'bg' | 'figure' | 'banner';
-export interface Prefs { on: boolean; opacity: number; blur: number; fit: Fit; pos: Pos; tint: number }
+export type Role = 'bg' | 'figure' | 'banner' | 'card';
+/** zoom 100-300 (%), x/y 0-100 (% จุดโฟกัสของภาพ), fade 0-40 (% ขอบล่างจางลง) */
+export interface Prefs { on: boolean; opacity: number; blur: number; fit: Fit; tint: number; zoom: number; x: number; y: number; fade: number }
 export interface SlotDef { id: string; key: string; label: string; hint: string; group: string; role: Role; def: Prefs }
 
-const BG = (opacity: number, blur = 2): Prefs => ({ on: true, opacity, blur, fit: 'cover', pos: 'center', tint: 40 });
-const FIG: Prefs = { on: true, opacity: 100, blur: 0, fit: 'contain', pos: 'bottom', tint: 0 };
-const BAN: Prefs = { on: true, opacity: 90, blur: 0, fit: 'cover', pos: 'center', tint: 20 };
+const BASE = { zoom: 100, x: 50, y: 50, fade: 0 };
+const BG = (opacity: number, blur = 2): Prefs => ({ ...BASE, on: true, opacity, blur, fit: 'cover', tint: 40 });
+const FIG: Prefs = { ...BASE, on: true, opacity: 100, blur: 0, fit: 'contain', tint: 0, y: 100, fade: 15 };
+const BAN: Prefs = { ...BASE, on: true, opacity: 90, blur: 0, fit: 'cover', tint: 20 };
+const CARD: Prefs = { ...BASE, on: true, opacity: 35, blur: 0, fit: 'cover', tint: 55 };
 
 export const SLOTS: SlotDef[] = [
   { id: 'app_bg', key: 'm:app_bg', label: 'พื้นหลังทุกหน้า', hint: 'ใช้กับทุกหน้าที่ไม่ได้ตั้งพื้นหลังเฉพาะ', group: 'พื้นหลังหน้า', role: 'bg', def: BG(10) },
@@ -26,12 +28,27 @@ export const SLOTS: SlotDef[] = [
   { id: 'home_hero', key: 'm:home_hero', label: 'การ์ดยอดเงินหน้าหลัก', hint: 'อยู่หลังการ์ดยอดเงิน ตัวเลขอยู่ด้านบนเสมอ', group: 'ส่วนในหน้า', role: 'bg', def: { ...BG(22, 0), tint: 55 } },
   { id: 'profile_cover', key: 'm:profile_cover', label: 'หน้าปกโปรไฟล์', hint: 'แถบปกด้านบนหน้าโปรไฟล์', group: 'ส่วนในหน้า', role: 'banner', def: BAN },
   { id: 'goal_cover', key: 'm:goal_cover', label: 'ปกเป้าหมายเริ่มต้น', hint: 'ใช้กับเป้าหมายที่ยังไม่ได้ใส่รูปเอง', group: 'ส่วนในหน้า', role: 'banner', def: { ...BAN, opacity: 100, tint: 0 } },
+  { id: 'card_home_mission', key: 'm:card_home_mission', label: 'การ์ดตัวละครและภารกิจ (หน้าหลัก)', hint: 'การ์ดใต้ยอดเงินในหน้าหลัก', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_home_other', key: 'm:card_home_other', label: 'การ์ดอื่น ๆ ในหน้าหลัก', hint: 'การ์ดสรุปเดือน งบ และการ์ดด้านล่าง', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_tx_summary', key: 'm:card_tx_summary', label: 'การ์ดสรุปเดือน (หน้ารายการ)', hint: 'การ์ดรายรับ รายจ่าย คงเหลือของเดือน', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_debt_summary', key: 'm:card_debt_summary', label: 'การ์ดภารกิจปลดหนี้', hint: 'การ์ดสรุปหนี้ด้านบนหน้าหนี้สิน', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_debt_item', key: 'm:card_debt_item', label: 'การ์ดหนี้ทุกใบ', hint: 'ใช้กับการ์ดหนี้ที่ไม่ได้ตั้งเฉพาะใบ', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_goal_summary', key: 'm:card_goal_summary', label: 'การ์ดเงินออมสะสม', hint: 'การ์ดสรุปด้านบนหน้าเป้าหมาย', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_goal_item', key: 'm:card_goal_item', label: 'การ์ดเป้าหมายทุกใบ', hint: 'ใช้กับการ์ดเป้าหมายที่ไม่ได้ตั้งเฉพาะใบ', group: 'กรอบการ์ด', role: 'card', def: CARD },
+  { id: 'card_empty', key: 'm:card_empty', label: 'กล่องข้อความหน้าว่าง', hint: 'กล่องข้อความใต้ตัวละครตอนยังไม่มีข้อมูล', group: 'กรอบการ์ด', role: 'card', def: CARD },
   { id: 'empty', key: 'm:empty', label: 'หน้าว่าง', hint: 'แทนตัวละครตอนหน้ายังไม่มีข้อมูล', group: 'ส่วนในหน้า', role: 'figure', def: FIG },
   { id: 'celebrate', key: 'm:celebrate', label: 'ป๊อปอัปฉลอง', hint: 'แทนตัวละครตอนทำสำเร็จหรือได้รางวัล', group: 'ส่วนในหน้า', role: 'figure', def: FIG },
   { id: 'char_front', key: 'front', label: 'ตัวละครมองด้านหน้า', hint: 'ใช้ตอนดีใจ ยิ้ม ให้กำลังใจ', group: 'ตัวละคร', role: 'figure', def: FIG },
   { id: 'char_side', key: 'side', label: 'ตัวละครมองด้านข้าง', hint: 'ใช้ตอนสบาย ๆ ง่วง กังวล', group: 'ตัวละคร', role: 'figure', def: FIG },
 ];
-export const slotDef = (id: string) => SLOTS.find((s) => s.id === id)!;
+/** ช่องเฉพาะใบ: debt:<id> และ goal:<id> ใช้ค่าเริ่มต้นจากการ์ดทุกใบ */
+export const isItemSlot = (id: string) => /^(debt|goal):/.test(id);
+export function slotDef(id: string): SlotDef {
+  const f = SLOTS.find((s) => s.id === id);
+  if (f) return f;
+  const base = SLOTS.find((s) => s.id === (id.startsWith('debt:') ? 'card_debt_item' : 'card_goal_item'))!;
+  return { ...base, id, key: `m:${id}`, label: id.startsWith('debt:') ? 'การ์ดหนี้ใบนี้' : 'การ์ดเป้าหมายใบนี้', hint: 'ตั้งเฉพาะใบนี้ ใบอื่นไม่เปลี่ยน', group: 'เฉพาะใบ' };
+}
 /** พื้นหลังของหน้าตามเส้นทาง ถ้าไม่ได้ตั้งเฉพาะหน้า ใช้พื้นหลังทุกหน้า */
 export function pageSlot(path: string): string {
   if (path === '/' || path === '') return 'page_home';
@@ -66,20 +83,26 @@ export function checkFile(f: File): Kind {
 export async function getMedia(id: string): Promise<Blob | null> { try { return (await tx<Blob | undefined>('readonly', (s) => s.get(slotDef(id).key))) ?? null; } catch { return null; } }
 export async function putMedia(id: string, f: File): Promise<void> { checkFile(f); await tx('readwrite', (s) => s.put(f.slice(0, f.size, typeOf(f)), slotDef(id).key)); }
 export async function delMedia(id: string): Promise<void> { await tx('readwrite', (s) => s.delete(slotDef(id).key)); }
+/** รายการช่องเฉพาะใบที่มีสื่ออยู่ในเครื่อง */
+export async function itemSlotIds(): Promise<string[]> {
+  try { const keys = await tx<IDBValidKey[]>('readonly', (s) => s.getAllKeys()); return keys.map(String).filter((k) => /^m:(debt|goal):/.test(k)).map((k) => k.slice(2)); } catch { return []; }
+}
 
 const PK = 'mf_media_prefs';
 const clamp = (n: unknown, lo: number, hi: number, d: number) => { const v = Number(n); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d; };
 export function normPrefs(id: string, p: Partial<Prefs> | undefined): Prefs {
-  const d = slotDef(id).def; const o = p ?? {};
+  const d = slotDef(id).def; const o = (p ?? {}) as Partial<Prefs> & { pos?: string };
+  const legacyY = o.pos === 'top' ? 0 : o.pos === 'bottom' ? 100 : o.pos === 'center' ? 50 : undefined;
   return { on: o.on !== false, opacity: clamp(o.opacity, 5, 100, d.opacity), blur: clamp(o.blur, 0, 12, d.blur), tint: clamp(o.tint, 0, 80, d.tint),
-    fit: o.fit === 'contain' || o.fit === 'cover' ? o.fit : d.fit, pos: o.pos === 'top' || o.pos === 'bottom' || o.pos === 'center' ? o.pos : d.pos };
+    fit: o.fit === 'contain' || o.fit === 'cover' ? o.fit : d.fit, zoom: clamp(o.zoom, 100, 300, d.zoom), x: clamp(o.x, 0, 100, d.x), y: clamp(o.y ?? legacyY, 0, 100, d.y), fade: clamp(o.fade, 0, 40, d.fade) };
 }
 export function getAllPrefs(): Record<string, Prefs> {
   let raw: Record<string, Partial<Prefs>> = {};
   try { raw = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch { raw = {}; }
   // ย้ายค่าวิดีโอหน้า PIN ที่ตั้งไว้ในรุ่นก่อน (เปิดปิดและความจาง)
   if (!raw.lock) { try { const o = JSON.parse(localStorage.getItem('mf_lock_video') || 'null'); if (o) raw.lock = { on: o.on !== false, opacity: o.opacity }; } catch { /* ignore */ } }
-  return Object.fromEntries(SLOTS.map((s) => [s.id, normPrefs(s.id, raw[s.id])]));
+  const ids = [...SLOTS.map((s) => s.id), ...Object.keys(raw).filter(isItemSlot)];
+  return Object.fromEntries(ids.map((id) => [id, normPrefs(id, raw[id])]));
 }
 export function savePrefs(id: string, p: Prefs) {
   try { const raw = JSON.parse(localStorage.getItem(PK) || '{}') || {}; raw[id] = normPrefs(id, p); localStorage.setItem(PK, JSON.stringify(raw)); } catch { /* ignore */ }
@@ -87,4 +110,4 @@ export function savePrefs(id: string, p: Prefs) {
 export function resetPrefs(id: string) {
   try { const raw = JSON.parse(localStorage.getItem(PK) || '{}') || {}; delete raw[id]; localStorage.setItem(PK, JSON.stringify(raw)); if (id === 'lock') localStorage.removeItem('mf_lock_video'); } catch { /* ignore */ }
 }
-export const objPos = (p: Pos) => (p === 'top' ? 'center top' : p === 'bottom' ? 'center bottom' : 'center');
+export const objPos = (p: Prefs) => `${p.x}% ${p.y}%`;

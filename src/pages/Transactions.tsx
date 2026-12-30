@@ -84,7 +84,7 @@ export function Transactions() {
           {(filtered || sort !== 'new' || allTime) && <button className="text-sm font-medium text-brand-600" onClick={() => { setSort('new'); setMinA(''); setMaxA(''); setCat(''); setAllTime(false); }}>ล้างตัวกรอง</button>}
         </Card>
       )}
-      <Card className="mb-4 !p-3">
+      <Card media="card_tx_summary" className="mb-4 !p-3">
         {!allTime && !sq.hasDate ? (
           <div className="-mx-1 -mt-1 mb-2 flex items-center justify-between">
             <button onClick={() => setMonth(shiftMonth(month, -1))} className="press grid h-9 w-9 place-items-center rounded-xl" aria-label="เดือนก่อน"><ChevronLeft size={19} /></button>

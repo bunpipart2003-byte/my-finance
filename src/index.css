@@ -85,3 +85,6 @@ input[type='date'], input[type='datetime-local'] { color-scheme: light; }
 
 /* ตอนหน้า PIN ล็อกอยู่ ซ่อนหน้าต่างที่เปิดค้างไว้ข้างหลัง (ไม่ลบสิ่งที่กรอกไว้) ยกเว้นหน้าต่างของหน้า PIN เอง */
 body[data-locked] .sheet-layer:not(.sheet-top) { visibility: hidden; }
+
+/* เครื่องที่ตั้งลดภาพเคลื่อนไหว: ไม่เล่นแอนิเมชันตอนเปิดหน้าและการ์ด */
+@media (prefers-reduced-motion: reduce) { .animate-page, .animate-rise, .animate-pop { animation: none !important; } }

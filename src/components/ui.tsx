@@ -5,14 +5,15 @@ import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { clsx, money } from '../lib/format';
 import { useData } from '../context/DataContext';
 import { Mascot } from './Mascot';
-import { MediaFigure } from './Media';
+import { MediaFigure, useCardMedia } from './Media';
 
 export type Glow = 'green' | 'purple' | 'cyan' | 'pink' | 'yellow';
-export function Card({ className, children, onClick, glow = 'green' }: { className?: string; children: ReactNode; onClick?: () => void; glow?: Glow }) {
+export function Card({ className, children, onClick, glow = 'green', media }: { className?: string; children: ReactNode; onClick?: () => void; glow?: Glow; media?: string | string[] }) {
   const C = onClick ? 'button' : 'div';
+  const fm = useCardMedia(media);
   return (
-    <C onClick={onClick} className={clsx('neon block w-full p-4 text-left animate-rise', `glow-${glow}`, onClick && 'press', className)}>
-      {children}
+    <C onClick={onClick} className={clsx('neon block w-full p-4 text-left animate-rise', `glow-${glow}`, onClick && 'press', fm.cls, className)}>
+      {fm.layer}{children}
     </C>
   );
 }
@@ -137,10 +138,11 @@ export function Spinner({ label = 'กำลังโหลด…', rows = 5 }: 
 
 /** หน้าว่าง: ตัวละครบอกว่าเริ่มตรงไหน */
 export function Empty({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+  const emptyFrame = useCardMedia('card_empty');
   return (
     <div className="flex min-h-[44vh] flex-col items-center justify-center gap-2 px-6 py-6 text-center text-neutral-500">
-      <MediaFigure slot="empty" className="h-28 w-44" fallback={<Mascot mood={action ? 'encourage' : 'calm'} size={92} />} />
-      <div className="relative mt-1 rounded-2xl bg-cream-50 px-4 py-3 dark:bg-ink-700">
+      <MediaFigure slot="empty" className="h-28 w-44" fallback={<Mascot mood={action ? 'encourage' : 'calm'} size={92} spot="empty" />} />
+      <div className={clsx('relative mt-1 rounded-2xl bg-cream-50 px-4 py-3 dark:bg-ink-700', emptyFrame.cls)}>{emptyFrame.layer}
         <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-cream-50 dark:bg-ink-700" />
         <p className="relative font-semibold text-neutral-700 dark:text-neutral-200">{title}</p>
         {text && <p className="relative mt-0.5 text-sm">{text}</p>}

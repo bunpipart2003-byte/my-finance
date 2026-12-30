@@ -98,7 +98,7 @@ export function Assistant() {
     <div className="space-y-4">
       <PageHeader title="ผู้ช่วย AI" back />
       <Card className="space-y-3 text-center">
-        <Mascot mood="happy" size={110} className="mx-auto" />
+        <Mascot mood="happy" size={110} spot="assistant" className="mx-auto" />
         <p className="font-round text-xl font-semibold">ผู้ช่วย AI ตอบเรื่องเงินของคุณ</p>
         <p className="text-sm text-neutral-500">ถามจากข้อมูลจริงในแอป แนบรูปใบเสร็จหรือ PDF ให้อ่านได้ ถ้าเจอรายการ จะเสนอให้คุณกดยืนยันก่อนบันทึก</p>
         <p className="rounded-2xl bg-amber-50 p-3 text-left text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">ตอนคุยกับ AI แอปจะส่งสรุปข้อมูลการเงินของคุณ คำถาม และไฟล์ที่แนบไปที่ Google Gemini โควตาฟรีของ Google อาจนำข้อมูลไปใช้ปรับปรุงบริการได้ ไม่ควรแนบเอกสารที่มีเลขบัตรประชาชนหรือเลขบัญชี คำตอบของ AI อาจผิดได้ ควรตรวจก่อนใช้</p>
@@ -113,14 +113,14 @@ export function Assistant() {
       <div className="flex-1 space-y-3 pb-40">
         {!msgs.length && (
           <div className="py-4 text-center">
-            <Mascot mood="cheer" size={96} className="mx-auto" />
+            <Mascot mood="cheer" size={96} spot="assistant" className="mx-auto" />
             <p className="mt-2 text-sm text-neutral-500">ถามอะไรก็ได้เกี่ยวกับเงินของคุณ</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">{SUGGEST.map((s) => <button key={s} onClick={() => send(s)} className="press rounded-full bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-black/5 dark:bg-ink-800 dark:ring-white/10">{s}</button>)}</div>
           </div>
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex animate-rise ${m.role === 'user' ? 'justify-end' : 'justify-start gap-2'}`}>
-            {m.role === 'model' && <Mascot mood="happy" size={34} still wallet={false} className="mt-1 flex-none" />}
+            {m.role === 'model' && <Mascot mood="happy" size={34} still wallet={false} spot="assistant" className="mt-1 flex-none" />}
             <div className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] ${m.role === 'user' ? 'rounded-br-md bg-brand-500 text-white' : 'rounded-bl-md bg-white shadow-sm ring-1 ring-black/5 dark:bg-ink-800 dark:ring-white/10'}`}>
               {m.file && <p className="mb-1 flex items-center gap-1 text-xs opacity-80"><FileText size={13} />{m.file}</p>}
               <p className="whitespace-pre-wrap">{m.text}</p>

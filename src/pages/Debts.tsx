@@ -31,8 +31,8 @@ export function Debts() {
   return (
     <div>
       <PageHeader title="หนี้สิน" add={rows.length ? { label: 'เพิ่มเจ้าหนี้', onClick: () => setForm(true) } : undefined} />
-      <Card glow="pink" className="mb-4">
-        <div className="mb-3 flex items-center justify-between"><p className="font-semibold">ภารกิจปลดหนี้</p><Mascot mood={!rows.length || active.length ? 'encourage' : 'cheer'} size={44} still /></div>
+      <Card glow="pink" media="card_debt_summary" className="mb-4">
+        <div className="mb-3 flex items-center justify-between"><p className="font-semibold">ภารกิจปลดหนี้</p><Mascot mood={!rows.length || active.length ? 'encourage' : 'cheer'} size={44} still spot="debts" /></div>
         <div className="flex items-center gap-4">
           <Ring pct={pct} size={104} color="pink"><b className="num text-xl">{Math.round(pct)}%</b><span className="text-[11px] text-neutral-500">ปลดแล้ว</span></Ring>
           <div className="min-w-0 flex-1">
@@ -69,7 +69,7 @@ export function Debts() {
 function DebtCard({ d, s, onClick }: { d: Debt; s: ReturnType<typeof debtStats>; onClick: () => void }) {
   const done = s.remaining <= 0;
   return (
-    <Card glow={done ? 'green' : 'pink'} onClick={onClick}>
+    <Card glow={done ? 'green' : 'pink'} media={[`debt:${d.id}`, 'card_debt_item']} onClick={onClick}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0"><p className="truncate font-semibold">{d.creditor_name}</p><p className="text-xs text-neutral-500">{d.debt_type}{Number(d.interest_rate) ? ` · ${d.interest_rate}% ต่อปี` : ''}</p></div>
         <span className={`num flex-none whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-bold ${done ? 'bg-brand-500/10 text-brand-700 dark:text-brand-300' : 'bg-rose-500/10 text-rose-600 dark:text-rose-300'}`}>{done ? 'ปิดแล้ว' : `${Math.round(s.paidPct)}%`}</span>

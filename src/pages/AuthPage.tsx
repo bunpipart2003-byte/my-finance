@@ -42,7 +42,7 @@ export function AuthPage() {
       <MediaLayer slot="auth" tone="dark" />
       <div className="relative z-10 w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <Mascot mood="happy" view="front" size={128} />
+          <Mascot mood="happy" view="front" size={128} spot="auth" />
           <h1 className="text-3xl font-bold tracking-wide">MY FINANCE</h1>
           <p className="text-neutral-400">{ch.front || ch.side ? `${ch.name} ยินดีต้อนรับ เข้าสู่ระบบเพื่อดูเงินของคุณ` : 'ระบบจัดการการเงินส่วนบุคคล'}</p>
         </div>
