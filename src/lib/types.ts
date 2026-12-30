@@ -119,7 +119,7 @@ export interface Bill {
 export interface AppNotification {
   id: string;
   user_id: string;
-  kind: 'debt_due' | 'bill_due' | 'salary' | 'budget';
+  kind: 'debt_due' | 'bill_due' | 'salary' | 'budget' | 'insight';
   ref_id: string | null;
   due_date: string;
   title: string;

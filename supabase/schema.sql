@@ -190,7 +190,7 @@ create table if not exists public.bills (
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('debt_due','bill_due','salary','budget')),
+  kind text not null check (kind in ('debt_due','bill_due','salary','budget','insight')),
   ref_id uuid,
   due_date date not null,
   title text not null,

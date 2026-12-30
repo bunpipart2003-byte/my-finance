@@ -12,6 +12,7 @@ export default {
       },
       fontFamily: { sans: ['"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'], game: ['Nunito', 'Mitr', '"IBM Plex Sans Thai"', 'sans-serif'], round: ['Mitr', '"IBM Plex Sans Thai"', 'sans-serif'] },
       keyframes: {
+        page: { '0%': { transform: 'translateX(14px)', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         pop: { '0%': { transform: 'scale(.6)', opacity: '0' }, '60%': { transform: 'scale(1.08)', opacity: '1' }, '100%': { transform: 'scale(1)' } },
         rise: { '0%': { transform: 'translateY(12px)', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         glow: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '1' } },
@@ -29,7 +30,7 @@ export default {
         blink: { '0%,92%,100%': { transform: 'scaleY(1)' }, '96%': { transform: 'scaleY(.1)' } },
         coin: { '0%': { transform: 'translateY(0) rotateY(0)', opacity: '1' }, '100%': { transform: 'translateY(-90px) rotateY(720deg)', opacity: '0' } },
       },
-      animation: { pop: 'pop .45s cubic-bezier(.2,1.4,.4,1) both', rise: 'rise .4s ease-out both', glow: 'glow 2.4s ease-in-out infinite', coin: 'coin 1s ease-out forwards', shake: 'shake .4s ease-in-out', sway: 'sway 2.4s ease-in-out infinite', 'spin-slow': 'spin 7s linear infinite', 'spin-rev': 'spin 11s linear infinite reverse', floatup: 'floatup 4.5s ease-out infinite', twinkle: 'twinkle 2.2s ease-in-out infinite', glowpulse: 'glowpulse 2.8s ease-in-out infinite', flash: 'flash .7s ease-out forwards', orbit: 'orbit 3.2s linear infinite', shimmer: 'shimmer 1.4s ease-in-out infinite', bob: 'bob 2.6s ease-in-out infinite', wiggle: 'wiggle .6s ease-in-out 2', blink: 'blink 4s infinite' },
+      animation: { page: 'page .24s cubic-bezier(.2,.8,.3,1) both', pop: 'pop .45s cubic-bezier(.2,1.4,.4,1) both', rise: 'rise .4s ease-out both', glow: 'glow 2.4s ease-in-out infinite', coin: 'coin 1s ease-out forwards', shake: 'shake .4s ease-in-out', sway: 'sway 2.4s ease-in-out infinite', 'spin-slow': 'spin 7s linear infinite', 'spin-rev': 'spin 11s linear infinite reverse', floatup: 'floatup 4.5s ease-out infinite', twinkle: 'twinkle 2.2s ease-in-out infinite', glowpulse: 'glowpulse 2.8s ease-in-out infinite', flash: 'flash .7s ease-out forwards', orbit: 'orbit 3.2s linear infinite', shimmer: 'shimmer 1.4s ease-in-out infinite', bob: 'bob 2.6s ease-in-out infinite', wiggle: 'wiggle .6s ease-in-out 2', blink: 'blink 4s infinite' },
     },
   },
   plugins: [],

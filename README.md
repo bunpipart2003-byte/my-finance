@@ -105,6 +105,19 @@ npm run android
 
 ทุกครั้งที่แก้โค้ด ให้รัน `npm run android` ใหม่
 
+## ผู้ช่วย AI (ตั้งครั้งเดียว ฟรี ไม่ต้องใช้บัตร)
+
+1. ขอคีย์ฟรีที่ Google AI Studio (aistudio.google.com) > Get API key
+2. Supabase > Edge Functions > Deploy a new function > Via Editor ตั้งชื่อ `ai-chat` วางโค้ดจากไฟล์ `supabase/functions/ai-chat/index.ts` แล้วกด Deploy (เปิด Verify JWT ไว้)
+3. Supabase > Edge Functions > Secrets > เพิ่ม `GEMINI_API_KEY` = คีย์จากข้อ 1 (ถ้าต้องการเลือกรุ่นเอง เพิ่ม `GEMINI_MODEL`)
+4. เปิดแอป > หน้าแรก > ถามน้องกล้า (AI)
+
+ข้อควรรู้: ตอนคุยกับ AI แอปจะส่งสรุปข้อมูลการเงิน คำถาม และไฟล์แนบไปที่ Google Gemini โควตาฟรีของ Google อาจนำข้อมูลไปใช้ปรับปรุงบริการ คีย์อยู่ใน Supabase เท่านั้น ไม่อยู่ในแอป AI ไม่บันทึกอะไรเอง รายการจากใบเสร็จต้องกดยืนยันก่อน
+
+## แจ้งเตือนอัจฉริยะ
+
+รัน `supabase/migration_004.sql` ใน SQL Editor หนึ่งครั้ง (รันซ้ำได้ ไม่ลบข้อมูล) ถ้ายังไม่รัน แจ้งเตือนอื่นยังทำงานปกติ
+
 ## ข้อจำกัดที่ควรรู้
 
 - ผู้ที่สร้างฐานข้อมูลไว้ก่อนเวอร์ชันนี้ ต้องรัน `supabase/migration_002.sql` แล้วตามด้วย `supabase/migration_003.sql` ใน SQL Editor อย่างละครั้ง (รันซ้ำได้) ถ้ายังไม่รัน 002 หน้ารางวัลและตัวสแกนใช้ไม่ได้ ถ้ายังไม่รัน 003 รูปเป้าหมายและรายการโปรดจะไม่แสดง

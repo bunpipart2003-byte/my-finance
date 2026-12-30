@@ -19,7 +19,9 @@ function monthStats(d: AppData, m: string) {
   const debtPaid = d.debtPayments.filter((x) => txMonthKey(x.paid_at) === m).reduce((a, x) => a + Number(x.amount), 0);
   const days = new Set(tx.map((x) => new Date(x.occurred_at).getDate())).size;
   const biggest = tx.filter((x) => x.type === 'expense').sort((a, b) => Number(b.amount) - Number(a.amount))[0] ?? null;
-  return { tx, ...t, cats, saved, debtPaid, days, biggest };
+  // คงเหลือ = รายรับ − รายจ่าย − จ่ายหนี้ − โอนเข้าเงินออม (สูตรเดียวกับหน้ารายงานและยอดเงินคงเหลือ)
+  const left = Math.round((t.income - t.expense - debtPaid - saved) * 100) / 100;
+  return { tx, ...t, cats, saved, debtPaid, days, biggest, left };
 }
 
 /** สรุปเดือน: เทียบกับเดือนก่อน พร้อมคำพูดของน้องกล้า (คำนวณจากข้อมูลจริง ไม่บันทึกอะไร) */
@@ -33,10 +35,10 @@ export function MonthSummary() {
   const top = [...cur.cats.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const diffExp = cur.expense - prev.expense;
   const [mood, say]: [Mood, string] = !cur.tx.length ? ['sleepy', 'เดือนนี้ยังไม่มีรายการเลย']
-    : cur.net < 0 ? ['worried', `เดือนนี้จ่ายเกินรายรับ ${money(-cur.net)} บาท ลองดูหมวดที่ใช้เยอะด้านล่างนะ`]
+    : cur.left < 0 ? ['worried', `เดือนนี้เงินออกมากกว่าเงินเข้า ${money(-cur.left)} บาท ลองดูหมวดที่ใช้เยอะด้านล่างนะ`]
     : prev.expense > 0 && diffExp < 0 ? ['cheer', `ใช้จ่ายน้อยกว่าเดือนก่อน ${money(-diffExp)} บาท เก่งมาก!`]
-    : cur.net > 0 ? ['happy', `เดือนนี้เหลือเงิน ${money(cur.net)} บาท`]
-    : ['calm', 'รายรับกับรายจ่ายเท่ากันพอดี'];
+    : cur.left > 0 ? ['happy', `เดือนนี้เหลือเงิน ${money(cur.left)} บาท`]
+    : ['calm', 'เงินเข้ากับเงินออกเท่ากันพอดี'];
 
   return (
     <div className="space-y-4">
@@ -55,8 +57,8 @@ export function MonthSummary() {
         <Stat label="จ่ายหนี้" value={cur.debtPaid} prev={prev.debtPaid} good="up" />
       </div>
       <Card>
-        <div className="flex justify-between"><span className="text-neutral-500">คงเหลือเดือนนี้</span><Money value={cur.net} sign className={`font-game text-xl font-black ${cur.net < 0 ? 'text-rose-600' : 'text-brand-600'}`} /></div>
-        <p className="mt-1 text-xs text-neutral-500">รายรับ − รายจ่าย (เงินออมและการจ่ายหนี้แยกไว้ ไม่นับซ้ำ) · จดรายการ {cur.days} วัน</p>
+        <div className="flex justify-between"><span className="text-neutral-500">คงเหลือเดือนนี้</span><Money value={cur.left} sign className={`font-game text-xl font-black ${cur.left < 0 ? 'text-rose-600' : 'text-brand-600'}`} /></div>
+        <p className="mt-1 text-xs text-neutral-500">รายรับ − รายจ่าย − จ่ายหนี้ − ออมเพิ่ม (การจ่ายหนี้ไม่ได้นับเป็นรายจ่าย จึงไม่ซ้ำ) · จดรายการ {cur.days} วัน</p>
       </Card>
       {top.length > 0 && (
         <Card>

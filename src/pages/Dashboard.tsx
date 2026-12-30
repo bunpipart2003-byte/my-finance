@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Bell, CalendarDays, ChartPie, Check, ChevronRight, Eye, EyeOff, Flame, Minus, Plus, Receipt, Settings as Gear, Target } from 'lucide-react';
+import { Bell, CalendarDays, ChartPie, Check, ChevronRight, Eye, EyeOff, Flame, Minus, Plus, Receipt, Settings as Gear, Sparkles, Target } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
@@ -10,6 +10,7 @@ import { Mascot, type Mood } from '../components/Mascot';
 import { GoalImage } from '../components/GoalImage';
 import { Avatar } from '../components/Avatar';
 import { RecurringCard } from '../components/RecurringCard';
+import { HealthCard } from './Health';
 import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
 import { budgetUsage, cashBalance, debtStats, savingsBalance, totals, txMonthKey, upcomingEvents } from '../lib/calc';
@@ -96,6 +97,14 @@ export function Dashboard() {
           <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="chunky flex h-13 items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-semibold text-neutral-800 ring-1 ring-black/10 dark:bg-ink-700 dark:text-white dark:ring-white/10"><Minus size={20} />รายจ่าย</button>
         </div>
       </section>
+
+      <HealthCard />
+
+      <Link to="/assistant" className="neon flex items-center gap-3 p-4 press">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10"><Sparkles size={22} /></span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">ถามน้องกล้า (AI)</span><span className="block text-xs text-neutral-500">ถามเรื่องเงิน หรือแนบรูปใบเสร็จ/PDF ให้อ่าน</span></span>
+        <ChevronRight size={18} className="text-neutral-400" />
+      </Link>
 
       <RecurringCard />
 

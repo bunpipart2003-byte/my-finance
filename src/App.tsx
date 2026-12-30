@@ -30,6 +30,8 @@ import { DebtScan } from './pages/DebtScan';
 import { DebtPlan } from './pages/DebtPlan';
 import { MonthSummary } from './pages/MonthSummary';
 import { Profile } from './pages/Profile';
+import { HealthPage } from './pages/Health';
+import { Assistant } from './pages/Assistant';
 import { useBadgeWatcher } from './lib/useGame';
 
 
@@ -146,6 +148,8 @@ function Shell() {
         <Route path="debts/plan" element={<DebtPlan />} />
         <Route path="summary" element={<MonthSummary />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="health" element={<HealthPage />} />
+        <Route path="assistant" element={<Assistant />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />

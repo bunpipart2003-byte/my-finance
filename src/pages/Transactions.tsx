@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Card, Empty, Fab, Input, Money, PageHeader, Select, Seg, Spinner, Stepper } from '../components/ui';
 import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
 import { totals, txDateKey, txMonthKey } from '../lib/calc';
-import { fmtDate, fmtMonth, monthKey, shiftMonth } from '../lib/format';
+import { fmtDate, fmtMonth, monthKey, parseAmount, shiftMonth } from '../lib/format';
 import { catName } from '../lib/selectors';
 import type { Transaction, TxType } from '../lib/types';
 
@@ -20,24 +20,33 @@ export function Transactions() {
   const [allTime, setAllTime] = useState(false);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [sort, setSort] = useState<'new' | 'old' | 'high' | 'low'>('new');
+  const [minA, setMinA] = useState(''), [maxA, setMaxA] = useState('');
+  const [more, setMore] = useState(false);
   const [form, setForm] = useState<{ open: boolean; initial: Transaction | null }>({ open: false, initial: null });
 
   const cats = tab === 'income' ? data.incomeCategories : tab === 'expense' ? data.expenseCategories : [];
+  const lo = parseAmount(minA) || 0, hi = parseAmount(maxA) || 0;
+  const filtered = !!(cat || lo || hi);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return data.transactions.filter((t) =>
       (tab === 'all' || t.type === tab) &&
       (allTime || txMonthKey(t.occurred_at) === month) &&
       (!cat || t.income_category_id === cat || t.expense_category_id === cat) &&
-      (!s || (t.note ?? '').toLowerCase().includes(s) || catName(data, t).toLowerCase().includes(s) || String(t.amount).includes(s.replace(/,/g, ''))));
-  }, [data, tab, month, allTime, q, cat]);
+      (!s || (t.note ?? '').toLowerCase().includes(s) || catName(data, t).toLowerCase().includes(s) || String(t.amount).includes(s.replace(/,/g, ''))) &&
+      (!lo || Number(t.amount) >= lo) && (!hi || Number(t.amount) <= hi))
+      .sort((a, b) => sort === 'high' ? Number(b.amount) - Number(a.amount) : sort === 'low' ? Number(a.amount) - Number(b.amount)
+        : sort === 'old' ? a.occurred_at.localeCompare(b.occurred_at) : b.occurred_at.localeCompare(a.occurred_at));
+  }, [data, tab, month, allTime, q, cat, sort, lo, hi]);
 
   const sum = totals(list);
   const groups = useMemo(() => {
     const g = new Map<string, Transaction[]>();
+    if (sort === 'high' || sort === 'low') return list.length ? [['amount', list] as [string, Transaction[]]] : [];
     for (const t of list) { const k = txDateKey(t.occurred_at); g.set(k, [...(g.get(k) ?? []), t]); }
     return [...g.entries()];
-  }, [list]);
+  }, [list, sort]);
 
   const setTab = (v: Tab) => { setCat(''); setParams(v === 'all' ? {} : { type: v }, { replace: true }); };
 
@@ -60,7 +69,18 @@ export function Transactions() {
           <option value="month">รายเดือน</option>
           <option value="all">ย้อนหลังทั้งหมด</option>
         </Select>
+        <button onClick={() => setMore(!more)} className={`grid h-12 w-12 flex-none place-items-center rounded-2xl ${filtered || sort !== 'new' ? 'bg-brand-500 text-white' : 'bg-black/5 dark:bg-white/10'}`} aria-label="จัดเรียงและกรอง"><SlidersHorizontal size={18} /></button>
       </div>
+      {more && (
+        <Card className="mb-3 space-y-3 !p-3">
+          <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="new">ใหม่ไปเก่า</option><option value="old">เก่าไปใหม่</option>
+            <option value="high">จำนวนเงินมากไปน้อย</option><option value="low">จำนวนเงินน้อยไปมาก</option>
+          </Select>
+          <div className="flex items-center gap-2"><Input inputMode="decimal" placeholder="ต่ำสุด" value={minA} onChange={(e) => setMinA(e.target.value)} /><span className="text-neutral-400">ถึง</span><Input inputMode="decimal" placeholder="สูงสุด" value={maxA} onChange={(e) => setMaxA(e.target.value)} /></div>
+          {(filtered || sort !== 'new') && <button className="text-sm font-medium text-brand-600" onClick={() => { setSort('new'); setMinA(''); setMaxA(''); setCat(''); }}>ล้างตัวกรอง</button>}
+        </Card>
+      )}
       {!allTime && <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />}
 
       <Card className="mb-4">
@@ -72,11 +92,11 @@ export function Transactions() {
       </Card>
 
       {loading && !data.transactions.length ? <Spinner /> : groups.length === 0 ? (
-        <Empty title={q || cat ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการ'} text={q || cat ? 'ลองเปลี่ยนคำค้นหรือหมวด' : 'แตะปุ่ม + เพื่อเพิ่มรายการแรก'} />
+        <Empty title={q || filtered ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการ'} text={q || filtered ? 'ลองเปลี่ยนคำค้นหรือหมวด' : 'แตะปุ่ม + เพื่อเพิ่มรายการแรก'} />
       ) : groups.map(([d, items]) => (
         <section key={d} className="mb-3">
           <div className="mb-1 flex justify-between px-1 text-sm text-neutral-500">
-            <span>{fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+            <span>{d === 'amount' ? `${items.length} รายการ เรียงตามจำนวนเงิน` : fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
             <Money value={totals(items).net} sign />
           </div>
           <Card className="py-1">{items.map((t) => <TxRow key={t.id} t={t} onClick={() => setForm({ open: true, initial: t })} />)}</Card>

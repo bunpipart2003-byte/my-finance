@@ -4,6 +4,7 @@ import { budgetUsage, remindDays, upcomingEvents } from './calc';
 import { fmtDate, money, monthKey, todayKey } from './format';
 import type { AppData, AppNotification } from './types';
 import { sget, sset } from './security';
+import { smartInsights } from './insights';
 
 // ---------- ตั้งค่าแจ้งเตือนบนมือถือ (เก็บในเครื่อง) ----------
 export const NOTIFY_HOURS = [7, 8, 12, 18, 20];
@@ -68,12 +69,18 @@ export async function syncNotifications(d: AppData): Promise<AppNotification[]> 
     );
     if (error) console.warn('notifications', error.message);
   }
-  if (Capacitor.isNativePlatform()) await scheduleNative(alerts).catch((e) => console.warn(e));
+  // แจ้งเตือนอัจฉริยะ: แยกบันทึก ถ้าฐานข้อมูลยังไม่ได้รัน migration_004 จะไม่กระทบแจ้งเตือนอื่น
+  const insights = smartInsights(d);
+  if (insights.length) {
+    const { error } = await supabase.from('notifications').upsert(insights.map((x) => ({ kind: 'insight', ...x })), { onConflict: 'user_id,kind,ref_id,due_date', ignoreDuplicates: true });
+    if (error) console.warn('insights', error.message);
+  }
+  if (Capacitor.isNativePlatform()) await scheduleNative(alerts, [...due.filter((a) => a.kind === 'budget'), ...insights.map((x) => ({ ...x, kind: 'insight' as const, notifyOn: todayKey() }))]).catch((e) => console.warn(e));
   const { data } = await supabase.from('notifications').select('*').order('due_date', { ascending: false }).limit(200);
   return (data ?? []) as AppNotification[];
 }
 
-async function scheduleNative(alerts: Pending[]) {
+async function scheduleNative(alerts: Pending[], once: Pending[] = []) {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const prefs = await getNotifyPrefs();
   if (!prefs.on) {
@@ -93,5 +100,11 @@ async function scheduleNative(alerts: Pending[]) {
       const at = new Date(y, mo - 1, da, prefs.hour, 0, 0);
       return { id: 1000 + i, title: a.title, body: a.body || 'MY FINANCE', schedule: { at: at.getTime() > now ? at : new Date(now + 5000) } };
     });
+  // งบเกินและแจ้งเตือนอัจฉริยะ: เด้งบนมือถือครั้งเดียวต่อเรื่อง ไม่เด้งซ้ำทุกครั้งที่เปิดแอป
+  let sent: string[] = [];
+  try { sent = JSON.parse((await sget('pushed_once')) || '[]'); } catch { sent = []; }
+  const fresh = once.filter((a) => !sent.includes(`${a.kind}:${a.ref_id}:${a.due_date}`));
+  fresh.forEach((a, i) => list.push({ id: 2000 + i, title: a.title, body: a.body || 'MY FINANCE', schedule: { at: new Date(now + 5000 + i * 1000) } }));
   if (list.length) await LocalNotifications.schedule({ notifications: list.slice(0, 60) });
+  if (fresh.length) await sset('pushed_once', JSON.stringify([...sent, ...fresh.map((a) => `${a.kind}:${a.ref_id}:${a.due_date}`)].slice(-300)));
 }
