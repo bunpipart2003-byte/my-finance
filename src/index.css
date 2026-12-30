@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-neutral-100 font-sans antialiased dark:bg-ink-900; }
+:focus-visible { outline: 3px solid #34d38a; outline-offset: 2px; }
+input[type='date'], input[type='datetime-local'] { color-scheme: light; }
+.dark input[type='date'], .dark input[type='datetime-local'], .dark select { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

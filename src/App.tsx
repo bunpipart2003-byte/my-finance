@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from 'react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { DataProvider, useData } from './context/DataContext';
+import { UiProvider } from './context/UiContext';
+import { supabaseConfigured } from './lib/supabase';
+import { syncNotifications } from './lib/notify';
+import { Layout } from './components/Layout';
+import { Button, Spinner } from './components/ui';
+import { AuthPage, SetupNeeded } from './pages/AuthPage';
+import { LockScreen } from './pages/LockScreen';
+import { Dashboard } from './pages/Dashboard';
+import { Transactions } from './pages/Transactions';
+import { Debts, DebtDetail } from './pages/Debts';
+import { Savings, GoalDetail } from './pages/Savings';
+import { Budgets } from './pages/Budgets';
+import { CalendarPage } from './pages/Calendar';
+import { Reports } from './pages/Reports';
+import { Settings, Categories, Bills } from './pages/Settings';
+import { Notifications } from './pages/Notifications';
+
+const LOCK_AFTER_MS = 60_000;
+
+function useTheme() {
+  const { data } = useData();
+  const theme = data.profile?.theme ?? 'dark';
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0a0b0a' : '#f5f5f5');
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [theme]);
+}
+
+function Shell() {
+  const { data, loading, error, reload, setLocal } = useData();
+  const [locked, setLocked] = useState(true);
+  const synced = useRef(false);
+  useTheme();
+
+  // สร้างการแจ้งเตือน (ใกล้วันชำระหนี้ บิล เงินเดือน งบใกล้หมด) หลังโหลดข้อมูลครั้งแรก
+  useEffect(() => {
+    if (loading || !data.profile || synced.current) return;
+    synced.current = true;
+    syncNotifications(data).then((rows) => setLocal('notifications', rows)).catch(() => {});
+  }, [loading, data, setLocal]);
+
+  // ล็อกหน้าจอเมื่อออกจากแอปเกิน 1 นาที
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) setLocked(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  if (loading && !data.profile) return <div className="min-h-screen bg-ink-900 text-white"><Spinner label="กำลังโหลดข้อมูล…" /></div>;
+  if (error && !data.profile)
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink-900 p-6 text-center text-white">
+        <p>{error}</p>
+        <Button onClick={reload}>ลองใหม่</Button>
+      </div>
+    );
+  if (data.profile?.pin_hash && locked) return <LockScreen onUnlock={() => setLocked(false)} />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="transactions" element={<Transactions />} />
+        <Route path="debts" element={<Debts />} />
+        <Route path="debts/:id" element={<DebtDetail />} />
+        <Route path="savings" element={<Savings />} />
+        <Route path="savings/:id" element={<GoalDetail />} />
+        <Route path="budgets" element={<Budgets />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="settings/categories" element={<Categories />} />
+        <Route path="bills" element={<Bills />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+function Gate() {
+  const { ready, user } = useAuth();
+  if (!supabaseConfigured) return <SetupNeeded />;
+  if (!ready) return <div className="min-h-screen bg-ink-900 text-white"><Spinner /></div>;
+  if (!user) return <AuthPage />;
+  return (
+    <DataProvider>
+      <Shell />
+    </DataProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <UiProvider>
+      <AuthProvider>
+        <HashRouter>
+          <Gate />
+        </HashRouter>
+      </AuthProvider>
+    </UiProvider>
+  );
+}

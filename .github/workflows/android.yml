@@ -1,0 +1,64 @@
+name: สร้างไฟล์ติดตั้ง Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: ติดตั้งแพ็กเกจ
+        run: npm ci
+
+      - name: สร้างเว็บแอป
+        run: npm run build
+
+      - name: คัดลอกเข้าโปรเจกต์ Android
+        run: npx cap sync android
+
+      - name: สร้างไฟล์ APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: ตั้งชื่อไฟล์
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MyFinance.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyFinance-apk
+          path: MyFinance.apk
+
+      - name: ลงไว้ในหน้า Releases ให้ดาวน์โหลดง่าย
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: MY FINANCE รุ่นที่ ${{ github.run_number }}
+          body: ดาวน์โหลดไฟล์ MyFinance.apk ด้านล่างแล้วติดตั้งบนมือถือ Android
+          files: MyFinance.apk
+          make_latest: true

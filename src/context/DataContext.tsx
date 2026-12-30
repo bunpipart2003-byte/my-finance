@@ -1,0 +1,127 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { supabase, thaiError } from '../lib/supabase';
+import { TABLES, type AppData, type DataKey, type Profile } from '../lib/types';
+import { deleteRow, fetchAll, insertRow, updateRow } from '../services/db';
+import { useAuth } from './AuthContext';
+
+const EMPTY: AppData = {
+  profile: null, incomeCategories: [], expenseCategories: [], transactions: [], debts: [], debtPayments: [],
+  savingsGoals: [], savingsTx: [], budgets: [], bills: [], notifications: [],
+};
+
+const ORDER: Record<DataKey, [string, boolean]> = {
+  incomeCategories: ['sort_order', true],
+  expenseCategories: ['sort_order', true],
+  transactions: ['occurred_at', false],
+  debts: ['created_at', true],
+  debtPayments: ['paid_at', false],
+  savingsGoals: ['created_at', true],
+  savingsTx: ['occurred_at', false],
+  budgets: ['month', false],
+  bills: ['due_day', true],
+  notifications: ['due_date', false],
+};
+
+type Row = { id: string };
+
+interface DataCtx {
+  data: AppData;
+  loading: boolean;
+  error: string | null;
+  reload: () => Promise<void>;
+  create: <T extends Row>(key: DataKey, row: Record<string, unknown>) => Promise<T>;
+  update: <T extends Row>(key: DataKey, id: string, patch: Record<string, unknown>) => Promise<T>;
+  remove: (key: DataKey, id: string) => Promise<void>;
+  saveProfile: (patch: Partial<Profile>) => Promise<void>;
+  setLocal: (key: DataKey, rows: Row[]) => void;
+}
+
+const Ctx = createContext<DataCtx | null>(null);
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const [data, setData] = useState<AppData>(EMPTY);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const keys = Object.keys(ORDER) as DataKey[];
+      const [profileRes, ...lists] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+        ...keys.map((k) => fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])),
+      ]);
+      if (profileRes.error) throw profileRes.error;
+      let profile = profileRes.data as Profile | null;
+      if (!profile) {
+        const ins = await supabase.from('profiles').insert({ id: user.id, display_name: user.email?.split('@')[0] }).select().single();
+        if (ins.error) throw ins.error;
+        profile = ins.data as Profile;
+      }
+      const next = { ...EMPTY, profile } as AppData;
+      keys.forEach((k, i) => ((next as unknown as Record<string, unknown>)[k] = lists[i]));
+      setData(next);
+    } catch (e) {
+      setError(thaiError(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user) reload();
+    else setData(EMPTY);
+  }, [user, reload]);
+
+  const sortKey = (key: DataKey, rows: Row[]) => {
+    const [f, asc] = ORDER[key];
+    return [...rows].sort((a, b) => {
+      const x = String((a as Record<string, unknown>)[f] ?? ''), y = String((b as Record<string, unknown>)[f] ?? '');
+      const c = typeof (a as Record<string, unknown>)[f] === 'number' ? Number(x) - Number(y) : x.localeCompare(y);
+      return asc ? c : -c;
+    });
+  };
+
+  const setLocal = useCallback((key: DataKey, rows: Row[]) => setData((d) => ({ ...d, [key]: sortKey(key, rows) })), []);
+
+  const value = useMemo<DataCtx>(() => ({
+    data, loading, error, reload, setLocal,
+    async create<T extends Row>(key: DataKey, row: Record<string, unknown>) {
+      const saved = await insertRow<T>(TABLES[key], row);
+      setData((d) => ({ ...d, [key]: sortKey(key, [...(d[key] as Row[]).filter((r) => r.id !== saved.id), saved]) }));
+      return saved;
+    },
+    async update<T extends Row>(key: DataKey, id: string, patch: Record<string, unknown>) {
+      const saved = await updateRow<T>(TABLES[key], id, patch);
+      setData((d) => ({ ...d, [key]: sortKey(key, (d[key] as Row[]).map((r) => (r.id === id ? saved : r))) }));
+      return saved;
+    },
+    async remove(key: DataKey, id: string) {
+      await deleteRow(TABLES[key], id);
+      setData((d) => {
+        const next = { ...d, [key]: (d[key] as Row[]).filter((r) => r.id !== id) } as AppData;
+        // ลบลูกที่ผูกไว้ออกจากหน้าจอด้วย (ฐานข้อมูลลบให้แล้วผ่าน on delete cascade)
+        if (key === 'debts') next.debtPayments = d.debtPayments.filter((p) => p.debt_id !== id);
+        if (key === 'savingsGoals') next.savingsTx = d.savingsTx.filter((t) => t.goal_id !== id);
+        return next;
+      });
+    },
+    async saveProfile(patch) {
+      if (!data.profile) return;
+      const { data: row, error } = await supabase.from('profiles').update(patch).eq('id', data.profile.id).select().single();
+      if (error) throw error;
+      setData((d) => ({ ...d, profile: row as Profile }));
+    },
+  }), [data, loading, error, reload, setLocal]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useData() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useData outside provider');
+  return c;
+}

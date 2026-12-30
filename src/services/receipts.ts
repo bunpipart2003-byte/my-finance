@@ -1,0 +1,36 @@
+import { supabase } from '../lib/supabase';
+import { uuid } from '../lib/format';
+
+const BUCKET = 'receipts';
+
+/** ย่อรูปก่อนอัปโหลด ให้ไฟล์เล็กลง */
+async function shrink(file: File, max = 1600): Promise<Blob> {
+  if (!file.type.startsWith('image/')) throw new Error('รองรับเฉพาะไฟล์รูปภาพ');
+  const img = await createImageBitmap(file).catch(() => null);
+  if (!img) return file;
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.82));
+}
+
+export async function uploadReceipt(userId: string, file: File): Promise<string> {
+  const blob = await shrink(file);
+  if (blob.size > 5 * 1024 * 1024) throw new Error('รูปใหญ่เกิน 5 MB');
+  const path = `${userId}/${uuid()}.jpg`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+export async function receiptUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 600);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+export async function deleteReceipt(path: string) {
+  await supabase.storage.from(BUCKET).remove([path]);
+}

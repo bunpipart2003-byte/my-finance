@@ -1,0 +1,68 @@
+import { Capacitor } from '@capacitor/core';
+import { supabase } from './supabase';
+import { budgetUsage, remindDays, upcomingEvents } from './calc';
+import { fmtDate, money, monthKey, todayKey } from './format';
+import type { AppData, AppNotification } from './types';
+
+interface Pending { kind: AppNotification['kind']; ref_id: string | null; due_date: string; title: string; body: string; notifyOn: string }
+
+/** หาเรื่องที่ควรแจ้งเตือน: ใกล้วันชำระหนี้ จ่ายบิล เงินเดือนเข้า และงบใกล้หมด */
+export function computeAlerts(d: AppData, today = new Date()): Pending[] {
+  const out: Pending[] = [];
+  for (const e of upcomingEvents(d, 31, today)) {
+    const days = remindDays(e, d);
+    const notifyDate = new Date(today);
+    notifyDate.setDate(today.getDate() + Math.max(0, e.inDays - days));
+    const when = e.inDays === 0 ? 'วันนี้' : e.inDays === 1 ? 'พรุ่งนี้' : `อีก ${e.inDays} วัน (${fmtDate(e.date, { day: 'numeric', month: 'short' })})`;
+    out.push({
+      kind: e.kind, ref_id: e.refId, due_date: e.date,
+      title: e.kind === 'salary' ? `เงินเดือนเข้า${when}` : `${e.title} ${when}`,
+      body: e.amount ? `ยอดประมาณ ${money(e.amount)} บาท` : '',
+      notifyOn: `${notifyDate.getFullYear()}-${String(notifyDate.getMonth() + 1).padStart(2, '0')}-${String(notifyDate.getDate()).padStart(2, '0')}`,
+    });
+  }
+  const m = monthKey(today);
+  for (const u of budgetUsage(m, d.budgets, d.transactions)) {
+    if (u.state === 'ok') continue;
+    const name = u.budget.expense_category_id ? d.expenseCategories.find((c) => c.id === u.budget.expense_category_id)?.name ?? 'หมวดหมู่' : 'งบรวม';
+    out.push({
+      kind: 'budget', ref_id: u.budget.id, due_date: m + '-01',
+      title: u.state === 'over' ? `${name} ใช้เกินงบแล้ว` : `${name} ใช้ไป ${Math.round(u.pct)}% ของงบ`,
+      body: `ใช้ไป ${money(u.spent)} จากงบ ${money(u.budget.amount)} บาท`, notifyOn: todayKey(),
+    });
+  }
+  return out;
+}
+
+/** บันทึกการแจ้งเตือนลงฐานข้อมูล (ไม่สร้างซ้ำ) และตั้งแจ้งเตือนบนมือถือ */
+export async function syncNotifications(d: AppData): Promise<AppNotification[]> {
+  const alerts = computeAlerts(d);
+  const due = alerts.filter((a) => a.notifyOn <= todayKey());
+  if (due.length) {
+    const { error } = await supabase.from('notifications').upsert(
+      due.map(({ notifyOn: _n, ...a }) => a),
+      { onConflict: 'user_id,kind,ref_id,due_date', ignoreDuplicates: true },
+    );
+    if (error) console.warn('notifications', error.message);
+  }
+  if (Capacitor.isNativePlatform()) await scheduleNative(alerts).catch((e) => console.warn(e));
+  const { data } = await supabase.from('notifications').select('*').order('due_date', { ascending: false }).limit(200);
+  return (data ?? []) as AppNotification[];
+}
+
+async function scheduleNative(alerts: Pending[]) {
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  const perm = await LocalNotifications.checkPermissions();
+  if (perm.display !== 'granted' && (await LocalNotifications.requestPermissions()).display !== 'granted') return;
+  const pending = await LocalNotifications.getPending();
+  if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+  const now = Date.now();
+  const list = alerts
+    .filter((a) => a.kind !== 'budget')
+    .map((a, i) => {
+      const [y, mo, da] = a.notifyOn.split('-').map(Number);
+      const at = new Date(y, mo - 1, da, 8, 0, 0);
+      return { id: 1000 + i, title: a.title, body: a.body || 'MY FINANCE', schedule: { at: at.getTime() > now ? at : new Date(now + 5000) } };
+    });
+  if (list.length) await LocalNotifications.schedule({ notifications: list.slice(0, 60) });
+}
