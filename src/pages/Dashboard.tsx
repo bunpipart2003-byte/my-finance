@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Bell, CalendarDays, Eye, EyeOff, PiggyBank, Receipt, Target, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Card, Empty, Money } from '../components/ui';
+import { CURSOR, Card, ChartEmpty, Empty, Money } from '../components/ui';
 import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
 import { budgetUsage, cashBalance, debtStats, savingsTotal, totals, txMonthKey, upcomingEvents } from '../lib/calc';
@@ -133,17 +133,19 @@ export function Dashboard() {
       <Card>
         <h2 className="mb-3 font-semibold">รายรับและรายจ่าย 6 เดือน</h2>
         <div className="h-56">
+          {s.chart.every((c) => !c.รายรับ && !c.รายจ่าย) ? <ChartEmpty text="ยังไม่มีรายรับรายจ่าย กราฟจะแสดงเมื่อเริ่มบันทึก" /> : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={s.chart} margin={{ left: -12, right: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: 'currentColor' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-              <Tooltip formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 12, border: 'none', background: '#161917', color: '#fff' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
+              <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 12, border: 'none', background: '#161917', color: '#fff' }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="รายรับ" fill="#34d38a" radius={[6, 6, 0, 0]} />
               <Bar dataKey="รายจ่าย" fill="#f3a86c" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
       </Card>
 

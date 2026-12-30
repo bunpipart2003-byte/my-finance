@@ -170,3 +170,10 @@ export function Fab({ onClick, label }: { onClick: () => void; label: string }) 
     </button>
   );
 }
+
+/** เงาเมื่อแตะกราฟ ให้จางและเข้ากับธีม (ค่าเริ่มต้นของ Recharts เป็นสีเทาทึบ) */
+export const CURSOR = { fill: 'rgba(127,127,127,0.12)', stroke: 'rgba(127,127,127,0.35)' };
+
+export function ChartEmpty({ text = 'ยังไม่มีข้อมูลในช่วงนี้' }: { text?: string }) {
+  return <div className="grid h-full place-items-center rounded-2xl border border-dashed border-black/10 text-sm text-neutral-500 dark:border-white/10">{text}</div>;
+}

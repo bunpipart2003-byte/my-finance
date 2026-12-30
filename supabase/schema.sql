@@ -210,6 +210,16 @@ begin
   end loop;
 end $$;
 
+-- ---------- สิทธิ์ใช้งานตาราง (โปรเจกต์ Supabase ใหม่ไม่ได้ให้สิทธิ์อัตโนมัติ) ----------
+-- RLS ด้านล่างยังจำกัดให้แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง ผู้ที่ยังไม่เข้าสู่ระบบ (anon) ไม่ได้สิทธิ์ตารางใด ๆ
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to authenticated;
+alter default privileges in schema public grant execute on functions to authenticated;
+
 -- ---------- Row Level Security: ทุกคนเห็นได้เฉพาะข้อมูลของตัวเอง ----------
 alter table public.profiles enable row level security;
 drop policy if exists "own profile" on public.profiles;

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Pencil, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { Button, Card, Empty, Fab, Money, PageHeader, Progress } from '../components/ui';
+import { CURSOR, Button, Card, Empty, Fab, Money, PageHeader, Progress } from '../components/ui';
 import { DebtForm, PaymentForm } from '../components/forms/DebtForms';
 import { debtStats } from '../lib/calc';
 import { fmtDate, fmtDateTime, money, round2 } from '../lib/format';
@@ -150,8 +150,8 @@ export function DebtDetail() {
                 <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34d38a" stopOpacity={0.5} /><stop offset="1" stopColor="#34d38a" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-                <Tooltip formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 12, border: 'none', background: '#161917', color: '#fff' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
+                <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 12, border: 'none', background: '#161917', color: '#fff' }} />
                 <Area type="monotone" dataKey="คงเหลือ" stroke="#34d38a" strokeWidth={2} fill="url(#g)" />
               </AreaChart>
             </ResponsiveContainer>

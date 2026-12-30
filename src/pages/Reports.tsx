@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieCh
 import { FileDown, FileSpreadsheet, FileText } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Button, Card, Money, PageHeader, Seg, Stepper } from '../components/ui';
+import { CURSOR, Button, Card, ChartEmpty, Money, PageHeader, Seg, Stepper } from '../components/ui';
 import { inRange, periodRange, shiftAnchor, totals, type PeriodKind } from '../lib/calc';
 import { fmtDateTime, money, monthKey, pad, round2, shiftMonth, toDateKey } from '../lib/format';
 import { catName } from '../lib/selectors';
@@ -90,15 +90,15 @@ export function Reports() {
 
       <Card className="mb-3">
         <h2 className="mb-2 font-semibold">กราฟรายรับและรายจ่าย</h2>
-        <div className="h-56"><ResponsiveContainer width="100%" height="100%">
+        <div className="h-56">{r.flow.every((f) => !f.รายรับ && !f.รายจ่าย) ? <ChartEmpty /> : <ResponsiveContainer width="100%" height="100%">
           <BarChart data={r.flow} margin={{ left: -12, right: 4 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} vertical={false} />
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-            <YAxis tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
-            <Tooltip formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
+            <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="รายรับ" fill="#34d38a" radius={[4, 4, 0, 0]} /><Bar dataKey="รายจ่าย" fill="#f3a86c" radius={[4, 4, 0, 0]} />
           </BarChart>
-        </ResponsiveContainer></div>
+        </ResponsiveContainer>}</div>
       </Card>
 
       <Card className="mb-3">
@@ -106,7 +106,7 @@ export function Reports() {
         {r.cats.length === 0 ? <p className="py-6 text-center text-sm text-neutral-500">ไม่มีรายจ่ายในช่วงนี้</p> : (
           <>
             <div className="h-48"><ResponsiveContainer width="100%" height="100%">
-              <PieChart><Pie data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip formatter={fmtV} contentStyle={tip} /></PieChart>
+              <PieChart><Pie isAnimationActive={false} data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={fmtV} contentStyle={tip} /></PieChart>
             </ResponsiveContainer></div>
             <ul className="mt-2 space-y-2">
               {r.cats.map((c, i) => (
@@ -124,16 +124,16 @@ export function Reports() {
 
       <Card className="mb-3">
         <h2 className="mb-2 font-semibold">กราฟหนี้สินและเงินออม (12 เดือน)</h2>
-        <div className="h-56"><ResponsiveContainer width="100%" height="100%">
+        <div className="h-56">{r.trend.every((t) => !t.หนี้คงเหลือ && !t.เงินออม) ? <ChartEmpty text="ยังไม่มีข้อมูลหนี้สินหรือเงินออม" /> : <ResponsiveContainer width="100%" height="100%">
           <LineChart data={r.trend} margin={{ left: -10, right: 6 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} vertical={false} />
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
-            <Tooltip formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
+            <Tooltip cursor={CURSOR} labelStyle={{ color: '#9ca3af' }} formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
             <Line type="monotone" dataKey="หนี้คงเหลือ" stroke="#ff8d9c" strokeWidth={2} dot={false} />
             <Line type="monotone" dataKey="เงินออม" stroke="#7cc2ff" strokeWidth={2} dot={false} />
           </LineChart>
-        </ResponsiveContainer></div>
+        </ResponsiveContainer>}</div>
       </Card>
 
       <Card>
