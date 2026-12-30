@@ -7,9 +7,15 @@ interface MfSecurity {
   secureGet(o: { key: string }): Promise<{ value: string | null }>;
   secureSet(o: { key: string; value: string | null }): Promise<void>;
   updateWidget(o: { balance: string; debt: string; updated: string }): Promise<void>;
+  setScreenGuard(o: { on: boolean }): Promise<{ on: boolean }>;
+  getScreenGuard(): Promise<{ on: boolean }>;
 }
 export const isNative = Capacitor.isNativePlatform();
 const Plugin = registerPlugin<MfSecurity>('MfSecurity');
+
+// ---------- กันแคปหน้าจอ (Android เท่านั้น ค่าเริ่มต้นปิด) ----------
+export async function getScreenGuard(): Promise<boolean> { if (!isNative) return false; try { return (await Plugin.getScreenGuard()).on; } catch { return false; } }
+export async function setScreenGuard(on: boolean): Promise<boolean> { if (!isNative) return false; return (await Plugin.setScreenGuard({ on })).on; }
 
 // ---------- ที่เก็บข้อมูล (Android: เข้ารหัสด้วย Keystore, เว็บ: localStorage ของเบราว์เซอร์) ----------
 const WEB_PREFIX = 'mfs_';

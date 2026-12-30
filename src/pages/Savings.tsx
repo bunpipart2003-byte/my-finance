@@ -64,10 +64,12 @@ export function GoalDetail() {
   const history = useMemo(() => data.savingsTx.filter((t) => t.goal_id === id), [data.savingsTx, id]);
   if (!goal) return <div><PageHeader title="เงินออม" back /><Empty title="ไม่พบเป้าหมายนี้" /></div>;
   const bal = savingsBalance(goal.id, data.savingsTx), left = Math.max(0, Number(goal.target_amount) - bal), pct = (bal / Number(goal.target_amount)) * 100;
-  let perMonth: number | null = null;
+  let perMonth: number | null = null, perDay: number | null = null;
   if (goal.target_date && left > 0) {
-    const months = Math.max(1, Math.ceil((new Date(goal.target_date).getTime() - Date.now()) / (30.44 * 86400000)));
+    const ms = new Date(goal.target_date).getTime() - Date.now();
+    const months = Math.max(1, Math.ceil(ms / (30.44 * 86400000)));
     perMonth = left / months;
+    perDay = left / Math.max(1, Math.ceil(ms / 86400000));
   }
   return (
     <div>
@@ -80,7 +82,7 @@ export function GoalDetail() {
           <div><p className="text-xs text-neutral-500">ออมแล้ว</p><p className="font-game text-2xl font-extrabold text-brand-600 dark:text-brand-300"><Money value={bal} animate /></p></div>
           <div><p className="text-xs text-neutral-500">ยังขาด</p><p className="font-game text-2xl font-extrabold"><Money value={left} animate /></p></div>
         </div>
-        <p className="text-sm text-neutral-500">สำเร็จ {Math.round(Math.min(100, pct))}% ของเป้าหมาย <Money value={goal.target_amount} /> บาท{perMonth ? ` · ต้องออมเดือนละประมาณ ${data.profile?.hide_amounts ? '••••' : money(perMonth)} บาท` : ''}</p>
+        <p className="text-sm text-neutral-500">สำเร็จ {Math.round(Math.min(100, pct))}% ของเป้าหมาย <Money value={goal.target_amount} /> บาท{perMonth ? ` · ต้องออมเดือนละประมาณ ${data.profile?.hide_amounts ? '••••' : money(perMonth)} บาท` : ''}{perDay ? ` หรือวันละ ${data.profile?.hide_amounts ? '••••' : money(perDay)} บาท` : ''}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button onClick={() => setTx({ open: true, initial: null, type: 'deposit' })}>ออมเงิน</Button>
           <Button variant="ghost" disabled={bal <= 0} onClick={() => setTx({ open: true, initial: null, type: 'withdraw' })}>ถอนเงิน</Button>

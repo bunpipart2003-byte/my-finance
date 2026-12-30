@@ -34,6 +34,31 @@ public class SecurityPlugin extends Plugin {
         return prefs;
     }
 
+    /** กันแคปหน้าจอ/อัดหน้าจอ (FLAG_SECURE) เปิดปิดได้จากตั้งค่า ค่าเริ่มต้นปิด จำค่าไว้และใช้ตั้งแต่เปิดแอป */
+    @Override
+    public void load() {
+        boolean on = getContext().getSharedPreferences("mf_plain", 0).getBoolean("screen_guard", false);
+        applyGuard(on);
+    }
+    private void applyGuard(boolean on) {
+        if (getActivity() == null) return;
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        });
+    }
+    @PluginMethod
+    public void setScreenGuard(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getContext().getSharedPreferences("mf_plain", 0).edit().putBoolean("screen_guard", on).apply();
+        applyGuard(on);
+        JSObject o = new JSObject(); o.put("on", on); call.resolve(o);
+    }
+    @PluginMethod
+    public void getScreenGuard(PluginCall call) {
+        JSObject o = new JSObject(); o.put("on", getContext().getSharedPreferences("mf_plain", 0).getBoolean("screen_guard", false)); call.resolve(o);
+    }
+
     @PluginMethod
     public void biometricStatus(PluginCall call) {
         int r = BiometricManager.from(getContext()).canAuthenticate(AUTH);

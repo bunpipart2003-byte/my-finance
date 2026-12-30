@@ -3,7 +3,7 @@ import { Check, Eye, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { Button, Card, PageHeader } from '../components/ui';
-import { DEFAULT_MODE, DEFAULT_THEME, THEMES, applyMode, applyPalette, isDark, saveMode, saveTheme, savedMode, savedTheme, type Mode, type ThemeDef, type ThemeId } from '../lib/theme';
+import { DEFAULT_MODE, DEFAULT_THEME, THEMES, applyMode, applyPalette, customColor, isDark, setCustomColor, saveMode, saveTheme, savedMode, savedTheme, type Mode, type ThemeDef, type ThemeId } from '../lib/theme';
 import { clsx } from '../lib/format';
 import { tap } from '../lib/haptics';
 
@@ -37,6 +37,7 @@ export function ThemePage() {
   const { data, saveProfile } = useData();
   const { toast } = useUi();
   const [active, setActive] = useState<ThemeId>(savedTheme());
+  const [custom, setCustom] = useState(customColor());
   const [mode, setMode] = useState<Mode>(savedMode());
   const [trying, setTrying] = useState<ThemeId | null>(null);
   const tryRef = useRef<ThemeId | null>(null);
@@ -95,6 +96,12 @@ export function ThemePage() {
                   </div>
                 )}
               </div>
+              {t.id === 'custom' && (
+                <label className="mt-3 flex items-center gap-3 rounded-2xl bg-black/5 p-2.5 text-sm dark:bg-white/5">
+                  <input type="color" value={custom} onChange={(e) => { setCustom(e.target.value); setCustomColor(e.target.value); }} className="h-10 w-14 flex-none cursor-pointer rounded-lg border-0 bg-transparent" aria-label="เลือกสีหลักของธีม" />
+                  <span className="min-w-0 flex-1">เลือกสีหลักของคุณ แอปจะสร้างเฉดสีที่เหลือให้อัตโนมัติ<span className="block text-xs text-neutral-500">สีที่เลือก {custom.toUpperCase()}</span></span>
+                </label>
+              )}
             </Card>
           );
         })}

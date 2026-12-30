@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clapperboard, Star, Trash2 } from 'lucide-react';
+import { FileDown, Clapperboard, Star, Trash2 } from 'lucide-react';
 import { Bell, ChevronRight, History, Palette, UserRound, Database, KeyRound, LogOut, Moon, Receipt, Tags, Upload, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -11,6 +11,7 @@ import { LockSettings } from '../components/LockSettings';
 import { NotifySettings } from '../components/NotifySettings';
 import { resetConfig, supabaseUrl, thaiError } from '../lib/supabase';
 import { saveFile } from '../lib/export';
+import { AppInfo, CloudBackup, LineSettings, ScreenGuardToggle } from '../components/PremiumSettings';
 import { makeBackup, restoreBackup } from '../services/backup';
 import { todayKey } from '../lib/format';
 import { nextOccurrence } from '../lib/calc';
@@ -88,6 +89,7 @@ export function Settings() {
         <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า รวมถึงวิดเจ็ตและกราฟ" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
         <Toggle label="ซ่อนยอดทุกครั้งที่เปิดแอป" hint="เปิดแอปมาจะซ่อนยอดไว้ก่อน แตะรูปตาที่หน้าแรกเพื่อดู" checked={hideOnOpen} onChange={async (v) => { setHideOnOpen(v); await sset('hide_on_open', v ? '1' : '0'); }} />
         <LockSettings />
+        <ScreenGuardToggle />
       </Section>
 
       <Section icon={<Database size={18} />} title="ข้อมูล">
@@ -101,8 +103,15 @@ export function Settings() {
         </div>
         <p className="mt-2 text-xs text-neutral-500">ไฟล์สำรองเป็น JSON เก็บทุกอย่างยกเว้นรูปใบเสร็จ การกู้คืนจะเพิ่มหรือทับรายการเดิม ไม่ลบข้อมูลที่มีอยู่</p>
         <AutoBackup onRestore={async (json) => { if (!user) return; setRestoring(true); try { const n = await restoreBackup(json, data, user.id); await reload(); toast(`กู้คืนข้อมูลแล้ว ${n} รายการ`); } catch (e) { toast(thaiError(e), 'err'); } finally { setRestoring(false); } }} />
+        <LinkRow to="/summary" icon={<FileDown size={18} />} label="ส่งออกรายงาน PDF / Excel" />
         <LinkRow to="/audit" icon={<History size={18} />} label="ประวัติการแก้ไข" />
       </Section>
+
+      <CloudBackup />
+
+      <LineSettings />
+
+      <AppInfo />
 
       <Section icon={<Database size={18} />} title="ฐานข้อมูลที่เชื่อมอยู่">
         <p className="break-all text-sm text-neutral-500">{supabaseUrl}</p>

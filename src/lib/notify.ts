@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
-import { budgetUsage, remindDays, upcomingEvents } from './calc';
+import { budgetUsage, remindDays, savingsBalance, upcomingEvents } from './calc';
+import { lineAlert } from './line';
 import { fmtDate, money, monthKey, todayKey } from './format';
 import type { AppData, AppNotification } from './types';
 import { sget, sset } from './security';
@@ -58,6 +59,21 @@ export function computeAlerts(d: AppData, today = new Date()): Pending[] {
   return out;
 }
 
+/** เป้าหมายออมที่ใกล้วันครบกำหนด (14 วัน) แต่ยังไม่ถึงยอด: แจ้งบนมือถือและ LINE เท่านั้น ไม่บันทึกลงฐานข้อมูล */
+export function goalAlerts(d: AppData, today = new Date()): Pending[] {
+  const out: Pending[] = [];
+  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  for (const g of d.savingsGoals) {
+    if (!g.target_date) continue;
+    const left = Number(g.target_amount) - savingsBalance(g.id, d.savingsTx);
+    if (left <= 0) continue;
+    const days = Math.round((new Date(g.target_date + 'T00:00:00').getTime() - t0) / 86400000);
+    if (days < 0 || days > 14) continue;
+    out.push({ kind: 'insight', ref_id: g.id, due_date: g.target_date, title: `เป้าหมาย ${g.name} เหลืออีก ${days} วัน`, body: `ยังขาดอีก ${money(left)} บาท (ประมาณวันละ ${money(left / Math.max(1, days))} บาท)`, notifyOn: todayKey() });
+  }
+  return out;
+}
+
 /** บันทึกการแจ้งเตือนลงฐานข้อมูล (ไม่สร้างซ้ำ) และตั้งแจ้งเตือนบนมือถือ */
 export async function syncNotifications(d: AppData): Promise<AppNotification[]> {
   const alerts = computeAlerts(d);
@@ -75,7 +91,14 @@ export async function syncNotifications(d: AppData): Promise<AppNotification[]> 
     const { error } = await supabase.from('notifications').upsert(insights.map((x) => ({ kind: 'insight', ...x })), { onConflict: 'user_id,kind,ref_id,due_date', ignoreDuplicates: true });
     if (error) console.warn('insights', error.message);
   }
-  if (Capacitor.isNativePlatform()) await scheduleNative(alerts, [...due.filter((a) => a.kind === 'budget'), ...insights.map((x) => ({ ...x, kind: 'insight' as const, notifyOn: todayKey() }))]).catch((e) => console.warn(e));
+  const goals = goalAlerts(d);
+  // ส่งเข้า LINE (ถ้าเปิดไว้): เรื่องที่ถึงวันแจ้งแล้ว ไม่ส่งซ้ำในวันเดียวกัน
+  for (const x of due) {
+    const k = x.kind === 'bill_due' ? 'bill' : x.kind === 'debt_due' ? 'debt' : x.kind === 'budget' ? 'budget' : null;
+    if (k) void lineAlert(k, `${x.kind}:${x.ref_id}:${x.due_date}`, `MY FINANCE\n${x.title}${x.body ? `\n${x.body}` : ''}`);
+  }
+  for (const g of goals) void lineAlert('goal', `${g.ref_id}:${g.due_date}`, `MY FINANCE\n${g.title}\n${g.body}`);
+  if (Capacitor.isNativePlatform()) await scheduleNative(alerts, [...due.filter((a) => a.kind === 'budget'), ...goals, ...insights.map((x) => ({ ...x, kind: 'insight' as const, notifyOn: todayKey() }))]).catch((e) => console.warn(e));
   const { data } = await supabase.from('notifications').select('*').order('due_date', { ascending: false }).limit(200);
   return (data ?? []) as AppNotification[];
 }

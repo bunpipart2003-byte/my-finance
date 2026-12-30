@@ -11,6 +11,7 @@ export interface Spot { show: boolean; size: number; align: Align; pose: Pose }
 export interface SpotDef { id: string; label: string; layout: 'row' | 'col'; def: Spot }
 const S = (align: Align): Spot => ({ show: true, size: 100, align, pose: 'auto' });
 export const SPOTS: SpotDef[] = [
+  { id: 'header', label: 'แถบบนสุดของหน้าหลัก', layout: 'row', def: S('left') },
   { id: 'home', label: 'หน้าหลัก (การ์ดภารกิจ)', layout: 'row', def: S('left') },
   { id: 'debts', label: 'หน้าหนี้สิน', layout: 'row', def: S('right') },
   { id: 'goals', label: 'หน้าเป้าหมาย', layout: 'row', def: S('left') },

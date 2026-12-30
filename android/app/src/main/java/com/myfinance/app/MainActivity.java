@@ -11,6 +11,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SecurityPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // ไม่ใช้ FLAG_SECURE: ผู้ใช้แคปหน้าจอและอัดหน้าจอได้ตามปกติ
+        // กันแคปหน้าจอเป็นตัวเลือกในตั้งค่า (ค่าเริ่มต้นปิด แคปหน้าจอได้ตามปกติ) ดู SecurityPlugin.setScreenGuard
     }
 }

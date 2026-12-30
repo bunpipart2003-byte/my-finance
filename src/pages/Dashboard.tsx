@@ -73,6 +73,7 @@ export function Dashboard() {
     <div className="space-y-4">
       <header className="flex items-center gap-2 pt-1">
         <Link to="/profile" aria-label="โปรไฟล์" className="flex-none"><Avatar size={42} /></Link>
+        <Mascot mood="happy" view="front" size={40} still spot="header" className="flex-none" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[13px] text-neutral-500">สวัสดี {data.profile?.display_name ?? ''}</p>
           <h1 className="truncate font-round text-lg font-semibold text-brand-700 dark:text-brand-300">MY FINANCE</h1>

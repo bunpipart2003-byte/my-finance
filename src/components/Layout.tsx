@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PullToRefresh } from './PullToRefresh';
-import { ArrowLeftRight, House, LayoutGrid, Target, Wallet } from 'lucide-react';
+import { ArrowLeftRight, House, LayoutGrid, Plus, Target, Wallet } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { TxForm } from './forms/TxForm';
 import { clsx } from '../lib/format';
 import { pageSlot } from '../lib/media';
 import { useMedia } from '../context/MediaContext';
@@ -19,15 +21,32 @@ export function Layout() {
   const m = useMedia();
   const own = pageSlot(loc.pathname);
   const bg = m.active(own) ? own : 'app_bg';
+  // ปุ่มเพิ่มรายการลอย (หน้าหลัก): ซ่อนตอนเลื่อนลง โผล่ตอนเลื่อนขึ้น หน้ามีที่ว่างด้านล่างพอ ไม่บังเนื้อหา
+  const home = loc.pathname === '/';
+  const [fab, setFab] = useState(false), [fabOn, setFabOn] = useState(true);
+  const lastY = useRef(0);
+  useEffect(() => {
+    if (!home) return;
+    setFabOn(true); lastY.current = window.scrollY;
+    const on = () => { const y = window.scrollY; if (Math.abs(y - lastY.current) < 8) return; setFabOn(y < lastY.current || y < 40); lastY.current = y; };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [home]);
   return (
     <div className="relative isolate min-h-screen text-neutral-800 dark:text-neutral-100">
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true"><MediaLayer slot={bg} tone="page" /></div>
-      <main className="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5">
+      <main className={clsx('mx-auto max-w-2xl px-4 pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5', home ? 'pb-[calc(11rem+env(safe-area-inset-bottom))]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))]')}>
         <PullToRefresh />
         <div key={loc.pathname} className="animate-page">
           <Outlet />
         </div>
       </main>
+      {home && (
+        <button type="button" onClick={() => setFab(true)} aria-label="เพิ่มรายการ" aria-hidden={!fabOn} tabIndex={fabOn ? 0 : -1}
+          className={clsx('btn-primary fixed right-5 z-30 grid h-14 w-14 place-items-center rounded-full shadow-[0_14px_30px_-10px_rgb(var(--b-500)/.8)] transition-all duration-300 active:scale-90', fabOn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-24 opacity-0')}
+          style={{ bottom: 'calc(5.9rem + env(safe-area-inset-bottom))' }}><Plus size={26} /></button>
+      )}
+      <TxForm open={fab} onClose={() => setFab(false)} />
       <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(.6rem,env(safe-area-inset-bottom))]" aria-label="เมนูหลัก">
         <div className="glass-nav mx-auto grid max-w-md grid-cols-5 rounded-[24px] p-1.5">
           {ITEMS.map(({ to, label, icon: Icon, end }) => (
