@@ -83,6 +83,18 @@ public class SecurityPlugin extends Plugin {
         });
     }
 
+    /** อัปเดตวิดเจ็ตหน้าจอหลัก (ข้อความที่จัดรูปแบบแล้วจากแอป) */
+    @PluginMethod
+    public void updateWidget(PluginCall call) {
+        getContext().getSharedPreferences(BalanceWidget.PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putString("balance", call.getString("balance", "-"))
+            .putString("debt", call.getString("debt", "-"))
+            .putString("updated", call.getString("updated", ""))
+            .apply();
+        BalanceWidget.refreshAll(getContext());
+        call.resolve();
+    }
+
     @PluginMethod
     public void secureGet(PluginCall call) {
         try {

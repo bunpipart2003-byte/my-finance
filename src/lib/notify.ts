@@ -3,6 +3,29 @@ import { supabase } from './supabase';
 import { budgetUsage, remindDays, upcomingEvents } from './calc';
 import { fmtDate, money, monthKey, todayKey } from './format';
 import type { AppData, AppNotification } from './types';
+import { sget, sset } from './security';
+
+// ---------- ตั้งค่าแจ้งเตือนบนมือถือ (เก็บในเครื่อง) ----------
+export const NOTIFY_HOURS = [7, 8, 12, 18, 20];
+export async function getNotifyPrefs(): Promise<{ on: boolean; hour: number }> {
+  const on = (await sget('notify_on')) !== '0';
+  const h = Number(await sget('notify_hour'));
+  return { on, hour: NOTIFY_HOURS.includes(h) ? h : 8 };
+}
+export async function setNotifyPrefs(p: { on: boolean; hour: number }) {
+  await sset('notify_on', p.on ? '1' : '0');
+  await sset('notify_hour', String(p.hour));
+}
+
+/** ส่งแจ้งเตือนทดลองใน 5 วินาที เพื่อเช็กว่ามือถืออนุญาตแล้ว */
+export async function testNotification(): Promise<'ok' | 'denied' | 'web'> {
+  if (!Capacitor.isNativePlatform()) return 'web';
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  const perm = await LocalNotifications.checkPermissions();
+  if (perm.display !== 'granted' && (await LocalNotifications.requestPermissions()).display !== 'granted') return 'denied';
+  await LocalNotifications.schedule({ notifications: [{ id: 999, title: 'MY FINANCE', body: 'แจ้งเตือนทำงานแล้ว น้องกล้าจะเตือนก่อนวันจ่ายหนี้และบิล', schedule: { at: new Date(Date.now() + 5000) } }] });
+  return 'ok';
+}
 
 interface Pending { kind: AppNotification['kind']; ref_id: string | null; due_date: string; title: string; body: string; notifyOn: string }
 
@@ -52,6 +75,12 @@ export async function syncNotifications(d: AppData): Promise<AppNotification[]> 
 
 async function scheduleNative(alerts: Pending[]) {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
+  const prefs = await getNotifyPrefs();
+  if (!prefs.on) {
+    const p = await LocalNotifications.getPending();
+    if (p.notifications.length) await LocalNotifications.cancel({ notifications: p.notifications.map((n) => ({ id: n.id })) });
+    return;
+  }
   const perm = await LocalNotifications.checkPermissions();
   if (perm.display !== 'granted' && (await LocalNotifications.requestPermissions()).display !== 'granted') return;
   const pending = await LocalNotifications.getPending();
@@ -61,7 +90,7 @@ async function scheduleNative(alerts: Pending[]) {
     .filter((a) => a.kind !== 'budget')
     .map((a, i) => {
       const [y, mo, da] = a.notifyOn.split('-').map(Number);
-      const at = new Date(y, mo - 1, da, 8, 0, 0);
+      const at = new Date(y, mo - 1, da, prefs.hour, 0, 0);
       return { id: 1000 + i, title: a.title, body: a.body || 'MY FINANCE', schedule: { at: at.getTime() > now ? at : new Date(now + 5000) } };
     });
   if (list.length) await LocalNotifications.schedule({ notifications: list.slice(0, 60) });

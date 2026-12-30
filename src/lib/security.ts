@@ -6,6 +6,7 @@ interface MfSecurity {
   authenticate(o: { title?: string; subtitle?: string; cancel?: string }): Promise<{ ok: boolean; code?: number; message?: string }>;
   secureGet(o: { key: string }): Promise<{ value: string | null }>;
   secureSet(o: { key: string; value: string | null }): Promise<void>;
+  updateWidget(o: { balance: string; debt: string; updated: string }): Promise<void>;
 }
 export const isNative = Capacitor.isNativePlatform();
 const Plugin = registerPlugin<MfSecurity>('MfSecurity');
@@ -123,4 +124,10 @@ export async function unlockBiometric(uid: string): Promise<boolean> {
     } catch { return false; }
   }
   return false;
+}
+
+// ---------- วิดเจ็ตหน้าจอหลัก (Android) ----------
+export async function pushWidget(balance: string, debt: string, updated: string) {
+  if (!isNative) return;
+  try { await Plugin.updateWidget({ balance, debt, updated }); } catch { /* แอปรุ่นเก่า */ }
 }

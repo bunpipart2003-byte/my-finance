@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Celebrate, type CelebrateInfo } from '../components/Celebrate';
+import { success } from '../lib/haptics';
 
 type Toast = { id: number; text: string; kind: 'ok' | 'err' };
 interface UiCtx { toast: (text: string, kind?: 'ok' | 'err') => void; celebrate: (c: CelebrateInfo) => void }
@@ -9,7 +10,7 @@ const Ctx = createContext<UiCtx | null>(null);
 export function UiProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]);
   const [queue, setQueue] = useState<CelebrateInfo[]>([]);
-  const celebrate = useCallback((c: CelebrateInfo) => setQueue((q) => [...q, c]), []);
+  const celebrate = useCallback((c: CelebrateInfo) => { success(); setQueue((q) => [...q, c]); }, []);
   const next = useCallback(() => setQueue((q) => q.slice(1)), []);
   const toast = useCallback((text: string, kind: 'ok' | 'err' = 'ok') => {
     const id = Date.now() + Math.random();

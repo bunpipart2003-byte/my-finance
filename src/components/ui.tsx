@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { clsx, money } from '../lib/format';
 import { useData } from '../context/DataContext';
+import { Mascot } from './Mascot';
 
 export type Glow = 'green' | 'purple' | 'cyan' | 'pink' | 'yellow';
 export function Card({ className, children, onClick, glow = 'green' }: { className?: string; children: ReactNode; onClick?: () => void; glow?: Glow }) {
@@ -96,16 +97,30 @@ export function Sheet({ open, onClose, title, children, top }: { open: boolean; 
   );
 }
 
-export function Spinner({ label = 'กำลังโหลด…' }: { label?: string }) {
-  return <div className="flex items-center justify-center gap-2 py-16 text-neutral-500"><Loader2 className="animate-spin" size={20} />{label}</div>;
+/** โครงโหลด: แถบเทาวิ่งแทนวงหมุน ให้เห็นรูปร่างหน้าก่อนข้อมูลมา */
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={clsx('relative overflow-hidden rounded-2xl bg-black/[.06] dark:bg-white/[.07]', className)}><div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/10" /></div>;
+}
+export function Spinner({ label = 'กำลังโหลด…', rows = 5 }: { label?: string; rows?: number }) {
+  return (
+    <div className="space-y-3 py-2" role="status" aria-label={label}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3"><Skeleton className="h-11 w-11 flex-none" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-2/3" /><Skeleton className="h-3 w-1/3" /></div><Skeleton className="h-4 w-16" /></div>
+      ))}
+    </div>
+  );
 }
 
-export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+/** หน้าว่าง: น้องกล้าบอกว่าเริ่มตรงไหน */
+export function Empty({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center text-neutral-500">
-      {icon && <div className="mb-1 text-neutral-400">{icon}</div>}
-      <p className="font-semibold text-neutral-700 dark:text-neutral-200">{title}</p>
-      {text && <p className="text-sm">{text}</p>}
+    <div className="flex flex-col items-center gap-2 px-6 py-8 text-center text-neutral-500">
+      <Mascot mood={action ? 'encourage' : 'calm'} size={92} />
+      <div className="relative mt-1 rounded-2xl bg-cream-50 px-4 py-3 dark:bg-ink-700">
+        <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-cream-50 dark:bg-ink-700" />
+        <p className="relative font-semibold text-neutral-700 dark:text-neutral-200">{title}</p>
+        {text && <p className="relative mt-0.5 text-sm">{text}</p>}
+      </div>
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

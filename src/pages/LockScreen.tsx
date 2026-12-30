@@ -9,6 +9,7 @@ import { Button, ErrorText, Field, Input, Sheet } from '../components/ui';
 import { hashPin, PIN_LENGTH, verifyPin } from '../lib/pin';
 import { bioEnabled, clearFails, disableBiometric, getLockState, MAX_FAILS, recordFail, unlockBiometric, type LockState } from '../lib/security';
 import { supabase, thaiError } from '../lib/supabase';
+import { success, tap, warn } from '../lib/haptics';
 
 const fmtWait = (s: number) => (s >= 60 ? `${Math.ceil(s / 60)} นาที` : `${s} วินาที`);
 
@@ -31,6 +32,7 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
 
   const done = useCallback(async () => {
     await clearFails(uid);
+    success();
     setMood('cheer');
     setTimeout(onUnlock, 350);
   }, [uid, onUnlock]);
@@ -73,6 +75,7 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
     const s = await recordFail(uid);
     setState(s); setNow(Date.now()); setPin('');
     setShake(true); setTimeout(() => setShake(false), 450);
+    warn();
     setMood('worried');
     const left = Math.max(0, 4 - s.fails);
     setMsg(s.fails >= MAX_FAILS ? 'ใส่ผิดครบ 10 ครั้ง ต้องยืนยันด้วยรหัสผ่านบัญชี'
@@ -84,6 +87,7 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
     if (wait || forced || checking) return;
     setMsg('');
     if (mood === 'worried') setMood('calm');
+    tap();
     const p = (pin + d).slice(0, PIN_LENGTH);
     setPin(p);
     if (p.length === PIN_LENGTH) void check(p);

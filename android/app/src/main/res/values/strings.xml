@@ -4,4 +4,5 @@
     <string name="title_activity_main">MY FINANCE</string>
     <string name="package_name">com.myfinance.app</string>
     <string name="custom_url_scheme">com.myfinance.app</string>
+    <string name="widget_description">ยอดเงินคงเหลือและหนี้คงเหลือ</string>
 </resources>

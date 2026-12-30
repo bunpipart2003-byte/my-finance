@@ -8,10 +8,12 @@ import { Splash } from './components/Splash';
 import { supabaseConfigured } from './lib/supabase';
 import { syncNotifications } from './lib/notify';
 import { Layout } from './components/Layout';
-import { Button, Spinner } from './components/ui';
+import { Button, Skeleton, Spinner } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
-import { bioEnabled, getAutoLock, getLockState, isNative } from './lib/security';
+import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget } from './lib/security';
+import { cashBalance, debtStats } from './lib/calc';
+import { money } from './lib/format';
 import { LockScreen } from './pages/LockScreen';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
@@ -87,6 +89,14 @@ function Shell() {
 
   // ล็อกอัตโนมัติ: จดเวลาตอนแอปไปอยู่เบื้องหลัง แล้วล็อกเมื่อกลับมาถ้าเกินเวลาที่ตั้งไว้ (ค่าเริ่มต้น = ทันที)
   const hasPin = !!data.profile?.pin_hash;
+  // ส่งยอดล่าสุดไปที่วิดเจ็ตหน้าจอหลัก (ใช้สูตรเดียวกับหน้าแรก และซ่อนถ้าเปิดโหมดซ่อนยอดเงิน)
+  useEffect(() => {
+    if (!data.profile || loading) return;
+    const hide = !!data.profile.hide_amounts;
+    const debt = data.debts.reduce((a, d) => a + debtStats(d, data.debtPayments).remaining, 0);
+    const t = new Date();
+    void pushWidget(hide ? '••••••' : `${money(cashBalance(data))} ฿`, hide ? '••••' : `${money(debt)} ฿`, `อัปเดต ${t.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${t.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`);
+  }, [data, loading]);
   useEffect(() => {
     if (!hasPin) return;
     let hiddenAt = 0;
@@ -105,7 +115,7 @@ function Shell() {
   }, [hasPin]);
 
   if (!splash.ready) return null;
-  if (loading && !data.profile) return <div className="min-h-screen bg-ink-900 text-white"><Spinner label="กำลังโหลดข้อมูล…" /></div>;
+  if (loading && !data.profile) return <div className="mx-auto min-h-screen max-w-2xl space-y-4 bg-cream-100 p-4 pt-10 dark:bg-ink-900"><Skeleton className="h-8 w-40" /><Skeleton className="h-44 w-full" /><Skeleton className="h-32 w-full" /><Spinner label="กำลังโหลดข้อมูล…" rows={3} /></div>;
   if (error && !data.profile)
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink-900 p-6 text-center text-white">

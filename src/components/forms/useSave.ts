@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { thaiError } from '../../lib/supabase';
 import { useUi } from '../../context/UiContext';
+import { tap, warn } from '../../lib/haptics';
 
 /** จัดการสถานะ กำลังบันทึก / สำเร็จ / ผิดพลาด และกันการกดซ้ำ */
 export function useSave() {
@@ -13,11 +14,13 @@ export function useSave() {
     setErr(null);
     try {
       await fn();
+      tap();
       if (ok) toast(ok);
       return true;
     } catch (e) {
       const m = thaiError(e);
       setErr(m);
+      warn();
       toast(m, 'err');
       return false;
     } finally {

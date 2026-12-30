@@ -8,6 +8,7 @@ import { useUi } from '../context/UiContext';
 import { Button, Card, ConfirmButton, Empty, Fab, Field, Input, Money, PageHeader, Select, Seg, Sheet } from '../components/ui';
 import { BillForm } from '../components/forms/OtherForms';
 import { LockSettings } from '../components/LockSettings';
+import { NotifySettings } from '../components/NotifySettings';
 import { resetConfig, supabaseUrl, thaiError } from '../lib/supabase';
 import { saveFile } from '../lib/export';
 import { makeBackup, restoreBackup } from '../services/backup';
@@ -71,6 +72,8 @@ export function Settings() {
       </Section>
 
       <Favorites />
+
+      <NotifySettings />
 
       <Section icon={<KeyRound size={18} />} title="ความปลอดภัย">
         <Toggle label="ซ่อนยอดเงิน" hint="แสดงจำนวนเงินเป็น •••••• ทุกหน้า" checked={!!p?.hide_amounts} onChange={(v) => save({ hide_amounts: v })} />
