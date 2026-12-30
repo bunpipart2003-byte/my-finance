@@ -1,3 +1,4 @@
+import { clearSnap, loadSnap, saveSnap } from '../lib/offlineCache';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase, thaiError } from '../lib/supabase';
 import { TABLES, type AppData, type DataKey, type Profile } from '../lib/types';
@@ -41,6 +42,8 @@ interface DataCtx {
   walletReady: boolean;
   /** ความคืบหน้าการโหลดจริง: จำนวนตารางที่โหลดเสร็จ / ทั้งหมด */
   progress: { done: number; total: number };
+  /** เวลาของข้อมูลในเครื่องที่แสดงอยู่ตอนออฟไลน์ (null = ออนไลน์ ข้อมูลล่าสุด) */
+  offline: number | null;
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
@@ -62,6 +65,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [quickReady, setQuickReady] = useState(true);
   const [walletReady, setWalletReady] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 1 });
+  const [offline, setOffline] = useState<number | null>(null);
 
   const reload = useCallback(async () => {
     if (!user) return;
@@ -97,8 +101,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setGameReady(!gameMissing);
       setQuickReady(!quickMissing);
       setWalletReady(!walletMissing);
+      setOffline(null);
+      void saveSnap({ uid: user.id, at: Date.now(), data: next, flags: { game: !gameMissing, quick: !quickMissing, wallet: !walletMissing } });
     } catch (e) {
-      setError(thaiError(e));
+      // ไม่มีอินเทอร์เน็ต: แสดงข้อมูลล่าสุดที่เคยโหลด (อ่านอย่างเดียว) ถ้ามี
+      const msg = e instanceof Error ? e.message : String(e);
+      const net = (typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network|failed to|load failed|timeout/i.test(msg);
+      const snap = net ? await loadSnap<AppData>(user.id) : null;
+      if (snap) { setData(snap.data); setGameReady(snap.flags.game); setQuickReady(snap.flags.quick); setWalletReady(snap.flags.wallet); setOffline(snap.at); }
+      else setError(thaiError(e));
     } finally {
       setLoading(false);
     }
@@ -106,8 +117,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (user) reload();
-    else setData(EMPTY);
+    else { setData(EMPTY); void clearSnap(); }
   }, [user, reload]);
+  // กลับมาออนไลน์: โหลดข้อมูลจริงใหม่อัตโนมัติ
+  useEffect(() => {
+    if (offline === null) return;
+    const on = () => { void reload(); };
+    window.addEventListener('online', on);
+    return () => window.removeEventListener('online', on);
+  }, [offline, reload]);
 
   const sortKey = (key: DataKey, rows: Row[]) => {
     const [f, asc] = ORDER[key];
@@ -121,7 +139,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const setLocal = useCallback((key: DataKey, rows: Row[]) => setData((d) => ({ ...d, [key]: sortKey(key, rows) })), []);
 
   const value = useMemo<DataCtx>(() => ({
-    data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal,
+    data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal, offline,
     async create<T extends Row>(key: DataKey, row: Record<string, unknown>) {
       const saved = await insertRow<T>(TABLES[key], row);
       setData((d) => ({ ...d, [key]: sortKey(key, [...(d[key] as Row[]).filter((r) => r.id !== saved.id), saved]) }));
@@ -149,7 +167,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       setData((d) => ({ ...d, profile: row as Profile }));
     },
-  }), [data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal]);
+  }), [data, gameReady, quickReady, walletReady, progress, loading, error, reload, setLocal, offline]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

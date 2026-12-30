@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { useSwipe } from '../lib/useSwipe';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { clsx, money } from '../lib/format';
@@ -263,6 +264,7 @@ export function Seg<T extends string>({ value, onChange, options }: { value: T; 
 }
 
 export function Stepper({ label, onPrev, onNext }: { label: string; onPrev: () => void; onNext: () => void }) {
+  useSwipe(onPrev, onNext);
   return (
     <div className="mb-4 flex items-center justify-between rounded-2xl bg-black/5 p-1 dark:bg-white/5">
       <button onClick={onPrev} className="grid h-10 w-10 place-items-center rounded-xl" aria-label="ก่อนหน้า"><ChevronLeft size={20} /></button>

@@ -1,3 +1,4 @@
+import { useSwipe } from '../lib/useSwipe';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
@@ -17,6 +18,7 @@ export function Transactions() {
   const [params, setParams] = useSearchParams();
   const tab = (['income', 'expense'].includes(params.get('type') || '') ? params.get('type') : 'all') as Tab;
   const [month, setMonth] = useState(monthKey(new Date()));
+  useSwipe(() => setMonth((m) => shiftMonth(m, -1)), () => setMonth((m) => shiftMonth(m, 1)));
   const [allTime, setAllTime] = useState(false);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');

@@ -10,6 +10,10 @@ export function useSave() {
   const [err, setErr] = useState<string | null>(null);
   async function run(fn: () => Promise<unknown>, ok?: string): Promise<boolean> {
     if (busy) return false;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const m = 'ตอนนี้ไม่มีอินเทอร์เน็ต ยังบันทึกไม่ได้ ลองใหม่เมื่อออนไลน์';
+      setErr(m); warn(); toast(m, 'warn'); return false;
+    }
     setBusy(true);
     setErr(null);
     try {

@@ -19,6 +19,10 @@ export interface TxPrefill { amount?: number; categoryId?: string | null; note?:
 type SR = { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onerror: () => void; onend: () => void; start: () => void; stop: () => void };
 const SpeechRec = (typeof window !== 'undefined' && ((window as unknown as Record<string, unknown>).SpeechRecognition || (window as unknown as Record<string, unknown>).webkitSpeechRecognition)) as (new () => SR) | undefined;
 
+/** จำหมวดหมู่และบัญชีที่ใช้ล่าสุด (เก็บในเครื่อง) ครั้งหน้าเลือกไว้ให้เลย */
+const lastUsed = (k: string): string | null => { try { return localStorage.getItem(`mf_last_${k}`); } catch { return null; } };
+const saveLastUsed = (k: string, v: string) => { try { localStorage.setItem(`mf_last_${k}`, v); } catch { /* ignore */ } };
+
 export function TxForm({ open, onClose, initial, presetType = 'expense', prefill }: { open: boolean; onClose: () => void; initial?: Transaction | null; presetType?: TxType; prefill?: TxPrefill | null }) {
   const { data, quickReady, walletReady, create, update, remove } = useData();
   const { user } = useAuth();
@@ -52,14 +56,15 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
     const t = initial;
     setType(t?.type ?? presetType);
     setAmount(t ? String(t.amount) : prefill?.amount ? String(prefill.amount) : '');
-    setCat((t ? (t.type === 'income' ? t.income_category_id : t.expense_category_id) : prefill?.categoryId) ?? '');
+    setCat((t ? (t.type === 'income' ? t.income_category_id : t.expense_category_id) : prefill?.categoryId ?? lastUsed(`cat_${presetType}`)) ?? '');
     setWhen(toLocalInput(t?.occurred_at ?? new Date()));
     setNote(t?.note ?? prefill?.note ?? '');
     setFile(null);
     setReceipt(t?.receipt_path ?? null);
     setPreview(null);
     setRef(uuid());
-    setWallet(t?.wallet_id ?? defaultWalletId(data));
+    const lw = lastUsed('wallet');
+    setWallet(t?.wallet_id ?? (lw && data.wallets.some((w) => w.id === lw && !w.archived) ? lw : defaultWalletId(data)));
     setErr(null);
     setSay(''); setScanNote(null); setFav(false);
     if (t?.receipt_path) receiptUrl(t.receipt_path).then(setPreview).catch(() => setPreview(null));
@@ -67,7 +72,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
 
   const cats = type === 'income' ? data.incomeCategories : data.expenseCategories;
   useEffect(() => {
-    if (open && !cats.some((c) => c.id === cat)) setCat(cats[0]?.id ?? '');
+    if (open && !cats.some((c) => c.id === cat)) { const l = lastUsed(`cat_${type}`); setCat(l && cats.some((c) => c.id === l) ? l : cats[0]?.id ?? ''); }
   }, [type, cats, cat, open]);
 
   const favs = useMemo(() => data.quickEntries.filter((q) => q.type === type), [data.quickEntries, type]);
@@ -153,6 +158,7 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
     }, initial ? 'แก้ไขรายการแล้ว' : `บันทึก${type === 'income' ? 'รายรับ' : 'รายจ่าย'} ${money(a)} บาทแล้ว`);
     if (ok) {
       onClose();
+      if (!initial) { saveLastUsed(`cat_${type}`, cat); if (walletReady && wallet) saveLastUsed('wallet', wallet); }
       // เตือนการใช้เงิน: รายจ่ายนี้ทำให้งบเดือนนั้นเกินหรือใกล้หมด
       if (type === 'expense' && !initial) {
         const m = txMonthKey(d.toISOString());

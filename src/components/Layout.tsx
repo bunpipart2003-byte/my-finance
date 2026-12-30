@@ -3,6 +3,8 @@ import { PullToRefresh } from './PullToRefresh';
 import { ArrowLeftRight, House, LayoutGrid, Plus, Target, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TxForm } from './forms/TxForm';
+import { useData } from '../context/DataContext';
+import { WifiOff } from 'lucide-react';
 import { clsx } from '../lib/format';
 import { pageSlot } from '../lib/media';
 import { useMedia } from '../context/MediaContext';
@@ -19,6 +21,7 @@ const ITEMS = [
 export function Layout() {
   const loc = useLocation();
   const m = useMedia();
+  const { offline, reload } = useData();
   const own = pageSlot(loc.pathname);
   const bg = m.active(own) ? own : 'app_bg';
   // ปุ่มเพิ่มรายการลอย (หน้าหลัก): ซ่อนตอนเลื่อนลง โผล่ตอนเลื่อนขึ้น หน้ามีที่ว่างด้านล่างพอ ไม่บังเนื้อหา
@@ -37,6 +40,13 @@ export function Layout() {
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true"><MediaLayer slot={bg} tone="page" /></div>
       <main className={clsx('mx-auto max-w-2xl px-4 pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5', home ? 'pb-[calc(11rem+env(safe-area-inset-bottom))]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))]')}>
         <PullToRefresh />
+        {offline !== null && (
+          <div className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200" role="status">
+            <WifiOff size={16} className="flex-none" />
+            <span className="min-w-0 flex-1">ออฟไลน์ · แสดงข้อมูลล่าสุดเมื่อ {new Date(offline).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} บันทึกใหม่ได้เมื่อกลับมาออนไลน์</span>
+            <button onClick={() => void reload()} className="flex-none rounded-full bg-amber-400/20 px-2.5 py-1 text-xs font-semibold">ลองใหม่</button>
+          </div>
+        )}
         <div key={loc.pathname} className="animate-page">
           <Outlet />
         </div>
