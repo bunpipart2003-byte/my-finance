@@ -4,17 +4,17 @@ import { useEffect, useState } from 'react';
 export const HOME_SECTIONS: { id: string; label: string }[] = [
   { id: 'mission', label: 'ตัวละครและภารกิจวันนี้' }, { id: 'recurring', label: 'รายการประจำรอยืนยัน' }, { id: 'health', label: 'คะแนนสุขภาพการเงิน' },
   { id: 'summary', label: 'สรุปประจำเดือน (ช่วงต้นและปลายเดือน)' }, { id: 'chart', label: 'กราฟรายรับรายจ่าย' }, { id: 'goals', label: 'เป้าหมายเงินออม' },
-  { id: 'upcoming', label: 'ต้องติดตาม' }, { id: 'tools', label: 'ปุ่มลัดเครื่องมือ' }, { id: 'recent', label: 'รายการล่าสุด' },
+  { id: 'upcoming', label: 'ต้องติดตาม' }, { id: 'tools', label: 'ปุ่มลัดเครื่องมือ' }, { id: 'budgetsWide', label: 'งบประมาณเดือนนี้ (จอคอม)' }, { id: 'recent', label: 'รายการล่าสุด' },
 ];
-export interface HomeLayout { order: string[]; hidden: string[] }
+export interface HomeLayout { order: string[]; hidden: string[]; wide?: string[] }
 const K = 'mf_home_layout';
 export function getHomeLayout(): HomeLayout {
   const ids = HOME_SECTIONS.map((s) => s.id);
   try {
     const o = JSON.parse(localStorage.getItem(K) || '{}');
     const order = Array.isArray(o.order) ? o.order.filter((x: string) => ids.includes(x)) : [];
-    return { order: [...order, ...ids.filter((x) => !order.includes(x))], hidden: Array.isArray(o.hidden) ? o.hidden.filter((x: string) => ids.includes(x)) : [] };
-  } catch { return { order: ids, hidden: [] }; }
+    return { order: [...order, ...ids.filter((x) => !order.includes(x))], hidden: Array.isArray(o.hidden) ? o.hidden.filter((x: string) => ids.includes(x)) : [], wide: Array.isArray(o.wide) ? o.wide.filter((x: string) => ids.includes(x)) : [] };
+  } catch { return { order: ids, hidden: [], wide: [] }; }
 }
 export function saveHomeLayout(l: HomeLayout | null) { try { if (l) localStorage.setItem(K, JSON.stringify(l)); else localStorage.removeItem(K); } catch { /* ignore */ } window.dispatchEvent(new Event('mf-home')); }
 export function useHomeLayout() {

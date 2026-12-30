@@ -13,7 +13,7 @@ import { Splash } from './components/Splash';
 import { supabaseConfigured } from './lib/supabase';
 import { syncNotifications } from './lib/notify';
 import { Layout } from './components/Layout';
-import { Button, Skeleton, Spinner, closeTopSheet } from './components/ui';
+import { Button, Skeleton, Spinner, anySheetOpen, closeTopSheet } from './components/ui';
 import { AuthPage, SetupNeeded } from './pages/AuthPage';
 import { App as CapApp } from '@capacitor/app';
 import { bioEnabled, getAutoLock, getLockState, isNative, pushWidget, sget } from './lib/security';
@@ -30,6 +30,8 @@ import { Savings, GoalDetail } from './pages/Savings';
 import { Budgets } from './pages/Budgets';
 import { CalendarPage } from './pages/Calendar';
 import { Reports } from './pages/Reports';
+import { Compare } from './pages/Compare';
+import { ImportCsv } from './pages/ImportCsv';
 import { Settings, Categories, Bills } from './pages/Settings';
 import { Notifications } from './pages/Notifications';
 import { Rewards } from './pages/Rewards';
@@ -127,6 +129,22 @@ function Shell() {
 
   // ล็อกอัตโนมัติ: จดเวลาตอนแอปไปอยู่เบื้องหลัง แล้วล็อกเมื่อกลับมาถ้าเกินเวลาที่ตั้งไว้ (ค่าเริ่มต้น = ทันที)
   const hasPin = !!data.profile?.pin_hash;
+  // ซิงก์กับเครื่องอื่น (เช่น มือถือกับคอม): ดึงข้อมูลใหม่เงียบ ๆ ทุก 30 วินาทีขณะเปิดหน้าอยู่ และทันทีเมื่อกลับมาที่หน้านี้
+  // ไม่ต้องตั้งค่าใน Supabase และข้ามไปถ้ากำลังกรอกฟอร์มอยู่
+  useEffect(() => {
+    if (!user) return;
+    let last = Date.now();
+    const sync = (min: number) => {
+      if (document.hidden || !navigator.onLine || anySheetOpen() || Date.now() - last < min) return;
+      last = Date.now();
+      void reload({ silent: true });
+    };
+    const id = window.setInterval(() => sync(25000), 30000);
+    const onBack = () => { if (!document.hidden) sync(5000); };
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onBack); window.removeEventListener('focus', onBack); };
+  }, [user, reload]);
   // ส่งยอดล่าสุดไปที่วิดเจ็ตหน้าจอหลัก (ใช้สูตรเดียวกับหน้าแรก และซ่อนถ้าเปิดโหมดซ่อนยอดเงิน)
   useEffect(() => {
     if (!data.profile || loading) return;
@@ -151,6 +169,16 @@ function Shell() {
     if (isNative) void CapApp.addListener('appStateChange', ({ isActive }) => (isActive ? void back() : away())).then((h) => { sub = h; });
     return () => { document.removeEventListener('visibilitychange', onVis); sub?.remove(); };
   }, [hasPin]);
+  // เว็บบนคอม: ไม่ได้ขยับเมาส์หรือกดแป้น 5 นาที ล็อกกลับไปหน้า PIN (ใช้ PIN เดิม)
+  useEffect(() => {
+    if (!hasPin || isNative) return;
+    let lastAct = Date.now();
+    const act = () => { lastAct = Date.now(); };
+    const evs = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
+    evs.forEach((e) => window.addEventListener(e, act, { passive: true }));
+    const id = window.setInterval(() => { if (Date.now() - lastAct >= 5 * 60_000) { setLocked(true); lastAct = Date.now(); } }, 15_000);
+    return () => { evs.forEach((e) => window.removeEventListener(e, act)); clearInterval(id); };
+  }, [hasPin]);
 
   if (!splash.ready) return null;
   if (loading && !data.profile) return <div className="mx-auto min-h-screen max-w-2xl space-y-4 bg-cream-100 p-4 pt-10 dark:bg-ink-900"><Skeleton className="h-8 w-40" /><Skeleton className="h-44 w-full" /><Skeleton className="h-32 w-full" /><Spinner label="กำลังโหลดข้อมูล…" rows={3} /></div>;
@@ -158,7 +186,7 @@ function Shell() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink-900 p-6 text-center text-white">
         <p>{error}</p>
-        <Button onClick={reload}>ลองใหม่</Button>
+        <Button onClick={() => void reload()}>ลองใหม่</Button>
       </div>
     );
   // หน้าล็อกวางทับหน้าเดิม เพื่อให้สิ่งที่กรอกค้างไว้ (เช่น ระหว่างสแกนเอกสาร) ไม่หายหลังปลดล็อก
@@ -197,6 +225,8 @@ function Shell() {
         <Route path="settings/media" element={<MediaPage />} />
         <Route path="settings/display" element={<DisplayPage />} />
         <Route path="budgets" element={<Budgets />} />
+        <Route path="compare" element={<Compare />} />
+        <Route path="import" element={<ImportCsv />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />

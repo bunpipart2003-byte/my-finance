@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Type, TrendingUp, Clapperboard, Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, UserRound, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
+import { Columns3, FileUp, Type, TrendingUp, Clapperboard, Activity, BarChart3, Bot, CalendarDays, ChartPie, ClipboardList, Gem, HeartPulse, Palette, UserRound, History, LineChart, PiggyBank, Receipt, Route, ScanLine, Settings, ShieldCheck, Target, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHeader } from '../components/ui';
 import { Mascot } from '../components/Mascot';
@@ -16,6 +16,7 @@ const GROUPS: { title: string; items: { to: string; label: string; icon: LucideI
   { title: 'วิเคราะห์', items: [
     { to: '/health', label: 'สุขภาพการเงิน', icon: HeartPulse }, { to: '/insights', label: 'พฤติกรรมการใช้เงิน', icon: Activity },
     { to: '/summary', label: 'รายงานรายเดือน', icon: ChartPie }, { to: '/reports', label: 'กราฟและส่งออก', icon: BarChart3 },
+    { to: '/compare', label: 'เทียบหลายเดือน', icon: Columns3 }, { to: '/import', label: 'นำเข้า CSV', icon: FileUp },
   ] },
   { title: 'อื่น ๆ', items: [
     { to: '/assistant', label: 'ผู้ช่วย AI', icon: Bot }, { to: '/debts/scan', label: 'สแกนเอกสารหนี้', icon: ScanLine },

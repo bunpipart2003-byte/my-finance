@@ -2,11 +2,11 @@ import { Children, createContext, isValidElement, useContext, useEffect, useRef 
 import { chartAnim } from '../lib/chartAnim';
 import { investTotals, loadHoldings } from '../lib/investments';
 import { spendable } from '../lib/spendable';
-import { useHomeLayout, type HomeLayout } from '../lib/homeLayout';
+import { saveHomeLayout, useHomeLayout, type HomeLayout } from '../lib/homeLayout';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Bell, CalendarDays, ChartPie, Check, ChevronRight, CreditCard, Eye, EyeOff, Flame, Minus, Plus, LineChart, Sparkles, Target, WalletCards } from 'lucide-react';
+import { Bell, CalendarDays, ChartPie, Check, ChevronRight, CreditCard, Eye, EyeOff, Flame, GripVertical, Maximize2, Minimize2, Minus, Plus, LineChart, Sparkles, Target, WalletCards } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/ui';
@@ -324,28 +324,54 @@ function Secs({ children }: { children: React.ReactNode }) {
   const n = useCols();
   const box = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<Record<string, number>>({});
+  const [drag, setDrag] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const idx = (id: string) => { const i = l.order.indexOf(id); return i < 0 ? 99 : i; };
   const kids = (Children.toArray(children).filter(isValidElement) as React.ReactElement<{ id: string }>[])
     .filter((k) => !l.hidden.includes(k.props.id) && (n < 2 ? k.props.id !== 'budgetsWide' : k.props.id !== 'tools'))
     .sort((a, b) => idx(a.props.id) - idx(b.props.id));
+  const wide = l.wide ?? [];
   useEffect(() => {
     if (n < 2 || !box.current) return;
     const measure = () => {
       const next: Record<string, number> = {};
-      box.current?.querySelectorAll<HTMLElement>(':scope > [data-wrap]').forEach((el) => { const inner = el.firstElementChild as HTMLElement | null; next[el.dataset.wrap!] = inner ? inner.offsetHeight : 0; });
+      box.current?.querySelectorAll<HTMLElement>(':scope > [data-wrap]').forEach((el) => { const inner = el.querySelector<HTMLElement>('[data-sec]'); next[el.dataset.wrap!] = inner ? inner.offsetHeight : 0; });
       setH((cur) => (Object.keys(next).every((k) => cur[k] === next[k]) && Object.keys(cur).length === Object.keys(next).length ? cur : next));
     };
     measure();
     const ro = new ResizeObserver(measure);
-    box.current.querySelectorAll(':scope > [data-wrap] > *').forEach((el) => ro.observe(el));
+    box.current.querySelectorAll(':scope > [data-wrap] [data-sec]').forEach((el) => ro.observe(el));
     return () => ro.disconnect();
-  }, [n, kids.length, l.order.join(',')]);
+  }, [n, kids.length, l.order.join(','), wide.join(',')]);
+  // จอคอม: ลากการ์ดสลับที่ และกดขยายเต็มแถว (จำไว้ในเครื่อง)
+  const move = (from: string, to: string) => {
+    if (from === to) return;
+    const order = l.order.filter((x) => x !== from);
+    order.splice(order.indexOf(to), 0, from);
+    saveHomeLayout({ ...l, order });
+  };
+  const toggleWide = (id: string) => saveHomeLayout({ ...l, wide: wide.includes(id) ? wide.filter((x) => x !== id) : [...wide, id] });
+  if (n < 2) return <div className="flex flex-col gap-4">{kids.map((k) => <div key={k.props.id} data-wrap={k.props.id}>{k}</div>)}</div>;
   const ROW = 4, GAP = 16;
   return (
-    <div ref={box} className={clsx(n < 2 ? 'flex flex-col gap-4' : clsx('grid grid-flow-row-dense items-start gap-x-4', n === 3 ? 'grid-cols-3' : 'grid-cols-2'))} style={n < 2 ? undefined : { gridAutoRows: `${ROW}px` }}>
+    <div ref={box} className={clsx('grid grid-flow-row-dense items-start gap-x-4', n === 3 ? 'grid-cols-3' : 'grid-cols-2')} style={{ gridAutoRows: `${ROW}px` }}>
       {kids.map((k) => {
-        const hh = h[k.props.id] ?? 0;
-        return <div key={k.props.id} data-wrap={k.props.id} className="min-w-0" style={n < 2 ? undefined : { gridRowEnd: `span ${hh ? Math.ceil((hh + GAP) / ROW) : 1}` }}>{k}</div>;
+        const id = k.props.id, hh = h[id] ?? 0, isWide = wide.includes(id);
+        return (
+          <div key={id} data-wrap={id}
+            className={clsx('group relative min-w-0 rounded-[26px] transition-shadow', drag === id && 'opacity-50', over === id && drag && drag !== id && 'ring-2 ring-brand-400')}
+            style={{ gridRowEnd: `span ${hh ? Math.ceil((hh + GAP) / ROW) : 1}`, gridColumn: isWide ? '1 / -1' : undefined }}
+            onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(id); } }}
+            onDragLeave={() => setOver((o) => (o === id ? null : o))}
+            onDrop={(e) => { e.preventDefault(); if (drag) move(drag, id); setDrag(null); setOver(null); }}>
+            {k}
+            <div className="pointer-events-none absolute -top-3 right-4 z-20 flex gap-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+              <button type="button" onClick={() => toggleWide(id)} className="grid h-7 w-7 place-items-center rounded-lg bg-black/40 text-white backdrop-blur-sm hover:bg-black/60" aria-label={isWide ? 'ย่อการ์ด' : 'ขยายการ์ดเต็มแถว'} title={isWide ? 'ย่อการ์ด' : 'ขยายเต็มแถว'}>{isWide ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
+              <span draggable onDragStart={(e) => { setDrag(id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); }} onDragEnd={() => { setDrag(null); setOver(null); }}
+                className="grid h-7 w-7 cursor-grab place-items-center rounded-lg bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 active:cursor-grabbing" title="ลากเพื่อย้าย" aria-label="ลากเพื่อย้ายการ์ด"><GripVertical size={14} /></span>
+            </div>
+          </div>
+        );
       })}
     </div>
   );

@@ -1,5 +1,5 @@
 import { clearSnap, loadSnap, saveSnap } from '../lib/offlineCache';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase, thaiError } from '../lib/supabase';
 import { TABLES, type AppData, type DataKey, type Profile } from '../lib/types';
 import { deleteRow, fetchAll, insertRow, updateRow } from '../services/db';
@@ -46,7 +46,7 @@ interface DataCtx {
   offline: number | null;
   loading: boolean;
   error: string | null;
-  reload: () => Promise<void>;
+  reload: (opts?: { silent?: boolean }) => Promise<void>;
   create: <T extends Row>(key: DataKey, row: Record<string, unknown>) => Promise<T>;
   update: <T extends Row>(key: DataKey, id: string, patch: Record<string, unknown>) => Promise<T>;
   remove: (key: DataKey, id: string) => Promise<void>;
@@ -67,17 +67,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState({ done: 0, total: 1 });
   const [offline, setOffline] = useState<number | null>(null);
 
-  const reload = useCallback(async () => {
+  const busyRef = useRef(false);
+  const dataRef = useRef<AppData>(EMPTY);
+  dataRef.current = data;
+  // silent: ซิงก์เบื้องหลัง (ไม่แสดงหน้าโหลด ไม่แจ้งข้อผิดพลาด ไม่เขียนทับถ้าข้อมูลเท่าเดิม)
+  const reload = useCallback(async (opts?: { silent?: boolean }) => {
     if (!user) return;
-    setLoading(true);
-    setError(null);
+    const silent = !!opts?.silent;
+    if (silent && busyRef.current) return;
+    busyRef.current = true;
+    if (!silent) { setLoading(true); setError(null); }
     let gameMissing = false, quickMissing = false, walletMissing = false;
     try {
       const keys = Object.keys(ORDER) as DataKey[];
       const total = keys.length + 1;
       let done = 0;
-      setProgress({ done: 0, total });
-      const tick = <T,>(p: PromiseLike<T>): Promise<T> => Promise.resolve(p).finally(() => setProgress({ done: ++done, total }));
+      if (!silent) setProgress({ done: 0, total });
+      const tick = <T,>(p: PromiseLike<T>): Promise<T> => Promise.resolve(p).finally(() => { done++; if (!silent) setProgress({ done, total }); });
       const [profileRes, ...lists] = await Promise.all([
         tick(supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()),
         ...keys.map((k) => tick( (OPTIONAL.includes(k) ? fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1]).catch(() => { if (k === 'quickEntries') quickMissing = true; else if (k === 'wallets' || k === 'walletTransfers') walletMissing = true; else gameMissing = true; return []; }) : fetchAll(TABLES[k], ORDER[k][0], ORDER[k][1])))),
@@ -97,6 +103,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         if (!w.error && w.data) next.wallets = [w.data as AppData['wallets'][number], ...next.wallets];
         else { const r = await supabase.from('wallets').select('*').order('sort_order'); if (r.data) next.wallets = r.data as AppData['wallets']; }
       }
+      if (silent && JSON.stringify(next) === JSON.stringify(dataRef.current)) return;
       setData(next);
       setGameReady(!gameMissing);
       setQuickReady(!quickMissing);
@@ -104,6 +111,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setOffline(null);
       void saveSnap({ uid: user.id, at: Date.now(), data: next, flags: { game: !gameMissing, quick: !quickMissing, wallet: !walletMissing } });
     } catch (e) {
+      if (silent) return;
       // ไม่มีอินเทอร์เน็ต: แสดงข้อมูลล่าสุดที่เคยโหลด (อ่านอย่างเดียว) ถ้ามี
       const msg = e instanceof Error ? e.message : String(e);
       const net = (typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network|failed to|load failed|timeout/i.test(msg);
@@ -111,7 +119,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (snap) { setData(snap.data); setGameReady(snap.flags.game); setQuickReady(snap.flags.quick); setWalletReady(snap.flags.wallet); setOffline(snap.at); }
       else setError(thaiError(e));
     } finally {
-      setLoading(false);
+      busyRef.current = false;
+      if (!silent) setLoading(false);
     }
   }, [user]);
 

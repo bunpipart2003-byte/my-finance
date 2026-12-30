@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Copy, Target } from 'lucide-react';
+import { Copy, Table2, Target } from 'lucide-react';
+import { BudgetPlan } from '../components/forms/BudgetPlan';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { Button, Card, Empty, Money, PageHeader, Progress, Stepper } from '../components/ui';
@@ -15,6 +16,7 @@ export function Budgets() {
   const [month, setMonth] = useState(monthKey(new Date()));
   const [form, setForm] = useState<{ open: boolean; initial: Budget | null }>({ open: false, initial: null });
   const [copying, setCopying] = useState(false);
+  const [plan, setPlan] = useState(false);
   const usage = useMemo(() => budgetUsage(month, data.budgets, data.transactions).sort((a, b) => (a.budget.expense_category_id ? 1 : 0) - (b.budget.expense_category_id ? 1 : 0)), [month, data.budgets, data.transactions]);
   const prev = shiftMonth(month, -1);
   const prevBudgets = data.budgets.filter((b) => b.month.slice(0, 7) === prev);
@@ -38,6 +40,7 @@ export function Budgets() {
     <div>
       <PageHeader title="งบประมาณ" back add={usage.length ? { label: 'ตั้งงบ', onClick: () => setForm({ open: true, initial: null }) } : undefined} />
       <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />
+      <button type="button" onClick={() => setPlan(true)} className="press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-500/10 py-3 text-sm font-semibold text-brand-700 dark:text-brand-300"><Table2 size={17} />วางแผนงบทุกหมวดในตารางเดียว</button>
       {usage.length === 0 ? (
         <Empty icon={<Target size={40} />} title="ยังไม่ได้ตั้งงบเดือนนี้" text="ตั้งงบรวมหรือแยกตามหมวด แอปจะเตือนเมื่อใช้ใกล้หมดงบ"
           action={<div className="flex flex-col gap-2"><Button onClick={() => setForm({ open: true, initial: null })}>ตั้งงบ</Button>{prevBudgets.length > 0 && <Button variant="ghost" loading={copying} onClick={copyPrev}><Copy size={16} />ใช้งบเดียวกับเดือนก่อน</Button>}</div>} />
@@ -73,6 +76,7 @@ export function Budgets() {
           <p className="flex gap-4 pt-1 text-xs text-neutral-500"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-orange-400" />รายจ่ายจริง</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-brand-500/60" />งบรวม</span></p>
         </div>
       </Card>
+      <BudgetPlan open={plan} onClose={() => setPlan(false)} month={month} />
       <BudgetForm open={form.open} onClose={() => setForm({ open: false, initial: null })} month={month} initial={form.initial} />
     </div>
   );

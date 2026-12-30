@@ -45,7 +45,8 @@ export function CalendarPage() {
     <div>
       <PageHeader title="ปฏิทินการเงิน" back />
       <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />
-      <Card className="p-3">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-4">
+      <Card className="p-3 lg:p-4">
         <div className="grid grid-cols-7 gap-1 text-center text-xs text-neutral-500">{['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].map((d) => <div key={d} className="py-1">{d}</div>)}</div>
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: first }, (_, i) => <div key={'p' + i} />)}
@@ -53,11 +54,12 @@ export function CalendarPage() {
             const k = `${month}-${pad(i + 1)}`, l = byDay.get(k) ?? [], t = totals(l), ev = events.filter((e) => e.date === k);
             return (
               <button key={k} onClick={() => setSel(k)} aria-pressed={k === selKey}
-                className={clsx('flex min-h-[64px] flex-col items-center gap-0.5 rounded-xl p-1 text-[10px] leading-tight', k === selKey ? 'bg-brand-600 text-white' : 'bg-black/5 dark:bg-white/5', k === todayKey() && k !== selKey && 'ring-2 ring-brand-500')}>
+                className={clsx('flex min-h-[64px] flex-col items-center gap-0.5 rounded-xl p-1 text-[10px] leading-tight lg:min-h-[104px] lg:items-start lg:gap-1 lg:p-2 lg:text-left lg:text-xs', k === selKey ? 'bg-brand-600 text-white' : 'bg-black/5 dark:bg-white/5', k === todayKey() && k !== selKey && 'ring-2 ring-brand-500')}>
                 <b className="text-sm">{i + 1}</b>
                 {!hide && t.income > 0 && <span className={k === selKey ? '' : 'text-brand-600 dark:text-brand-300'}>+{short(t.income)}</span>}
                 {!hide && t.expense > 0 && <span className={k === selKey ? '' : 'text-orange-600 dark:text-orange-300'}>−{short(t.expense)}</span>}
-                {ev.length > 0 && <span className="mt-auto flex gap-0.5">{ev.slice(0, 3).map((e, j) => <i key={j} className={clsx('h-1.5 w-1.5 rounded-full', e.kind === 'salary' ? 'bg-sky-400' : e.kind === 'debt_due' ? 'bg-rose-400' : 'bg-amber-400')} />)}</span>}
+                {ev.length > 0 && <span className="mt-auto hidden w-full space-y-0.5 lg:block">{ev.slice(0, 2).map((e, j) => <span key={j} className={clsx('block truncate rounded px-1 text-[10.5px]', k === selKey ? 'bg-white/20' : e.kind === 'salary' ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300' : e.kind === 'debt_due' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300')}>{e.title.replace(/^ชำระหนี้ |^จ่ายบิล /, '')}</span>)}{ev.length > 2 && <span className="block px-1 text-[10px] opacity-70">+{ev.length - 2}</span>}</span>}
+                {ev.length > 0 && <span className="mt-auto flex gap-0.5 lg:hidden">{ev.slice(0, 3).map((e, j) => <i key={j} className={clsx('h-1.5 w-1.5 rounded-full', e.kind === 'salary' ? 'bg-sky-400' : e.kind === 'debt_due' ? 'bg-rose-400' : 'bg-amber-400')} />)}</span>}
               </button>
             );
           })}
@@ -69,7 +71,8 @@ export function CalendarPage() {
         </div>
       </Card>
 
-      <h2 className="mb-2 mt-4 px-1 font-semibold">{fmtDate(selKey, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2>
+      <div className="lg:sticky lg:top-4">
+      <h2 className="mb-2 mt-4 px-1 font-semibold lg:mt-0">{fmtDate(selKey, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2>
       {dayEvents.length > 0 && (
         <Card className="mb-3 py-2">
           {dayEvents.map((e) => (
@@ -86,6 +89,8 @@ export function CalendarPage() {
       <Card className="py-1">
         {dayTx.length ? dayTx.map((t) => <TxRow key={t.id} t={t} onClick={() => setTxForm({ open: true, initial: t, prefill: null })} />) : <p className="py-6 text-center text-sm text-neutral-500">ไม่มีรายการวันนี้</p>}
       </Card>
+      </div>
+      </div>
       {!data.profile?.salary_day && <p className="mt-3 text-center text-sm text-neutral-500">ตั้งวันเงินเดือนเข้าได้ที่ <Link to="/settings" className="text-brand-600 dark:text-brand-300">ตั้งค่า</Link> · เพิ่มบิลประจำได้ที่ <Link to="/bills" className="text-brand-600 dark:text-brand-300">บิลประจำ</Link></p>}
 
       <TxForm open={txForm.open} onClose={() => setTxForm({ open: false, initial: null, prefill: null })} initial={txForm.initial} prefill={txForm.prefill}

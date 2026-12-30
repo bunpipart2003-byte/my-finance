@@ -1,6 +1,8 @@
 import { useSwipe } from '../lib/useSwipe';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useWide } from '../lib/useWide';
+import { TxTable } from '../components/desktop/TxTable';
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Card, Empty, Input, Money, PageHeader, Select, Seg, Spinner } from '../components/ui';
@@ -27,6 +29,7 @@ export function Transactions() {
   const [sort, setSort] = useState<'new' | 'old' | 'high' | 'low'>('new');
   const [minA, setMinA] = useState(''), [maxA, setMaxA] = useState('');
   const [more, setMore] = useState(false);
+  const wide = useWide();
   const [form, setForm] = useState<{ open: boolean; initial: Transaction | null }>({ open: false, initial: null });
 
   useEffect(() => { setCat((c) => (!c || tab === 'all' || (tab === 'income' ? data.incomeCategories : data.expenseCategories).some((x) => x.id === c) ? c : '')); }, [tab, data.incomeCategories, data.expenseCategories]);
@@ -63,7 +66,7 @@ export function Transactions() {
       <div className="mb-3 flex gap-2">
         <div className="relative flex-1">
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา เช่น อาหาร >200" className="pl-11" type="search" />
+          <Input id="tx-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={wide ? "ค้นหา เช่น อาหาร >200 (กด / เพื่อค้นหา)" : "ค้นหา เช่น อาหาร >200"} className="pl-11" type="search" />
         </div>
         <button onClick={() => setMore(!more)} className={`press relative grid h-12 w-12 flex-none place-items-center rounded-2xl ${more || filtered || sort !== 'new' || allTime || range ? 'bg-brand-500 text-white' : 'bg-black/5 dark:bg-white/10'}`} aria-label="จัดเรียงและกรอง" aria-expanded={more}><SlidersHorizontal size={18} /></button>
       </div>
@@ -110,7 +113,7 @@ export function Transactions() {
 
       {loading && !data.transactions.length ? <Spinner /> : groups.length === 0 ? (
         <Empty title={q || filtered ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการ'} text={q || filtered ? 'ลองเปลี่ยนคำค้นหรือหมวด' : 'แตะปุ่ม + มุมขวาบน เพื่อเพิ่มรายการแรก'} />
-      ) : groups.map(([d, items]) => (
+      ) : wide ? <TxTable list={list} onOpen={(t) => setForm({ open: true, initial: t })} /> : groups.map(([d, items]) => (
         <section key={d} className="mb-3">
           <div className="mb-1 flex justify-between px-1 text-sm text-neutral-500">
             <span>{d === 'amount' ? `${items.length} รายการ เรียงตามจำนวนเงิน` : fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>

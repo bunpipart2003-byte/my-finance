@@ -44,7 +44,7 @@ export function Button({ variant = 'primary', loading, block, className, childre
 }
 
 /** ปุ่มลบหรือปุ่มที่ย้อนกลับไม่ได้: กดแล้วขึ้นกล่องยืนยันกลางจอก่อน (ปุ่มย้อนกลับของมือถือปิดกล่องได้) */
-export function ConfirmButton({ onConfirm, children, className }: { onConfirm: () => Promise<void> | void; children: ReactNode; className?: string }) {
+export function ConfirmButton({ onConfirm, children, className, tone = 'danger', question }: { onConfirm: () => Promise<void> | void; children: ReactNode; className?: string; tone?: 'danger' | 'primary'; question?: string }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const closeRef = useRef(() => setOpen(false));
@@ -55,16 +55,16 @@ export function ConfirmButton({ onConfirm, children, className }: { onConfirm: (
     return () => { const i = sheetStack.indexOf(entry); if (i >= 0) sheetStack.splice(i, 1); };
   }, [open]);
   return (<>
-    <Button type="button" variant="danger" loading={busy} className={className} onClick={() => setOpen(true)}>{children}</Button>
+    <Button type="button" variant={tone === 'primary' ? 'primary' : 'danger'} loading={busy} className={className} onClick={() => setOpen(true)}>{children}</Button>
     {open && createPortal(
       <div className="sheet-layer sheet-top fixed inset-0 z-[95] grid place-items-center bg-black/50 px-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
         <div role="alertdialog" aria-modal="true" aria-label="ยืนยัน" className="w-full max-w-sm animate-pop rounded-[28px] bg-white p-6 text-center text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-rose-500/10 text-rose-500"><AlertTriangle size={26} /></span>
-          <p className="mt-3 text-lg font-bold">{children}?</p>
+          <span className={clsx('mx-auto grid h-14 w-14 place-items-center rounded-full', tone === 'primary' ? 'bg-brand-500/10 text-brand-500' : 'bg-rose-500/10 text-rose-500')}><AlertTriangle size={26} /></span>
+          <p className="mt-3 text-lg font-bold">{question ?? children}?</p>
           <p className="mt-1 text-sm text-neutral-500">ตรวจให้แน่ใจก่อนกดยืนยัน</p>
           <div className="mt-5 grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>ยกเลิก</Button>
-            <Button variant="danger" loading={busy} onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); setOpen(false); } }}>ยืนยัน</Button>
+            <Button variant={tone === 'primary' ? 'primary' : 'danger'} loading={busy} onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); setOpen(false); } }}>ยืนยัน</Button>
           </div>
         </div>
       </div>, document.body)}
@@ -90,6 +90,8 @@ export const MoneyInput = (p: InputHTMLAttributes<HTMLInputElement>) => <Input i
 /** หน้าต่างที่เปิดอยู่ (ซ้อนกันได้) ให้ปุ่มย้อนกลับของมือถือปิดอันบนสุดก่อน */
 const sheetStack: { close: () => void }[] = [];
 let lockCount = 0;
+/** มีหน้าต่างเปิดอยู่ไหม (ใช้กันไม่ให้ซิงก์ข้อมูลตอนกำลังกรอก) */
+export const anySheetOpen = () => sheetStack.length > 0;
 export function closeTopSheet(): boolean { const t = sheetStack[sheetStack.length - 1]; if (!t) return false; t.close(); return true; }
 
 /** หน้าต่างเลื่อนขึ้นจากล่าง: วาดไว้ที่ body โดยตรง จึงลอยเหนือทุกอย่าง (รวมแถบเมนูล่าง) ไม่ถูกขังในกรอบหน้า
@@ -120,8 +122,8 @@ export function Sheet({ open, onClose, title, children, top }: { open: boolean; 
   }, [open]);
   if (!open) return null;
   return createPortal(
-    <div className={clsx('sheet-layer fixed inset-0 flex items-end justify-center bg-black/45 sm:items-center', top ? 'sheet-top z-[90]' : 'z-50')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} style={{ maxHeight: "92dvh" }} className="max-h-[92vh] w-full max-w-lg animate-rise overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white sm:rounded-3xl">
+    <div className={clsx('sheet-layer fixed inset-0 flex items-end justify-center bg-black/45 sm:items-center lg:items-stretch lg:justify-end lg:bg-black/30', top ? 'sheet-top z-[90]' : 'z-50')} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] max-h-[92dvh] w-full max-w-lg animate-rise overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white sm:rounded-3xl lg:h-full lg:max-h-none lg:max-w-md lg:animate-slidein lg:rounded-none lg:rounded-l-3xl lg:pb-6">
         <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between bg-inherit px-5 pb-2 pt-5">
           <h2 className="min-w-0 truncate text-xl font-bold">{title}</h2>
           <button onClick={onClose} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="ปิด"><X size={20} /></button>
