@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { PullToRefresh } from './PullToRefresh';
-import { ArrowLeftRight, House, LayoutGrid, Plus, Wallet } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, CalendarDays, House, LayoutGrid, PiggyBank, Plus, Settings, Target, TrendingUp, Wallet, WalletCards } from 'lucide-react';
 import { useState } from 'react';
 import { QuickAdd } from './forms/QuickAdd';
 import { useData } from '../context/DataContext';
@@ -18,6 +18,21 @@ const ITEMS = [
   { to: '/tools', label: 'เมนู', icon: LayoutGrid },
 ];
 
+// เมนูด้านข้างบนจอคอม (กว้าง 1024px ขึ้นไป) บนมือถือยังใช้แถบล่างเหมือนเดิม
+const SIDE = [
+  { to: '/', label: 'หน้าหลัก', icon: House, end: true },
+  { to: '/transactions', label: 'รายรับ-รายจ่าย', icon: ArrowLeftRight },
+  { to: '/debts', label: 'หนี้สิน', icon: Wallet },
+  { to: '/budgets', label: 'งบประมาณ', icon: Target },
+  { to: '/wallets', label: 'บัญชี', icon: WalletCards },
+  { to: '/goals', label: 'เป้าหมายออม', icon: PiggyBank },
+  { to: '/investments', label: 'การลงทุน', icon: TrendingUp },
+  { to: '/reports', label: 'รายงาน', icon: BarChart3 },
+  { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays },
+  { to: '/tools', label: 'เมนูทั้งหมด', icon: LayoutGrid },
+  { to: '/settings', label: 'ตั้งค่า', icon: Settings },
+];
+
 export function Layout() {
   const loc = useLocation();
   const m = useMedia();
@@ -26,9 +41,19 @@ export function Layout() {
   const bg = m.active(own) ? own : 'app_bg';
   const [quick, setQuick] = useState(false);
   return (
-    <div className="relative isolate min-h-screen text-neutral-800 dark:text-neutral-100">
+    <div className="relative isolate min-h-screen text-neutral-800 dark:text-neutral-100 lg:pl-60">
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true"><MediaLayer slot={bg} tone="page" /></div>
-      <main className={clsx('mx-auto max-w-2xl px-4 pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5', 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]')}>
+      <aside className="glass-nav fixed inset-y-3 left-3 z-40 hidden w-56 flex-col gap-1 overflow-y-auto rounded-[24px] p-3 lg:flex" aria-label="เมนูหลัก">
+        <div className="mb-2 flex items-center gap-2 px-2 pt-1"><img src="./icon.svg" alt="" className="h-9 w-9 rounded-xl" /><span className="font-round text-[15px] font-semibold tracking-wide">MY FINANCE</span></div>
+        <button type="button" onClick={() => setQuick(true)} className="btn-primary press mb-2 flex h-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold"><Plus size={18} />เพิ่มรายการ</button>
+        {SIDE.map(({ to, label, icon: Icon, end }) => (
+          <NavLink key={to} to={to} end={end}
+            className={({ isActive }) => clsx('flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors', isActive ? 'bg-brand-500/10 text-brand-700 dark:bg-brand-300/[.14] dark:text-brand-200' : 'text-neutral-600 hover:bg-black/5 dark:text-[#b8c9dc] dark:hover:bg-white/[.06]')}>
+            <Icon size={18} className="flex-none" /><span className="truncate">{label}</span>
+          </NavLink>
+        ))}
+      </aside>
+      <main className={clsx('mx-auto max-w-2xl px-4 pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5 lg:px-8 lg:pb-12 lg:pt-6', loc.pathname === '/' ? 'lg:max-w-[1000px]' : 'lg:max-w-3xl', 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]')}>
         <PullToRefresh />
         {offline !== null && (
           <div className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200" role="status">
@@ -42,7 +67,7 @@ export function Layout() {
         </div>
       </main>
       <QuickAdd open={quick} onClose={() => setQuick(false)} />
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(.6rem,env(safe-area-inset-bottom))]" aria-label="เมนูหลัก">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden pb-[max(.6rem,env(safe-area-inset-bottom))]" aria-label="เมนูหลัก">
         <div className="glass-nav mx-auto grid max-w-md grid-cols-5 rounded-[24px] p-1.5">
           {ITEMS.map((it) => !it ? (
             <div key="add" className="grid place-items-center">

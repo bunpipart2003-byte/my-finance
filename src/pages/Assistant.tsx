@@ -136,7 +136,7 @@ export function Assistant() {
         {busy && <div className="flex items-center gap-2 text-sm text-neutral-500"><Loader2 size={16} className="animate-spin" />กำลังคิด…</div>}
         <div ref={end} />
       </div>
-      <div className="fixed inset-x-0 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-30 px-4">
+      <div className="fixed inset-x-0 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-30 px-4 lg:bottom-6 lg:pl-64 lg:pr-8">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-lg ring-1 ring-black/5 dark:bg-ink-850 dark:ring-white/10">
           {file && <div className="mb-2 flex items-center gap-2 rounded-2xl bg-cream-100 px-3 py-1.5 text-sm dark:bg-ink-700"><FileText size={15} /><span className="min-w-0 flex-1 truncate">{file.name}</span><button onClick={() => setFile(null)} aria-label="เอาไฟล์ออก"><X size={16} /></button></div>}
           <div className="flex items-end gap-2">

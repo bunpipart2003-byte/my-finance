@@ -87,8 +87,8 @@ export function Dashboard() {
 
   return (
     <HomeCtx.Provider value={layout}>
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center gap-2 pt-1">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+      <header className="flex items-center gap-2 pt-1 lg:col-span-2">
         <Link to="/profile" aria-label="โปรไฟล์" className="flex-none"><Avatar size={42} /></Link>
         <Mascot mood="happy" view="front" size={40} still spot="header" className="flex-none" />
         <div className="min-w-0 flex-1 leading-tight">
@@ -106,7 +106,7 @@ export function Dashboard() {
       </header>
 
       {/* ยอดเงินคงเหลือ */}
-      <section className="balance-card overflow-hidden p-5 animate-rise">
+      <section className="balance-card overflow-hidden p-5 animate-rise lg:col-span-2">
         <MediaLayer slot="home_hero" tone="dark" />
         <div className="relative z-10">
           <div className="flex items-center justify-between">
