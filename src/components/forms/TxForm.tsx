@@ -160,8 +160,8 @@ export function TxForm({ open, onClose, initial, presetType = 'expense', prefill
         for (const b of data.budgets.filter((b) => b.month.slice(0, 7) === m && (b.expense_category_id === null || b.expense_category_id === cat))) {
           const after = spentBefore(b.expense_category_id) + a, lim = Number(b.amount);
           const nm = b.expense_category_id ? cats.find((c) => c.id === b.expense_category_id)?.name ?? 'หมวดนี้' : 'งบรวม';
-          if (after > lim) { warnHaptic(); setTimeout(() => toast(`${nm} เกินงบแล้ว ${money(after - lim)} บาท`, 'err'), 900); break; }
-          if (after >= lim * (b.alert_percent / 100)) { setTimeout(() => toast(`${nm} ใช้ไป ${Math.round((after / lim) * 100)}% ของงบ เหลือ ${money(lim - after)} บาท`), 900); break; }
+          if (after > lim) { warnHaptic(); setTimeout(() => toast(`${nm} เกินงบแล้ว ${money(after - lim)} บาท`, 'warn'), 900); break; }
+          if (after >= lim * (b.alert_percent / 100)) { setTimeout(() => toast(`${nm} ใช้ไป ${Math.round((after / lim) * 100)}% ของงบ เหลือ ${money(lim - after)} บาท`, 'warn'), 900); break; }
         }
       }
     }

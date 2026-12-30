@@ -30,10 +30,10 @@ export function PinPad({ onDigit, onDelete, extra, disabled, variant }: { onDigi
     return (
       <div className="mx-auto grid w-full max-w-[300px] grid-cols-3 gap-x-6 gap-y-4">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={clsx(g, 'border border-white/15 bg-white/[.08] text-white backdrop-blur-md')}>{d}</button>
+          <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={clsx(g, 'border border-white/15 bg-white/[.09] text-white')}>{d}</button>
         ))}
         <div className="grid place-items-center">{extra}</div>
-        <button type="button" disabled={disabled} onClick={() => onDigit('0')} className={clsx(g, 'border border-white/15 bg-white/[.08] text-white backdrop-blur-md')}>0</button>
+        <button type="button" disabled={disabled} onClick={() => onDigit('0')} className={clsx(g, 'border border-white/15 bg-white/[.09] text-white')}>0</button>
         <button type="button" onClick={onDelete} className={clsx(g, 'text-white/80')} aria-label="ลบ"><Delete size={26} strokeWidth={1.6} /></button>
       </div>
     );

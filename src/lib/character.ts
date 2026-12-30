@@ -16,7 +16,6 @@ export const SPOTS: SpotDef[] = [
   { id: 'goals', label: 'หน้าเป้าหมาย', layout: 'row', def: S('left') },
   { id: 'empty', label: 'หน้าว่าง', layout: 'col', def: S('center') },
   { id: 'auth', label: 'หน้าเข้าสู่ระบบ', layout: 'col', def: S('center') },
-  { id: 'splash', label: 'หน้าโหลดตอนเปิดแอป', layout: 'col', def: S('center') },
   { id: 'celebrate', label: 'ป๊อปอัปฉลอง', layout: 'col', def: S('center') },
   { id: 'assistant', label: 'ผู้ช่วย AI', layout: 'col', def: S('center') },
   { id: 'menu', label: 'หน้าเมนู', layout: 'row', def: S('right') },

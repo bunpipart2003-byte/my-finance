@@ -12,13 +12,16 @@ export function MediaView({ item, prefs, saver, className, style }: { item: Item
   useEffect(() => {
     const v = ref.current; if (!v) return;
     if (saver) { v.pause(); return; }
-    let done = false;
-    const go = () => { if (done) return; void v.play().then(() => { done = true; }).catch(() => {}); };
+    let done = false, visible = true;
+    const go = () => { if (done || !visible) return; void v.play().then(() => { done = true; }).catch(() => {}); };
+    // วิดีโอที่เลื่อนพ้นจอจะหยุดไว้ก่อน ลดงานของเครื่อง ช่วยให้เลื่อนลื่น
+    const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { done = false; go(); } else v.pause(); }) : null;
+    io?.observe(v);
     go();
     // บางเครื่องยังไม่ยอมเล่นจนกว่าวิดีโอโหลดเสร็จหรือมีการแตะจอครั้งแรก
     v.addEventListener('canplay', go);
     document.addEventListener('pointerdown', go, { once: true });
-    return () => { v.removeEventListener('canplay', go); document.removeEventListener('pointerdown', go); };
+    return () => { io?.disconnect(); v.removeEventListener('canplay', go); document.removeEventListener('pointerdown', go); };
   }, [saver, item.url]);
   // วิดีโอที่หยุดอยู่ (รูปย่อหรือโหมดประหยัดแบต) ให้แสดงภาพเฟรมแรกแทนไอคอนเล่น
   const firstFrame = (e: React.SyntheticEvent<HTMLVideoElement>) => { const v = e.currentTarget; if (v.paused && v.currentTime === 0) { try { v.currentTime = Math.min(0.1, (v.duration || 1) / 2); } catch { /* ignore */ } } };

@@ -34,13 +34,12 @@ input[type='date'], input[type='datetime-local'] { color-scheme: light; }
   /* การ์ดกระจก: โปร่งแสงเล็กน้อย ขอบเงินบาง มุม 22px เงานุ่ม แสงสะท้อนด้านบน */
   .neon {
     @apply relative rounded-[22px] transition duration-200;
-    background: rgb(255 255 255 / .82);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    background: rgb(255 255 255 / .94);
     border: 1px solid rgb(var(--b-400) / .18);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 12px 28px -20px rgb(var(--b-900) / .45);
   }
   .dark .neon {
-    background: linear-gradient(180deg, rgb(var(--i-850) / .78) 0%, rgb(var(--i-850) / .62) 100%);
+    background: linear-gradient(180deg, rgb(var(--i-850) / .94) 0%, rgb(var(--i-850) / .86) 100%);
     border-color: rgb(var(--b-300) / .14);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 16px 34px -18px rgb(0 0 0 / .75);
   }
@@ -88,3 +87,8 @@ body[data-locked] .sheet-layer:not(.sheet-top) { visibility: hidden; }
 
 /* เครื่องที่ตั้งลดภาพเคลื่อนไหว: ไม่เล่นแอนิเมชันตอนเปิดหน้าและการ์ด */
 @media (prefers-reduced-motion: reduce) { .animate-page, .animate-rise, .animate-pop { animation: none !important; } }
+
+/* ลื่นขึ้น: เลื่อนจอแบบนุ่ม และบอกเบราว์เซอร์ล่วงหน้าว่าชั้นไหนจะขยับ */
+html { scroll-behavior: smooth; }
+.animate-page, .animate-rise, .animate-pop, .animate-intro, .animate-reveal { will-change: transform; }
+.animate-aurora, .animate-kenburns, .animate-spin-slow { will-change: transform; }

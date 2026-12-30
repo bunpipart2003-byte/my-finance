@@ -24,7 +24,6 @@ export const SLOTS: SlotDef[] = [
   { id: 'page_menu', key: 'm:page_menu', label: 'หน้าเมนู', hint: 'พื้นหลังเฉพาะหน้าเมนู', group: 'พื้นหลังหน้า', role: 'bg', def: BG(10) },
   { id: 'lock', key: 'lockVideo', label: 'หน้าใส่ PIN', hint: 'พื้นหลังจาง ๆ หลังหน้าใส่ PIN', group: 'หน้าพิเศษ', role: 'bg', def: BG(14) },
   { id: 'auth', key: 'm:auth', label: 'หน้าเข้าสู่ระบบ', hint: 'พื้นหลังหน้าเข้าสู่ระบบและสมัคร', group: 'หน้าพิเศษ', role: 'bg', def: BG(18) },
-  { id: 'splash', key: 'm:splash', label: 'หน้าโหลดตอนเปิดแอป', hint: 'พื้นหลังหน้าโหลดในแอป', group: 'หน้าพิเศษ', role: 'bg', def: BG(20) },
   { id: 'home_hero', key: 'm:home_hero', label: 'การ์ดยอดเงินหน้าหลัก', hint: 'อยู่หลังการ์ดยอดเงิน ตัวเลขอยู่ด้านบนเสมอ', group: 'ส่วนในหน้า', role: 'bg', def: { ...BG(22, 0), tint: 55 } },
   { id: 'profile_cover', key: 'm:profile_cover', label: 'หน้าปกโปรไฟล์', hint: 'แถบปกด้านบนหน้าโปรไฟล์', group: 'ส่วนในหน้า', role: 'banner', def: BAN },
   { id: 'goal_cover', key: 'm:goal_cover', label: 'ปกเป้าหมายเริ่มต้น', hint: 'ใช้กับเป้าหมายที่ยังไม่ได้ใส่รูปเอง', group: 'ส่วนในหน้า', role: 'banner', def: { ...BAN, opacity: 100, tint: 0 } },

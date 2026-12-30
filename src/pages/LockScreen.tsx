@@ -107,12 +107,12 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
     <div className="fixed inset-0 z-[80] flex flex-col overflow-hidden text-white" style={{ background: 'radial-gradient(120% 80% at 50% 0%, rgb(var(--b-800)) 0%, rgb(var(--b-950)) 55%, rgb(var(--i-950)) 100%)' }}>
       {lockMedia ? <MediaLayer slot="lock" tone="dark" /> : (
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <span className="absolute -right-1/3 -top-1/4 h-[60vh] w-[60vh] animate-aurora rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .35), transparent 65%)' }} />
+          <span className="absolute -right-1/3 -top-1/4 h-[70vh] w-[70vh] animate-aurora rounded-full" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .35), transparent 65%)' }} />
         </div>
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/45" aria-hidden="true" />
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-6 pt-[max(2rem,env(safe-area-inset-top))]">
-        <span className="grid h-14 w-14 animate-intro place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_12px_40px_-12px_rgb(var(--b-400)/.8)] backdrop-blur-md"><Lock size={24} strokeWidth={1.8} /></span>
+        <span className="grid h-14 w-14 animate-intro place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_12px_40px_-12px_rgb(var(--b-400)/.8)]"><Lock size={24} strokeWidth={1.8} /></span>
         <p className="mt-1 text-[11px] font-semibold tracking-[.32em] text-white/60">MY FINANCE</p>
         <h1 className="max-w-full break-words text-center font-round text-[22px] font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : who ? `ยินดีต้อนรับกลับ ${who}` : 'ยินดีต้อนรับกลับ'}</h1>
         {!forced && <p className="-mt-1 text-sm text-white/70">ใส่ PIN {PIN_LENGTH} หลักเพื่อเข้าใช้งาน</p>}
@@ -121,7 +121,7 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
       </div>
       <div className="relative z-10 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
         {forced ? (
-          <div className="mx-auto max-w-[320px] space-y-3 rounded-3xl border border-white/15 bg-white/10 p-5 text-center backdrop-blur-md">
+          <div className="mx-auto max-w-[320px] space-y-3 rounded-3xl border border-white/15 bg-white/10 p-5 text-center">
             <p className="text-sm text-white/85">เพื่อความปลอดภัย ใส่รหัสผ่านบัญชีเพื่อปลดล็อกและตั้ง PIN ใหม่ ข้อมูลการเงินไม่ถูกแตะ</p>
             <Button block onClick={() => setForgot(true)}><KeyRound size={18} />ใช้รหัสผ่านบัญชี</Button>
           </div>

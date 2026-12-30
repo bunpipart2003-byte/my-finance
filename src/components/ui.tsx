@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, X } from 'lucide-react';
 import { clsx, money } from '../lib/format';
 import { useData } from '../context/DataContext';
 import { Mascot } from './Mascot';
@@ -41,24 +41,32 @@ export function Button({ variant = 'primary', loading, block, className, childre
   );
 }
 
-/** ปุ่มลบที่ต้องแตะสองครั้ง ป้องกันการลบโดยไม่ตั้งใจ */
+/** ปุ่มลบหรือปุ่มที่ย้อนกลับไม่ได้: กดแล้วขึ้นกล่องยืนยันกลางจอก่อน (ปุ่มย้อนกลับของมือถือปิดกล่องได้) */
 export function ConfirmButton({ onConfirm, children, className }: { onConfirm: () => Promise<void> | void; children: ReactNode; className?: string }) {
-  const [armed, setArmed] = useState(false);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const closeRef = useRef(() => setOpen(false));
   useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(false), 3500);
-    return () => clearTimeout(t);
-  }, [armed]);
-  return (
-    <Button type="button" variant="danger" loading={busy} className={className} onClick={async () => {
-      if (!armed) return setArmed(true);
-      setBusy(true);
-      try { await onConfirm(); } finally { setBusy(false); setArmed(false); }
-    }}>
-      {armed ? 'แตะอีกครั้งเพื่อยืนยัน' : children}
-    </Button>
-  );
+    if (!open) return;
+    const entry = { close: () => closeRef.current() };
+    sheetStack.push(entry);
+    return () => { const i = sheetStack.indexOf(entry); if (i >= 0) sheetStack.splice(i, 1); };
+  }, [open]);
+  return (<>
+    <Button type="button" variant="danger" loading={busy} className={className} onClick={() => setOpen(true)}>{children}</Button>
+    {open && createPortal(
+      <div className="sheet-layer sheet-top fixed inset-0 z-[95] grid place-items-center bg-black/50 px-6" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
+        <div role="alertdialog" aria-modal="true" aria-label="ยืนยัน" className="w-full max-w-sm animate-pop rounded-[28px] bg-white p-6 text-center text-neutral-800 shadow-2xl dark:bg-ink-850 dark:text-white">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-rose-500/10 text-rose-500"><AlertTriangle size={26} /></span>
+          <p className="mt-3 text-lg font-bold">{children}?</p>
+          <p className="mt-1 text-sm text-neutral-500">ตรวจให้แน่ใจก่อนกดยืนยัน</p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>ยกเลิก</Button>
+            <Button variant="danger" loading={busy} onClick={async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); setOpen(false); } }}>ยืนยัน</Button>
+          </div>
+        </div>
+      </div>, document.body)}
+  </>);
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {

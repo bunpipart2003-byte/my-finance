@@ -1,8 +1,5 @@
-import { MediaView } from './Media';
-import { useMedia } from '../context/MediaContext';
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { Mascot } from './Mascot';
 import { SPLASH_STEPS, useSplash } from '../context/SplashContext';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -20,70 +17,70 @@ function Logo() {
   );
 }
 
-/** หน้าเปิดแอป: ตัวเลขและข้อความมาจากการโหลดจริงทุกขั้น
- *  พื้นหลังใช้รูปหรือวิดีโอที่เลือกไว้ (ช่องหน้าโหลด) ซูมช้า ๆ ถ้าไม่ได้เลือก ใช้แสงสีธีมเคลื่อนไหว
- *  แสดงอย่างน้อยราว 1.8 วินาทีให้เห็นภาพเปิดครบ แล้วซูมผ่านเข้าแอป */
-const MIN_SHOW = 1800;
+/** หน้าเปิดแอป: ฉากที่ออกแบบเอง ไม่มีรูปหรือตัวละคร ใช้สีธีมทั้งหมด
+ *  วงแหวนหมุน แท่งกราฟเติบโตเป็นเส้นขอบฟ้า แสงสาดขึ้น และละอองแสงลอย ใช้แค่การขยับและความโปร่งใส (ไม่มีเบลอ) จึงลื่น
+ *  ตัวเลขความคืบหน้ามาจากการโหลดจริง แสดงอย่างน้อยราว 1.4 วินาที แล้วจางออกนุ่ม ๆ */
+const MIN_SHOW = 1400;
 const WORD = 'MY FINANCE'.split('');
+const BARS = [38, 62, 48, 84, 58, 100, 72, 90, 54, 76, 44, 66];
+const DOTS = Array.from({ length: 14 }, (_, i) => ({ l: `${(i * 37) % 100}%`, d: `${(i * 0.37) % 3.2}s`, s: 2 + (i % 3), t: 3.6 + (i % 4) * 0.6 }));
 
 export function Splash() {
   const sp = useSplash();
-  const m = useMedia();
   const [leaving, setLeaving] = useState(false);
   const t0 = useRef(Date.now());
-  const media = m.active('splash');
-  const prefs = m.prefOf('splash');
 
   useEffect(() => {
-    if (!sp.ready || !m.loaded) return;
-    const rest = reduced() ? 150 : Math.max(650, MIN_SHOW - (Date.now() - t0.current));
+    if (!sp.ready) return;
+    const rest = reduced() ? 100 : Math.max(350, MIN_SHOW - (Date.now() - t0.current));
     const a = setTimeout(() => setLeaving(true), rest);
-    const b = setTimeout(sp.finish, rest + (reduced() ? 150 : 550));
+    const b = setTimeout(sp.finish, rest + (reduced() ? 120 : 420));
     return () => { clearTimeout(a); clearTimeout(b); };
-  }, [sp.ready, sp.finish, m.loaded]);
+  }, [sp.ready, sp.finish]);
 
   if (sp.finished) return null;
   return (
-    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(3.5rem,env(safe-area-inset-top))] text-white transition-[opacity,transform] duration-500 ease-in ${leaving ? 'pointer-events-none scale-110 opacity-0' : 'scale-100 opacity-100'}`}
-      style={{ background: 'radial-gradient(120% 80% at 50% 40%, rgb(var(--b-900)) 0%, rgb(var(--b-950)) 50%, rgb(var(--i-950)) 100%)' }} role="status" aria-live="polite" aria-label="กำลังเปิด MY FINANCE">
-      {/* พื้นหลัง: สื่อของผู้ใช้ซูมช้า ๆ หรือแสงสีธีมเคลื่อนไหว */}
-      {media ? (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 animate-kenburns"><MediaView item={media} prefs={prefs} saver={m.saver} /></div>
-          <div className="absolute inset-0 bg-brand-950" style={{ opacity: prefs.tint / 100 }} />
-        </div>
-      ) : (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <span className="absolute -left-1/4 -top-1/4 h-[70vh] w-[70vh] animate-aurora rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .55), transparent 65%)' }} />
-          <span className="absolute -bottom-1/4 -right-1/4 h-[75vh] w-[75vh] animate-aurora rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgb(var(--b-200) / .35), transparent 65%)', animationDelay: '-7s' }} />
-        </div>
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/50" aria-hidden="true" />
-
-      {/* โลโก้และชื่อแอป */}
-      <div className="relative flex flex-col items-center">
-        <span className="relative grid h-24 w-24 animate-intro place-items-center rounded-[30px] border border-white/20 bg-white/10 shadow-[0_20px_60px_-20px_rgb(var(--b-400)/.8)] backdrop-blur-md">
-          <span className="absolute -inset-[2px] -z-10 rounded-[32px] animate-spin-slow" style={{ background: 'conic-gradient(from 0deg, transparent, rgb(var(--b-300)), transparent 40%)' }} />
-          <Logo />
-          <span className="absolute inset-0 overflow-hidden rounded-[30px]"><span className="absolute inset-y-0 left-0 w-1/3 animate-sweep bg-white/25 blur-md" /></span>
-        </span>
-        <h1 className="mt-6 flex font-game text-[42px] font-black leading-none tracking-tight" aria-label="MY FINANCE">
-          {WORD.map((c, i) => <span key={i} className={`inline-block animate-reveal ${i >= 3 ? 'text-brand-300' : ''}`} style={{ animationDelay: `${0.25 + i * 0.05}s` }} aria-hidden="true">{c === ' ' ? '\u00a0' : c}</span>)}
-        </h1>
-        <p className="mt-3 animate-reveal text-[12px] font-semibold tracking-[.42em] text-white/70" style={{ animationDelay: '.85s' }}>MANAGE · PLAN · GROW</p>
+    <div className={`fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))] text-white transition-opacity duration-[400ms] ease-out ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      style={{ background: 'radial-gradient(130% 90% at 50% 38%, rgb(var(--b-800)) 0%, rgb(var(--b-950)) 48%, rgb(var(--i-950)) 100%)', willChange: 'opacity' }} role="status" aria-live="polite" aria-label="กำลังเปิด MY FINANCE">
+      {/* แสงสาดจากด้านบน และแสงสีธีมเคลื่อนช้า ๆ */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <span className="absolute left-1/2 top-[-20%] h-[90vh] w-[90vh] -translate-x-1/2 animate-aurora rounded-full" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .32), transparent 62%)' }} />
+        <span className="absolute -bottom-1/4 -left-1/4 h-[70vh] w-[70vh] animate-aurora rounded-full" style={{ background: 'radial-gradient(circle, rgb(var(--b-200) / .18), transparent 62%)', animationDelay: '-7s' }} />
+        <svg className="absolute inset-0 h-full w-full opacity-[.07]" aria-hidden="true"><defs><pattern id="sg" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="white" strokeWidth="1" /></pattern></defs><rect width="100%" height="100%" fill="url(#sg)" /></svg>
+        {DOTS.map((d, i) => <span key={i} className="absolute bottom-[18%] animate-floatup rounded-full bg-brand-200" style={{ left: d.l, width: d.s, height: d.s, animationDelay: d.d, animationDuration: `${d.t}s` }} />)}
       </div>
 
-      {/* ตัวละคร */}
-      <div className="relative grid w-full flex-1 place-items-center">
-        <span className="absolute h-56 w-56 animate-breathe rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgb(var(--b-400) / .45), transparent 70%)' }} aria-hidden="true" />
-        <div className="relative animate-intro" style={{ animationDelay: '.4s' }}>
-          <Mascot mood={sp.ready ? 'cheer' : sp.error ? 'worried' : 'happy'} size={170} spot="splash" />
+      <div className="h-6" />
+
+      {/* วงแหวนพลังงานรอบโลโก้ */}
+      <div className="relative grid flex-1 place-items-center">
+        <svg viewBox="0 0 320 320" className="absolute h-[320px] w-[320px]" aria-hidden="true">
+          <defs>
+            <linearGradient id="sr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="rgb(var(--b-200))" /><stop offset="1" stopColor="rgb(var(--b-500))" stopOpacity="0" /></linearGradient>
+            <radialGradient id="sc"><stop offset="0" stopColor="rgb(var(--b-300))" stopOpacity=".45" /><stop offset="1" stopColor="rgb(var(--b-300))" stopOpacity="0" /></radialGradient>
+          </defs>
+          <circle cx="160" cy="160" r="150" fill="url(#sc)" />
+          <g className="origin-center animate-spin-slow" style={{ transformBox: 'fill-box' }}><circle cx="160" cy="160" r="128" fill="none" stroke="url(#sr)" strokeWidth="2.5" strokeDasharray="260 544" strokeLinecap="round" /></g>
+          <g className="origin-center animate-spin-rev" style={{ transformBox: 'fill-box' }}><circle cx="160" cy="160" r="104" fill="none" stroke="rgb(var(--b-300))" strokeOpacity=".45" strokeWidth="1.5" strokeDasharray="4 10" /></g>
+          <circle cx="160" cy="160" r="82" fill="none" stroke="rgb(var(--b-200))" strokeOpacity=".18" strokeWidth="1" />
+        </svg>
+        <div className="relative flex flex-col items-center">
+          <span className="relative grid h-24 w-24 animate-intro place-items-center overflow-hidden rounded-[30px] border border-white/20 bg-white/10 shadow-[0_24px_60px_-18px_rgb(var(--b-400)/.9)]">
+            <Logo />
+            <span className="absolute inset-y-0 left-0 w-1/3 animate-sweep bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+          </span>
+          <h1 className="mt-6 flex overflow-hidden font-game text-[40px] font-black leading-none tracking-tight" aria-label="MY FINANCE">
+            {WORD.map((c, i) => <span key={i} className={`inline-block animate-reveal ${i >= 3 ? 'text-brand-300' : ''}`} style={{ animationDelay: `${0.2 + i * 0.045}s` }} aria-hidden="true">{c === ' ' ? '\u00a0' : c}</span>)}
+          </h1>
+          <p className="mt-3 animate-reveal text-[11px] font-semibold tracking-[.45em] text-white/65" style={{ animationDelay: '.75s' }}>MANAGE · PLAN · GROW</p>
         </div>
-        {sp.ready && !reduced() && <span className="pointer-events-none absolute h-64 w-64 animate-flash rounded-full bg-white/40 blur-3xl" aria-hidden="true" />}
       </div>
 
-      {/* ความคืบหน้าจริง */}
-      <div className="relative w-full max-w-[300px]">
+      {/* เส้นขอบฟ้ากราฟเติบโต และความคืบหน้าจริง */}
+      <div className="relative w-full max-w-[320px]">
+        <div className="mb-6 flex h-16 items-end justify-between gap-1.5" aria-hidden="true">
+          {BARS.map((h, i) => <span key={i} className="w-full origin-bottom animate-grow rounded-t-md bg-gradient-to-t from-brand-500/10 to-brand-300/70" style={{ height: `${h}%`, animationDelay: `${0.15 + i * 0.05}s` }} />)}
+        </div>
         {sp.error ? (
           <div className="text-center">
             <p className="text-sm text-rose-200">{sp.error}</p>
@@ -91,11 +88,10 @@ export function Splash() {
           </div>
         ) : (
           <div className="text-center">
-            <p className="mb-3 text-sm font-medium text-white/85">{SPLASH_STEPS[sp.step]}</p>
-            <div className="relative h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={sp.pct} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-200 shadow-[0_0_14px_rgb(var(--b-300))] transition-[width] duration-500 ease-out" style={{ width: `${sp.pct}%` }} />
+            <div className="relative h-1 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={sp.pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-100 shadow-[0_0_12px_rgb(var(--b-300))] transition-[width] duration-500 ease-out" style={{ width: `${sp.pct}%` }} />
             </div>
-            <p className="mt-2 font-game text-sm font-bold tabular-nums text-white/80">{sp.pct}%</p>
+            <div className="mt-2.5 flex justify-between text-xs text-white/70"><span>{SPLASH_STEPS[sp.step]}</span><span className="font-game font-bold tabular-nums">{sp.pct}%</span></div>
           </div>
         )}
       </div>
