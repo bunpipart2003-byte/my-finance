@@ -8,6 +8,8 @@ import { CURSOR, Card, ChartEmpty, Empty, Money, Progress } from '../components/
 import { XpBar } from '../components/GameBits';
 import { Mascot, type Mood } from '../components/Mascot';
 import { GoalImage } from '../components/GoalImage';
+import { Avatar } from '../components/Avatar';
+import { RecurringCard } from '../components/RecurringCard';
 import { TxRow } from '../components/TxRow';
 import { TxForm } from '../components/forms/TxForm';
 import { budgetUsage, cashBalance, debtStats, savingsBalance, totals, txMonthKey, upcomingEvents } from '../lib/calc';
@@ -65,6 +67,7 @@ export function Dashboard() {
   return (
     <div className="space-y-4">
       <header className="flex items-center gap-2 pt-2">
+        <Link to="/profile" aria-label="โปรไฟล์"><Avatar size={46} /></Link>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm text-neutral-500">สวัสดี {data.profile?.display_name ?? ''}</p>
           <h1 className="font-round text-2xl font-semibold text-brand-700 dark:text-brand-300">MY FINANCE</h1>
@@ -93,6 +96,16 @@ export function Dashboard() {
           <button onClick={() => setForm({ open: true, initial: null, type: 'expense' })} className="chunky flex h-13 items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-semibold text-neutral-800 ring-1 ring-black/10 dark:bg-ink-700 dark:text-white dark:ring-white/10"><Minus size={20} />รายจ่าย</button>
         </div>
       </section>
+
+      <RecurringCard />
+
+      {(new Date().getDate() >= 26 || new Date().getDate() <= 7) && data.transactions.length > 0 && (
+        <Link to="/summary" className="neon flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10"><ChartPie size={22} /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold">{new Date().getDate() <= 7 ? 'สรุปเดือนที่แล้วพร้อมแล้ว' : 'ดูสรุปเดือนนี้'}</span><span className="block text-xs text-neutral-500">ใช้เงินไปกับอะไร เทียบกับเดือนก่อน</span></span>
+          <ChevronRight size={18} className="text-neutral-400" />
+        </Link>
+      )}
 
       {/* มาสคอตและภารกิจวันนี้ */}
       <section className="neon p-4 animate-rise">
@@ -193,7 +206,7 @@ export function Dashboard() {
       )}
 
       <div className="grid grid-cols-4 gap-2">
-        {[{ to: '/budgets', label: 'งบประมาณ', icon: Target, c: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10' }, { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays, c: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10' }, { to: '/bills', label: 'บิลประจำ', icon: Receipt, c: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10' }, { to: '/reports', label: 'รายงาน', icon: ChartPie, c: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10' }].map(({ to, label, icon: Icon, c }) => (
+        {[{ to: '/budgets', label: 'งบประมาณ', icon: Target, c: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10' }, { to: '/calendar', label: 'ปฏิทิน', icon: CalendarDays, c: 'bg-sky-50 text-sky-600 dark:bg-sky-500/10' }, { to: '/bills', label: 'บิลประจำ', icon: Receipt, c: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10' }, { to: '/summary', label: 'สรุปเดือน', icon: ChartPie, c: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10' }].map(({ to, label, icon: Icon, c }) => (
           <Link key={to} to={to} className="neon flex flex-col items-center gap-1.5 py-3 text-xs font-semibold"><span className={`grid h-10 w-10 place-items-center rounded-2xl ${c}`}><Icon size={20} /></span>{label}</Link>
         ))}
       </div>

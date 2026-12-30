@@ -34,3 +34,18 @@ export async function receiptUrl(path: string): Promise<string> {
 export async function deleteReceipt(path: string) {
   await supabase.storage.from(BUCKET).remove([path]);
 }
+
+// ---------- รูปโปรไฟล์ (ที่เก็บเดียวกับใบเสร็จ ในโฟลเดอร์ของผู้ใช้ ชื่อไฟล์คงที่) ----------
+export const avatarPath = (userId: string) => `${userId}/avatar.jpg`;
+export async function uploadAvatar(userId: string, file: File): Promise<void> {
+  const blob = await shrink(file, 600);
+  const { error } = await supabase.storage.from(BUCKET).upload(avatarPath(userId), blob, { contentType: 'image/jpeg', upsert: true });
+  if (error) throw error;
+}
+export async function avatarUrl(userId: string): Promise<string | null> {
+  const { data } = await supabase.storage.from(BUCKET).list(userId, { search: 'avatar.jpg', limit: 1 });
+  if (!data?.some((f) => f.name === 'avatar.jpg')) return null;
+  const { data: s } = await supabase.storage.from(BUCKET).createSignedUrl(avatarPath(userId), 3600);
+  return s?.signedUrl ? `${s.signedUrl}&v=${Date.now()}` : null;
+}
+export async function removeAvatar(userId: string) { await supabase.storage.from(BUCKET).remove([avatarPath(userId)]); }

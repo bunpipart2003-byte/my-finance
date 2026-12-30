@@ -27,6 +27,9 @@ import { Settings, Categories, Bills } from './pages/Settings';
 import { Notifications } from './pages/Notifications';
 import { Rewards } from './pages/Rewards';
 import { DebtScan } from './pages/DebtScan';
+import { DebtPlan } from './pages/DebtPlan';
+import { MonthSummary } from './pages/MonthSummary';
+import { Profile } from './pages/Profile';
 import { useBadgeWatcher } from './lib/useGame';
 
 
@@ -140,6 +143,9 @@ function Shell() {
         <Route path="savings" element={<Navigate to="/goals" replace />} />
         <Route path="rewards" element={<Rewards />} />
         <Route path="debts/scan" element={<DebtScan />} />
+        <Route path="debts/plan" element={<DebtPlan />} />
+        <Route path="summary" element={<MonthSummary />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="budgets" element={<Budgets />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="reports" element={<Reports />} />

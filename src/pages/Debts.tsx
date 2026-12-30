@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Check, FileText, FileUp, Pencil, Plus, ScanLine, Trash2, Wallet } from 'lucide-react';
+import { Check, FileText, FileUp, Pencil, Plus, Route, ScanLine, Trash2, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
 import { CURSOR, Button, Card, ConfirmButton, Empty, ErrorText, Fab, Field, Input, Money, PageHeader, Progress, Ring, Sheet } from '../components/ui';
@@ -30,7 +30,7 @@ export function Debts() {
 
   return (
     <div>
-      <PageHeader title="หนี้สิน" right={<div className="flex gap-2"><button onClick={() => nav('/debts/scan')} className={btn}><ScanLine size={18} className="text-neon-cyan" />สแกน</button><button onClick={() => nav('/debts/import')} className={btn}><FileUp size={18} className="text-neon-purple" />ไฟล์</button></div>} />
+      <PageHeader title="หนี้สิน" right={<div className="flex gap-2"><button onClick={() => nav('/debts/plan')} className={btn}><Route size={18} className="text-brand-600" />แผน</button><button onClick={() => nav('/debts/scan')} className={btn}><ScanLine size={18} className="text-neon-cyan" />สแกน</button><button onClick={() => nav('/debts/import')} className={btn}><FileUp size={18} className="text-neon-purple" />ไฟล์</button></div>} />
       <Card glow="pink" className="mb-4">
         <div className="mb-3 flex items-center justify-between"><p className="font-semibold">ภารกิจปลดหนี้</p><Mascot mood={!rows.length || active.length ? 'encourage' : 'cheer'} size={44} still /></div>
         <div className="flex items-center gap-4">
