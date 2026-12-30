@@ -7,7 +7,7 @@ import { Button, Sheet } from './ui';
 import { Mascot, type Mood } from './Mascot';
 import { PinDots, PinPad } from './PinPad';
 import { hashPin, PIN_LENGTH, verifyPin } from '../lib/pin';
-import { applyPrivacy, getPrivacy, isNative, setPrivacyPref, AUTOLOCK_OPTIONS, bioEnabled, biometricSupport, clearFails, disableBiometric, enableBiometric, getAutoLock, recordFail, setAutoLock } from '../lib/security';
+import { AUTOLOCK_OPTIONS, bioEnabled, biometricSupport, clearFails, disableBiometric, enableBiometric, getAutoLock, recordFail, setAutoLock } from '../lib/security';
 import { clsx } from '../lib/format';
 import { thaiError } from '../lib/supabase';
 
@@ -24,12 +24,10 @@ export function LockSettings() {
   const [sup, setSup] = useState<{ ready: boolean; reason?: string } | null>(null);
   const [auto, setAuto] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [priv, setPriv] = useState(true);
   const uid = user?.id ?? '';
 
   useEffect(() => {
     if (!uid) return;
-    void getPrivacy().then(setPriv);
     void bioEnabled(uid).then(setBio);
     void biometricSupport().then(setSup);
     void getAutoLock().then(setAuto);
@@ -73,15 +71,6 @@ export function LockSettings() {
             </div>
           </div>
 
-          {isNative && (
-            <div className="flex items-center justify-between gap-3">
-              <div><p className="font-medium">ซ่อนหน้าจอในแอปล่าสุด</p><p className="text-xs text-neutral-500">เปิดไว้จะจับภาพหน้าจอแอปนี้ไม่ได้ ปิดชั่วคราวได้ถ้าต้องการแคปหน้าจอ</p></div>
-              <button role="switch" aria-checked={priv} onClick={async () => { const v = !priv; await setPrivacyPref(v); setPriv(v); await applyPrivacy(true); }}
-                className={clsx('relative h-7 w-12 flex-none rounded-full transition', priv ? 'bg-brand-500' : 'bg-black/15 dark:bg-white/15')} aria-label="ซ่อนหน้าจอในแอปล่าสุด">
-                <span className={clsx('absolute top-1 h-5 w-5 rounded-full bg-white transition-all', priv ? 'left-6' : 'left-1')} />
-              </button>
-            </div>
-          )}
 
           <button onClick={() => setMode('off')} className="text-sm font-medium text-rose-600">ปิดการใช้ PIN</button>
         </>

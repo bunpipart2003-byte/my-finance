@@ -1,7 +1,6 @@
 package com.myfinance.app;
 
 import android.content.SharedPreferences;
-import android.view.WindowManager;
 import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
@@ -81,17 +80,6 @@ public class SecurityPlugin extends Plugin {
             } catch (Exception e) {
                 call.reject("biometric_failed", e);
             }
-        });
-    }
-
-    /** ซ่อนเนื้อหาในหน้ารายการแอปล่าสุด และกันจับภาพหน้าจอ (FLAG_SECURE) */
-    @PluginMethod
-    public void setPrivacy(PluginCall call) {
-        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", true));
-        getActivity().runOnUiThread(() -> {
-            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            call.resolve();
         });
     }
 
