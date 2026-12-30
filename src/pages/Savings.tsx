@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pencil, PiggyBank } from 'lucide-react';
 import { useData } from '../context/DataContext';
-import { Button, Card, Empty, Fab, Money, PageHeader, Progress } from '../components/ui';
+import { Button, Card, Empty, Money, PageHeader, Progress } from '../components/ui';
 import { GoalImage } from '../components/GoalImage';
 import { Mascot } from '../components/Mascot';
 import { GoalForm, SavingsTxForm } from '../components/forms/OtherForms';
@@ -18,38 +18,37 @@ export function Savings() {
   const target = data.savingsGoals.reduce((a, g) => a + Number(g.target_amount), 0);
   return (
     <div>
-      <PageHeader title="เป้าหมายการออม" />
-      <Card className="mb-4">
+      <PageHeader title="เป้าหมายการออม" add={data.savingsGoals.length ? { label: 'สร้างเป้าหมาย', onClick: () => setForm(true) } : undefined} />
+      <Card className="mb-4 !p-4">
         <div className="flex items-center gap-3">
-          <Mascot mood={target > 0 && total >= target ? 'cheer' : total > 0 ? 'happy' : 'encourage'} size={70} className="flex-none" />
+          <Mascot mood={target > 0 && total >= target ? 'cheer' : total > 0 ? 'happy' : 'encourage'} size={60} className="flex-none" />
           <div className="min-w-0 flex-1">
             <p className="text-sm text-neutral-500">เงินออมสะสม</p>
-            <p className="font-game text-3xl font-black text-brand-600 dark:text-brand-300"><Money value={total} animate /> <span className="text-base text-neutral-400">฿</span></p>
+            <p className="num text-[28px] font-extrabold leading-tight text-brand-700 dark:text-brand-300"><Money value={total} animate /> <span className="text-base font-semibold text-neutral-400">฿</span></p>
             {target > 0 && <><div className="mt-2"><Progress value={(total / target) * 100} /></div><p className="mt-1 text-xs text-neutral-500">{Math.round(Math.min(100, (total / target) * 100))}% ของเป้าหมายรวม <Money value={target} /> บาท</p></>}
           </div>
         </div>
       </Card>
       {data.savingsGoals.length === 0 ? (
-        <Empty icon={<PiggyBank size={40} />} title="ยังไม่มีเป้าหมายการออม" text="ตั้งเป้าหมาย แล้วบันทึกเงินที่ออมได้แต่ละครั้ง" action={<Button onClick={() => setForm(true)}>สร้างเป้าหมาย</Button>} />
+        <Empty icon={<PiggyBank size={40} />} title="ยังไม่มีเป้าหมายการออม" text="ตั้งเป้าหมาย แล้วบันทึกเงินที่ออมได้แต่ละครั้ง" action={<Button onClick={() => setForm(true)}>+ สร้างเป้าหมาย</Button>} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {data.savingsGoals.map((g) => {
             const bal = savingsBalance(g.id, data.savingsTx), pct = (bal / Number(g.target_amount)) * 100;
             return (
-              <Card key={g.id} onClick={() => nav(`/goals/${g.id}`)} className="flex items-center gap-4">
-                <GoalImage image={g.image} className="h-20 w-20 flex-none" />
+              <Card key={g.id} onClick={() => nav(`/goals/${g.id}`)} className="flex items-center gap-3 !p-3.5">
+                <GoalImage image={g.image} className="h-16 w-16 flex-none" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{g.name}{pct >= 100 && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">สำเร็จ</span>}</p>
-                  <p className="mb-2 text-sm text-neutral-500"><Money value={bal} className="font-semibold text-neutral-800 dark:text-white" /> / <Money value={g.target_amount} /> บาท</p>
+                  <p className="num mb-1.5 text-sm text-neutral-500"><Money value={bal} className="font-semibold text-neutral-800 dark:text-white" /> / <Money value={g.target_amount} /> บาท</p>
                   <Progress value={pct} />
-                  <p className="mt-1 flex justify-between text-xs text-neutral-500"><span>{g.target_date ? `ภายใน ${fmtDate(g.target_date)}` : ''}</span><b className="font-game text-brand-600">{Math.round(Math.min(100, pct))}%</b></p>
+                  <p className="mt-1 flex justify-between text-xs text-neutral-500"><span>{g.target_date ? `ภายใน ${fmtDate(g.target_date)}` : ''}</span><b className="num text-brand-600 dark:text-brand-300">{Math.round(Math.min(100, pct))}%</b></p>
                 </div>
               </Card>
             );
           })}
         </div>
       )}
-      <Fab label="สร้างเป้าหมาย" onClick={() => setForm(true)} />
       <GoalForm open={form} onClose={() => setForm(false)} />
     </div>
   );

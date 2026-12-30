@@ -63,17 +63,17 @@ export function Dashboard() {
   const unread = data.notifications.filter((n) => !n.read_at).length;
   async function toggleHide() { try { await saveProfile({ hide_amounts: !hide }); } catch (e) { toast(thaiError(e), 'err'); } }
   const fmtV = (v: number) => (hide ? '••••' : v.toLocaleString('th-TH'));
-  const iconBtn = 'press grid h-11 w-11 place-items-center rounded-full bg-white text-neutral-600 ring-1 ring-black/5 dark:bg-ink-800 dark:text-neutral-300 dark:ring-white/5';
+  const iconBtn = 'press grid h-10 w-10 flex-none place-items-center rounded-full bg-white text-neutral-600 ring-1 ring-black/5 dark:bg-ink-800 dark:text-neutral-300 dark:ring-white/5';
 
   return (
     <div className="space-y-4">
-      <header className="flex items-center gap-2 pt-2">
-        <Link to="/profile" aria-label="โปรไฟล์"><Avatar size={46} /></Link>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-neutral-500">สวัสดี {data.profile?.display_name ?? ''}</p>
-          <h1 className="font-round text-2xl font-semibold text-brand-700 dark:text-brand-300">MY FINANCE</h1>
+      <header className="flex items-center gap-2 pt-1">
+        <Link to="/profile" aria-label="โปรไฟล์" className="flex-none"><Avatar size={42} /></Link>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[13px] text-neutral-500">สวัสดี {data.profile?.display_name ?? ''}</p>
+          <h1 className="truncate font-round text-lg font-semibold text-brand-700 dark:text-brand-300">MY FINANCE</h1>
         </div>
-        <Link to="/rewards" className="press flex h-11 items-center gap-1 rounded-full bg-amber-50 px-3 font-game font-extrabold text-amber-600 ring-1 ring-amber-200/60 dark:bg-amber-500/10 dark:ring-amber-500/20" aria-label={`สตรีก ${g.streak.current} วัน`}>
+        <Link to="/rewards" className="press flex h-10 flex-none items-center gap-1 rounded-full bg-amber-50 px-2.5 font-game text-sm font-extrabold text-amber-600 ring-1 ring-amber-200/60 dark:bg-amber-500/10 dark:ring-amber-500/20" aria-label={`สตรีก ${g.streak.current} วัน`}>
           <Flame size={18} className={g.streak.doneToday ? 'fill-amber-400' : ''} />{g.streak.current}
         </Link>
         <button onClick={toggleHide} className={iconBtn} aria-label={hide ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}>{hide ? <EyeOff size={19} /> : <Eye size={19} />}</button>
@@ -103,23 +103,10 @@ export function Dashboard() {
         </div>
       </section>
 
-      <HealthCard />
-
-
-      <RecurringCard />
-
-      {(new Date().getDate() >= 26 || new Date().getDate() <= 7) && data.transactions.length > 0 && (
-        <Link to="/summary" className="neon flex items-center gap-3 p-4">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10"><ChartPie size={22} /></span>
-          <span className="min-w-0 flex-1"><span className="block font-semibold">{new Date().getDate() <= 7 ? 'สรุปเดือนที่แล้วพร้อมแล้ว' : 'ดูสรุปเดือนนี้'}</span><span className="block text-xs text-neutral-500">ใช้เงินไปกับอะไร เทียบกับเดือนก่อน</span></span>
-          <ChevronRight size={18} className="text-neutral-400" />
-        </Link>
-      )}
-
       {/* มาสคอตและภารกิจวันนี้ */}
       <section className="neon p-4 animate-rise">
         <div className="flex items-center gap-3">
-          <Mascot mood={mood} size={78} className="flex-none" />
+          <Mascot mood={mood} size={68} className="flex-none" />
           <div className="min-w-0 flex-1">
             <p className="rounded-2xl rounded-tl-md bg-cream-100 px-3 py-2 text-sm dark:bg-ink-700">{say}</p>
             <Link to="/rewards" className="mt-2 flex items-center gap-2">
@@ -147,6 +134,21 @@ export function Dashboard() {
           </div>
         )}
       </section>
+
+      <RecurringCard />
+
+      <HealthCard />
+
+
+
+      {(new Date().getDate() >= 26 || new Date().getDate() <= 7) && data.transactions.length > 0 && (
+        <Link to="/summary" className="neon flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-500/10"><ChartPie size={22} /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold">{new Date().getDate() <= 7 ? 'สรุปเดือนที่แล้วพร้อมแล้ว' : 'ดูสรุปเดือนนี้'}</span><span className="block text-xs text-neutral-500">ใช้เงินไปกับอะไร เทียบกับเดือนก่อน</span></span>
+          <ChevronRight size={18} className="text-neutral-400" />
+        </Link>
+      )}
+
 
       {/* สรุปการเงิน */}
       <Card>

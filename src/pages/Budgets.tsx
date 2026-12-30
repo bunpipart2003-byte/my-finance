@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Copy, Target } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Button, Card, Empty, Fab, Money, PageHeader, Progress, Stepper } from '../components/ui';
+import { Button, Card, Empty, Money, PageHeader, Progress, Stepper } from '../components/ui';
 import { BudgetForm } from '../components/forms/OtherForms';
 import { budgetUsage, totals, txMonthKey } from '../lib/calc';
 import { fmtMonth, monthKey, shiftMonth } from '../lib/format';
@@ -36,7 +36,7 @@ export function Budgets() {
 
   return (
     <div>
-      <PageHeader title="งบประมาณ" back />
+      <PageHeader title="งบประมาณ" back add={usage.length ? { label: 'ตั้งงบ', onClick: () => setForm({ open: true, initial: null }) } : undefined} />
       <Stepper label={fmtMonth(month)} onPrev={() => setMonth(shiftMonth(month, -1))} onNext={() => setMonth(shiftMonth(month, 1))} />
       {usage.length === 0 ? (
         <Empty icon={<Target size={40} />} title="ยังไม่ได้ตั้งงบเดือนนี้" text="ตั้งงบรวมหรือแยกตามหมวด แอปจะเตือนเมื่อใช้ใกล้หมดงบ"
@@ -73,7 +73,6 @@ export function Budgets() {
           <p className="flex gap-4 pt-1 text-xs text-neutral-500"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-orange-400" />รายจ่ายจริง</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-brand-500/60" />งบรวม</span></p>
         </div>
       </Card>
-      <Fab label="ตั้งงบ" onClick={() => setForm({ open: true, initial: null })} />
       <BudgetForm open={form.open} onClose={() => setForm({ open: false, initial: null })} month={month} initial={form.initial} />
     </div>
   );

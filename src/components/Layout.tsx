@@ -15,7 +15,7 @@ export function Layout() {
   const loc = useLocation();
   return (
     <div className="min-h-screen text-neutral-800 dark:text-neutral-100">
-      <main className="mx-auto max-w-2xl px-4 pb-36 pt-[max(1rem,env(safe-area-inset-top))]">
+      <main className="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] min-[400px]:px-5">
         <PullToRefresh />
         <div key={loc.pathname} className="animate-page">
           <Outlet />

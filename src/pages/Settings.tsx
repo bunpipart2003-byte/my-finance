@@ -5,7 +5,7 @@ import { Bell, ChevronRight, History, Database, KeyRound, LogOut, Moon, Receipt,
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Button, Card, ConfirmButton, Empty, Fab, Field, Input, Money, PageHeader, Select, Seg, Sheet } from '../components/ui';
+import { Button, Card, ConfirmButton, Empty, Field, Input, Money, PageHeader, Select, Seg, Sheet } from '../components/ui';
 import { BillForm } from '../components/forms/OtherForms';
 import { LockSettings } from '../components/LockSettings';
 import { NotifySettings } from '../components/NotifySettings';
@@ -180,7 +180,7 @@ export function Bills() {
   const monthlyTotal = data.bills.filter((b) => b.active).reduce((a, b) => a + Number(b.amount), 0);
   return (
     <div>
-      <PageHeader title="บิลประจำ" back />
+      <PageHeader title="บิลประจำ" back add={{ label: 'เพิ่มบิล', onClick: () => setForm({ open: true, initial: null }) }} />
       <Card className="mb-3"><p className="text-xs text-neutral-500">บิลที่ใช้งานอยู่รวมต่อเดือน</p><p className="text-2xl font-bold"><Money value={monthlyTotal} /> บาท</p></Card>
       {data.bills.length === 0 ? <Empty icon={<Receipt size={40} />} title="ยังไม่มีบิลประจำ" text="เพิ่มบิล เช่น ค่าไฟ ค่าเน็ต เพื่อให้ขึ้นในปฏิทินและแจ้งเตือนก่อนถึงวันจ่าย" /> : (
         <Card className="py-1">
@@ -192,7 +192,6 @@ export function Bills() {
           ))}
         </Card>
       )}
-      <Fab label="เพิ่มบิล" onClick={() => setForm({ open: true, initial: null })} />
       <BillForm open={form.open} onClose={() => setForm({ open: false, initial: null })} initial={form.initial} />
     </div>
   );

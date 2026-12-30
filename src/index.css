@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 html { -webkit-tap-highlight-color: transparent; }
-body { @apply font-sans text-neutral-800 antialiased dark:text-neutral-100; background: #f4f7f5; }
+body { @apply font-sans text-neutral-800 antialiased dark:text-neutral-100; background: radial-gradient(800px 420px at 50% -160px, rgba(16, 185, 129, .10), transparent 65%), #f3f8f5; background-attachment: fixed; }
 /* Luxury Modern Finance: พื้นเทาดำ แสงเขียวมรกตจาง ๆ ด้านบน */
 .dark body { background: radial-gradient(900px 520px at 50% -180px, rgba(16, 185, 129, .16), transparent 65%), radial-gradient(600px 400px at 100% 0, rgba(110, 231, 183, .05), transparent 60%), #070b0a; background-attachment: fixed; }
 .num { font-family: Manrope, 'IBM Plex Sans Thai', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }

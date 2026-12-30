@@ -42,22 +42,24 @@ import { useBadgeWatcher } from './lib/useGame';
 
 function useTheme() {
   const { data, saveProfile } = useData();
-  const theme = data.profile?.theme ?? 'dark';
-  // ดีไซน์ Luxury Modern Finance ใช้โหมดมืดเป็นหลัก: เปลี่ยนให้ครั้งเดียว (เปลี่ยนกลับเป็นโหมดสว่างได้ในตั้งค่า)
+  const theme = data.profile?.theme ?? 'light';
+  // ธีมหลักเป็นเขียวขาว (โหมดสว่าง): ถ้ารุ่น 19 เปลี่ยนเป็นโหมดมืดให้อัตโนมัติ เปลี่ยนกลับให้ครั้งเดียว (โหมดมืดยังเลือกได้ในตั้งค่า)
   useEffect(() => {
     if (!data.profile) return;
+    let fromAuto = false;
     try {
-      if (localStorage.getItem('mf_lux_v1')) return;
-      localStorage.setItem('mf_lux_v1', '1');
+      if (localStorage.getItem('mf_light_v2')) return;
+      localStorage.setItem('mf_light_v2', '1');
+      fromAuto = !!localStorage.getItem('mf_lux_v1');
     } catch { return; }
-    if (data.profile.theme !== 'dark') void saveProfile({ theme: 'dark' }).catch(() => {});
+    if (fromAuto && data.profile.theme === 'dark') void saveProfile({ theme: 'light' }).catch(() => {});
   }, [data.profile, saveProfile]);
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark = theme === 'dark' || (theme === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b0a' : '#f6f8f6');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b0a' : '#f3f8f5');
     };
     apply();
     mq.addEventListener('change', apply);

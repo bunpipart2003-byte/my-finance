@@ -114,7 +114,7 @@ export function Spinner({ label = 'กำลังโหลด…', rows = 5 }: 
 /** หน้าว่าง: น้องกล้าบอกว่าเริ่มตรงไหน */
 export function Empty({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-8 text-center text-neutral-500">
+    <div className="flex min-h-[44vh] flex-col items-center justify-center gap-2 px-6 py-6 text-center text-neutral-500">
       <Mascot mood={action ? 'encourage' : 'calm'} size={92} />
       <div className="relative mt-1 rounded-2xl bg-cream-50 px-4 py-3 dark:bg-ink-700">
         <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-cream-50 dark:bg-ink-700" />
@@ -192,16 +192,26 @@ export function Ring({ pct, size = 120, stroke = 11, color = 'green', children }
   );
 }
 
-export function PageHeader({ title, back, right }: { title: string; back?: boolean; right?: ReactNode }) {
+export function PageHeader({ title, back, right, add }: { title: string; back?: boolean; right?: ReactNode; add?: { label: string; onClick: () => void } }) {
   const nav = useNavigate();
   return (
-    <header className="mb-4 flex items-center gap-2 pt-2">
+    <header className="mb-4 flex min-h-11 items-center gap-2 pt-2">
       {back && (
-        <button onClick={() => nav(-1)} className="grid h-11 w-11 place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="ย้อนกลับ"><ChevronLeft size={22} /></button>
+        <button onClick={() => nav(-1)} className="press grid h-10 w-10 flex-none place-items-center rounded-full bg-black/5 dark:bg-white/10" aria-label="ย้อนกลับ"><ChevronLeft size={22} /></button>
       )}
-      <h1 className="flex-1 font-round text-2xl font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate font-round text-[22px] font-semibold leading-tight">{title}</h1>
       {right}
+      {add && <AddButton {...add} />}
     </header>
+  );
+}
+
+/** ปุ่มเพิ่มรายการ อยู่ในหัวหน้า ไม่ลอยทับเนื้อหา */
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="btn-primary press flex h-10 flex-none items-center gap-1.5 rounded-full pl-3 pr-4 text-sm font-semibold text-white" aria-label={label}>
+      <span className="text-xl leading-none">+</span><span className="max-[360px]:hidden">{label}</span>
+    </button>
   );
 }
 
@@ -232,10 +242,11 @@ export function ErrorText({ children }: { children?: ReactNode }) {
   return children ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">{children}</p> : null;
 }
 
+/** ปุ่มเพิ่มท้ายรายการ (ไม่ลอย จึงไม่บังข้อความหรือตัวเลข) */
 export function Fab({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button onClick={onClick} className="chunky fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 items-center gap-2 rounded-full bg-brand-500 px-5 font-semibold text-white md:right-[calc(50%-20rem)]">
-      <span className="text-2xl leading-none">+</span>{label}
+    <button onClick={onClick} className="press mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-brand-500/40 font-semibold text-brand-700 dark:text-brand-300">
+      <span className="text-xl leading-none">+</span>{label}
     </button>
   );
 }

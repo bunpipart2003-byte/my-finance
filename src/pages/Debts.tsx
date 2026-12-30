@@ -4,7 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { Check, FileText, FileUp, Pencil, Plus, Route, ScanLine, Trash2, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { CURSOR, Button, Card, ConfirmButton, Empty, ErrorText, Fab, Field, Input, Money, PageHeader, Progress, Ring, Sheet } from '../components/ui';
+import { CURSOR, Button, Card, ConfirmButton, Empty, ErrorText, Field, Input, Money, PageHeader, Progress, Ring, Sheet } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 import { DebtForm, PaymentForm } from '../components/forms/DebtForms';
 import { debtStats } from '../lib/calc';
@@ -26,29 +26,34 @@ export function Debts() {
   const active = rows.filter((r) => r.s.remaining > 0), closed = rows.filter((r) => r.s.remaining <= 0);
   const months = active.map((r) => r.s.monthsLeft);
   const freeDate = active.length && months.every((x) => x !== null) ? (() => { const d = new Date(); d.setMonth(d.getMonth() + Math.max(...(months as number[]))); return d; })() : null;
-  const btn = 'press flex h-11 items-center gap-1.5 rounded-2xl bg-black/5 px-3 text-sm font-semibold dark:bg-white/[.06] dark:ring-1 dark:ring-white/10';
+  const btn = 'press flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white px-2 text-[13px] font-semibold ring-1 ring-black/5 dark:bg-white/[.05] dark:ring-white/10';
 
   return (
     <div>
-      <PageHeader title="หนี้สิน" right={<div className="flex gap-2"><button onClick={() => nav('/debts/plan')} className={btn}><Route size={18} className="text-brand-600" />แผน</button><button onClick={() => nav('/debts/scan')} className={btn}><ScanLine size={18} className="text-neon-cyan" />สแกน</button><button onClick={() => nav('/debts/import')} className={btn}><FileUp size={18} className="text-neon-purple" />ไฟล์</button></div>} />
+      <PageHeader title="หนี้สิน" add={rows.length ? { label: 'เพิ่มเจ้าหนี้', onClick: () => setForm(true) } : undefined} />
       <Card glow="pink" className="mb-4">
         <div className="mb-3 flex items-center justify-between"><p className="font-semibold">ภารกิจปลดหนี้</p><Mascot mood={!rows.length || active.length ? 'encourage' : 'cheer'} size={44} still /></div>
         <div className="flex items-center gap-4">
-          <Ring pct={pct} size={118} color="pink"><b className="font-game text-2xl">{Math.round(pct)}%</b><span className="text-[11px] text-neutral-500">ปลดแล้ว</span></Ring>
+          <Ring pct={pct} size={104} color="pink"><b className="num text-xl">{Math.round(pct)}%</b><span className="text-[11px] text-neutral-500">ปลดแล้ว</span></Ring>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-neutral-500">หนี้คงเหลือ (บาท)</p>
-            <p className="font-game text-3xl font-extrabold text-neon-pink"><Money value={left} animate /></p>
+            <p className="num truncate text-[28px] font-extrabold leading-tight text-rose-600 dark:text-rose-300"><Money value={left} animate /></p>
             <p className="mt-1 text-sm text-neutral-500">ปลดไปแล้ว <Money value={paidPrincipal} animate className="font-semibold text-brand-600 dark:text-brand-300" /></p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-2xl bg-black/5 p-3 dark:bg-white/[.04]"><p className="text-xs text-neutral-500">ผ่อนรวมต่อเดือน</p><p className="font-semibold"><Money value={monthly} /></p></div>
-          <div className="rounded-2xl bg-black/5 p-3 dark:bg-white/[.04]"><p className="text-xs text-neutral-500">คาดว่าปลดหนี้หมด</p><p className="font-semibold">{!rows.length ? '-' : !active.length ? 'ปลดหนี้หมดแล้ว 🎉' : freeDate ? fmtDate(freeDate, { month: 'short', year: 'numeric' }) : 'ตั้งยอดผ่อนให้ครบก่อน'}</p></div>
+          <div className="rounded-2xl bg-black/5 p-3 dark:bg-white/[.04]"><p className="text-xs text-neutral-500">ผ่อนรวมต่อเดือน</p><p className="num font-semibold"><Money value={monthly} /></p></div>
+          <div className="rounded-2xl bg-black/5 p-3 dark:bg-white/[.04]"><p className="text-xs text-neutral-500">คาดว่าปลดหนี้หมด</p><p className="font-semibold">{!rows.length ? '-' : !active.length ? 'ปลดหนี้หมดแล้ว' : freeDate ? fmtDate(freeDate, { month: 'short', year: 'numeric' }) : 'ตั้งยอดผ่อนให้ครบก่อน'}</p></div>
         </div>
       </Card>
+      <div className="mb-4 grid grid-cols-3 gap-2">
+        <button onClick={() => nav('/debts/plan')} className={btn}><Route size={18} className="text-brand-600 dark:text-brand-300" />แผนปลดหนี้</button>
+        <button onClick={() => nav('/debts/scan')} className={btn}><ScanLine size={18} className="text-sky-600 dark:text-sky-300" />สแกน</button>
+        <button onClick={() => nav('/debts/import')} className={btn}><FileUp size={18} className="text-violet-600 dark:text-violet-300" />นำเข้าไฟล์</button>
+      </div>
 
       {rows.length === 0 ? (
-        <Empty icon={<Wallet size={40} />} title="ยังไม่มีหนี้ที่บันทึกไว้" text="เพิ่มเอง สแกนเอกสาร หรือนำเข้าจากไฟล์ Excel" action={<div className="flex flex-col gap-2"><Button onClick={() => setForm(true)}>เพิ่มเจ้าหนี้</Button><Button variant="ghost" onClick={() => nav('/debts/scan')}><ScanLine size={18} />สแกนเอกสารสินเชื่อ</Button></div>} />
+        <Empty icon={<Wallet size={40} />} title="ยังไม่มีหนี้ที่บันทึกไว้" text="เพิ่มเอง หรือใช้ปุ่มสแกนและนำเข้าไฟล์ด้านบน" action={<Button onClick={() => setForm(true)}>+ เพิ่มเจ้าหนี้</Button>} />
       ) : (
         <div className="space-y-3">
           {active.map(({ d, s }) => <DebtCard key={d.id} d={d} s={s} onClick={() => nav(`/debts/${d.id}`)} />)}
@@ -56,7 +61,6 @@ export function Debts() {
           {closed.map(({ d, s }) => <DebtCard key={d.id} d={d} s={s} onClick={() => nav(`/debts/${d.id}`)} />)}
         </div>
       )}
-      <Fab label="เพิ่มเจ้าหนี้" onClick={() => setForm(true)} />
       <DebtForm open={form} onClose={() => setForm(false)} />
     </div>
   );
@@ -68,12 +72,12 @@ function DebtCard({ d, s, onClick }: { d: Debt; s: ReturnType<typeof debtStats>;
     <Card glow={done ? 'green' : 'pink'} onClick={onClick}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0"><p className="truncate font-semibold">{d.creditor_name}</p><p className="text-xs text-neutral-500">{d.debt_type}{Number(d.interest_rate) ? ` · ${d.interest_rate}% ต่อปี` : ''}</p></div>
-        <span className={`whitespace-nowrap font-game text-sm font-bold ${done ? 'text-neon-green' : 'text-neon-pink'}`}>{done ? 'ปิดแล้ว ✓' : `${Math.round(s.paidPct)}%`}</span>
+        <span className={`num flex-none whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-bold ${done ? 'bg-brand-500/10 text-brand-700 dark:text-brand-300' : 'bg-rose-500/10 text-rose-600 dark:text-rose-300'}`}>{done ? 'ปิดแล้ว' : `${Math.round(s.paidPct)}%`}</span>
       </div>
       <div className="my-3"><Progress value={s.paidPct} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="font-game text-lg font-bold text-brand-600 dark:text-brand-300"><Money value={s.principalPaid} /></p></div>
-        <div><p className="text-xs text-neutral-500">คงเหลือ</p><p className="font-game text-lg font-bold"><Money value={s.remaining} /></p></div>
+        <div><p className="text-xs text-neutral-500">ปลดหนี้แล้ว</p><p className="num text-lg font-bold text-brand-700 dark:text-brand-300"><Money value={s.principalPaid} /></p></div>
+        <div className="text-right"><p className="text-xs text-neutral-500">คงเหลือ</p><p className="num text-lg font-bold"><Money value={s.remaining} /></p></div>
       </div>
       {!done && <p className="mt-2 border-t border-black/5 pt-2 text-xs text-neutral-500 dark:border-white/5">{[Number(d.monthly_payment) ? `ผ่อนเดือนละ ${money(d.monthly_payment)}` : 'ยังไม่ได้ตั้งยอดผ่อน', s.nextDue ? `ครบกำหนด ${fmtDate(s.nextDue, { day: 'numeric', month: 'short' })}` : '', s.monthsLeft ? `อีกราว ${s.monthsLeft} งวด` : ''].filter(Boolean).join(' · ')}</p>}
     </Card>
