@@ -29,7 +29,12 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      - name: เตรียม Android SDK (มีในเครื่องของ GitHub อยู่แล้ว)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "ใช้ $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
 
       - name: ติดตั้งแพ็กเกจ
         run: npm ci
