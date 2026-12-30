@@ -25,3 +25,18 @@ export async function setImage(v: View, f: File): Promise<void> {
 export async function removeImage(v: View): Promise<void> { await tx('readwrite', (s) => s.delete(v)); }
 export function getName(): string { try { return localStorage.getItem('mf_char_name') || DEFAULT_CHAR_NAME; } catch { return DEFAULT_CHAR_NAME; } }
 export function setName(n: string) { try { localStorage.setItem('mf_char_name', n.trim().slice(0, 24) || DEFAULT_CHAR_NAME); } catch { /* ignore */ } }
+
+// ---------- วิดีโอพื้นหลังหน้าใส่ PIN (เก็บในเครื่องนี้เท่านั้น) ----------
+const VMAX = 60 * 1024 * 1024;
+export async function getVideo(): Promise<Blob | null> { try { return (await tx<Blob | undefined>('readonly', (s) => s.get('lockVideo'))) ?? null; } catch { return null; } }
+export async function setVideo(f: File): Promise<void> {
+  if (!/^video\/(mp4|webm|quicktime)$/.test(f.type)) throw new Error('รองรับเฉพาะไฟล์ MP4, WebM หรือ MOV');
+  if (f.size > VMAX) throw new Error('วิดีโอใหญ่เกิน 60 MB');
+  await tx('readwrite', (s) => s.put(f.slice(0, f.size, f.type), 'lockVideo'));
+}
+export async function removeVideo(): Promise<void> { await tx('readwrite', (s) => s.delete('lockVideo')); }
+export interface VideoPrefs { on: boolean; opacity: number } // opacity 5-40 (%)
+export function getVideoPrefs(): VideoPrefs {
+  try { const o = JSON.parse(localStorage.getItem('mf_lock_video') || '{}'); return { on: o.on !== false, opacity: Math.min(40, Math.max(5, Number(o.opacity) || 14)) }; } catch { return { on: true, opacity: 14 }; }
+}
+export function setVideoPrefs(p: VideoPrefs) { try { localStorage.setItem('mf_lock_video', JSON.stringify(p)); } catch { /* ignore */ } }

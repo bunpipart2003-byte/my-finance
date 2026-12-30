@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Fingerprint, KeyRound, LogOut, ScanFace } from 'lucide-react';
+import { Fingerprint, KeyRound, Lock, LogOut, ScanFace } from 'lucide-react';
+type Mood = 'calm' | 'sleepy' | 'worried' | 'happy' | 'cheer' | 'encourage';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useUi } from '../context/UiContext';
-import { Mascot, type Mood } from '../components/Mascot';
+import { LockVideo } from '../components/LockVideo';
 import { PinDots, PinPad } from '../components/PinPad';
 import { Button, ErrorText, Field, Input, Sheet } from '../components/ui';
 import { hashPin, PIN_LENGTH, verifyPin } from '../lib/pin';
@@ -101,13 +102,14 @@ export function LockScreen({ onUnlock, autoBio = true }: { onUnlock: () => void;
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col bg-brand-900 text-white">
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <Mascot mood={mood} size={104} />
-        <h1 className="font-round text-xl font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : 'ใส่ PIN เพื่อเข้าใช้งาน'}</h1>
+      <LockVideo />
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <span className="grid h-16 w-16 place-items-center rounded-3xl border border-white/15 bg-white/10 backdrop-blur"><Lock size={28} /></span>
+        <h1 className="text-center font-round text-xl font-semibold">{forced ? 'ยืนยันตัวตนอีกครั้ง' : 'ใส่ PIN เพื่อเข้าใช้งาน'}</h1>
         {!forced && <PinDots len={pin.length} shake={shake} tone="dark" />}
         <p className="min-h-[20px] text-center text-sm text-brand-100" aria-live="polite">{wait ? `ลองใหม่ได้ใน ${fmtWait(wait)}` : msg}</p>
       </div>
-      <div className="rounded-t-[36px] bg-cream-100 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 text-neutral-800 dark:bg-ink-900 dark:text-white">
+      <div className="relative z-10 rounded-t-[36px] bg-cream-100 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6 text-neutral-800 dark:bg-ink-900 dark:text-white">
         {forced ? (
           <div className="mx-auto max-w-[320px] space-y-3 py-4 text-center">
             <p className="text-sm text-neutral-600 dark:text-neutral-300">เพื่อความปลอดภัย ใส่รหัสผ่านบัญชีเพื่อปลดล็อกและตั้ง PIN ใหม่ ข้อมูลการเงินยังอยู่ครบ</p>
