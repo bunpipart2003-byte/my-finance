@@ -21,10 +21,27 @@ export const supabase = createClient(config?.url || 'https://invalid.supabase.co
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
+/** ลบช่องว่าง ขึ้นบรรทัด และอักขระที่มองไม่เห็นที่ติดมาตอนคัดลอก */
+const clean = (v: string) => v.replace(/[\s\u200B-\u200D\u2060\uFEFF\u00A0]/g, '');
+
+/** รับได้ทั้ง https://xxx.supabase.co, แบบมี / หรือ /rest/v1 ต่อท้าย, หรือพิมพ์ไม่มี https:// */
+export function normalizeUrl(raw: string): string | null {
+  let v = clean(raw).replace(/^["'<]+|["'>]+$/g, '');
+  if (!v) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+  try {
+    const u = new URL(v);
+    if (u.protocol !== 'https:' || !u.hostname.includes('.')) return null;
+    return u.origin;
+  } catch { return null; }
+}
+export const normalizeKey = (raw: string) => clean(raw).replace(/^["']+|["']+$/g, '');
+
 /** ตรวจรูปแบบค่าที่กรอก และกันไม่ให้ใส่กุญแจลับ (service_role / secret) */
 export function checkConfig(url: string, key: string): string | null {
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)\/?$/i.test(url.trim()) && !/^https:\/\/[^\s/]+\/?$/i.test(url.trim())) return 'Project URL ต้องขึ้นต้นด้วย https:// เช่น https://abcd.supabase.co';
-  const k = key.trim();
+  if (!normalizeUrl(url)) return 'Project URL ไม่ถูกต้อง ให้คัดลอกที่ขึ้นต้นด้วย https:// เช่น https://abcd.supabase.co';
+  const k = normalizeKey(key);
+  if (!k) return 'กรุณาใส่ key';
   if (k.startsWith('sb_secret_')) return 'นี่คือกุญแจลับ ห้ามใส่ในแอป ให้ใช้ anon / publishable key แทน';
   if (k.split('.').length === 3) {
     try {
@@ -37,12 +54,19 @@ export function checkConfig(url: string, key: string): string | null {
 
 /** ลองเชื่อมต่อ Supabase ด้วยค่าที่กรอก */
 export async function testConfig(url: string, key: string): Promise<void> {
-  const res = await fetch(`${url.trim().replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: key.trim() } });
-  if (!res.ok) throw new Error(res.status === 401 ? 'key ไม่ถูกต้อง' : `เชื่อมต่อไม่ได้ (รหัส ${res.status})`);
+  const base = normalizeUrl(url);
+  if (!base) throw new Error('Project URL ไม่ถูกต้อง');
+  let res: Response;
+  try {
+    res = await fetch(`${base}/auth/v1/settings`, { headers: { apikey: normalizeKey(key) } });
+  } catch {
+    throw new Error('เชื่อมต่อ Supabase ไม่ได้ ตรวจอินเทอร์เน็ตและ Project URL อีกครั้ง');
+  }
+  if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'key ไม่ถูกต้อง ให้คัดลอก anon public key หรือ publishable key ใหม่' : `เชื่อมต่อไม่ได้ (รหัส ${res.status}) ตรวจ Project URL อีกครั้ง`);
 }
 
 export function saveConfig(url: string, key: string) {
-  localStorage.setItem(STORE_KEY, JSON.stringify({ url: url.trim().replace(/\/$/, ''), key: key.trim() }));
+  localStorage.setItem(STORE_KEY, JSON.stringify({ url: normalizeUrl(url), key: normalizeKey(key) }));
   location.reload();
 }
 
