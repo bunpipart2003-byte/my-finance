@@ -1,4 +1,5 @@
-import { createContext, useContext } from 'react';
+import { Children, createContext, isValidElement, useContext, useEffect, useRef } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { investTotals, loadHoldings } from '../lib/investments';
 import { spendable } from '../lib/spendable';
 import { useHomeLayout, type HomeLayout } from '../lib/homeLayout';
@@ -87,8 +88,8 @@ export function Dashboard() {
 
   return (
     <HomeCtx.Provider value={layout}>
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-      <header className="flex items-center gap-2 pt-1 lg:col-span-2">
+    <div className="flex flex-col gap-4">
+      <header className="flex items-center gap-2 pt-1">
         <Link to="/profile" aria-label="โปรไฟล์" className="flex-none"><Avatar size={42} /></Link>
         <Mascot mood="happy" view="front" size={40} still spot="header" className="flex-none" />
         <div className="min-w-0 flex-1 leading-tight">
@@ -106,7 +107,7 @@ export function Dashboard() {
       </header>
 
       {/* ยอดเงินคงเหลือ */}
-      <section className="balance-card overflow-hidden p-5 animate-rise lg:col-span-2">
+      <section className="balance-card overflow-hidden p-5 animate-rise">
         <MediaLayer slot="home_hero" tone="dark" />
         <div className="relative z-10">
           <div className="flex items-center justify-between">
@@ -136,6 +137,7 @@ export function Dashboard() {
         </div>
       </section>
 
+      <Secs>
       <Sec id="mission">
       {/* มาสคอตและภารกิจวันนี้ */}
       <section className={clsx('neon p-4 animate-rise', missionFrame.cls)}>{missionFrame.layer}
@@ -201,7 +203,7 @@ export function Dashboard() {
               <BarChart data={s.chart} margin={{ left: 0, right: 0, top: 4 }} barGap={3}>
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
                 <Tooltip cursor={CURSOR} formatter={fmtV} contentStyle={tip} />
-                <Bar dataKey="รายรับ" fill="var(--income)" radius={[8, 8, 8, 8]} maxBarSize={18} /><Bar dataKey="รายจ่าย" fill="var(--expense)" radius={[8, 8, 8, 8]} maxBarSize={18} />
+                <Bar isAnimationActive={chartAnim()} dataKey="รายรับ" fill="var(--income)" radius={[8, 8, 8, 8]} maxBarSize={18} /><Bar isAnimationActive={chartAnim()} dataKey="รายจ่าย" fill="var(--expense)" radius={[8, 8, 8, 8]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -210,7 +212,7 @@ export function Dashboard() {
         {s.catList.length > 0 && (
           <div className="mt-4 flex items-center gap-3 border-t border-black/5 pt-4 dark:border-white/5">
             <div className="h-28 w-28 flex-none">
-              <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={s.catList} dataKey="value" innerRadius="64%" outerRadius="100%" paddingAngle={3} cornerRadius={6} stroke="none">{s.catList.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie></PieChart></ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%"><PieChart><Pie isAnimationActive={chartAnim()} data={s.catList} dataKey="value" innerRadius="64%" outerRadius="100%" paddingAngle={3} cornerRadius={6} stroke="none">{s.catList.map((_, i) => <Cell key={i} fill={PIE[i % PIE.length]} />)}</Pie></PieChart></ResponsiveContainer>
             </div>
             <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
               {s.catList.slice(0, 4).map((c, i) => (
@@ -229,11 +231,11 @@ export function Dashboard() {
         {s.goals.length === 0 ? (
           <Card onClick={() => nav('/goals')}><div className="flex items-center gap-3"><GoalImage className="h-12 w-12" /><span className="text-sm">ยังไม่มีเป้าหมาย แตะเพื่อตั้งเป้าหมายแรก</span></div></Card>
         ) : (
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 lg:pb-0">
             {s.goals.map(({ goal, bal }) => {
               const pct = (bal / Number(goal.target_amount)) * 100;
               return (
-                <button key={goal.id} onClick={() => nav(`/goals/${goal.id}`)} className="neon w-48 flex-none snap-start overflow-hidden text-left">
+                <button key={goal.id} onClick={() => nav(`/goals/${goal.id}`)} className="neon w-48 flex-none snap-start overflow-hidden text-left lg:w-auto">
                   <GoalImage image={goal.image} className="h-24 w-full" rounded="rounded-none" />
                   <div className="p-3">
                     <p className="truncate font-semibold">{goal.name}</p>
@@ -274,9 +276,25 @@ export function Dashboard() {
       <Sec id="recent">
       <Card media="card_home_other">
         <div className="mb-1 flex items-center justify-between"><h2 className="font-semibold">รายการล่าสุด</h2><Link to="/transactions" className="text-sm font-medium text-brand-600 dark:text-brand-300">ดูทั้งหมด</Link></div>
-        {data.transactions.length ? data.transactions.slice(0, 5).map((t) => <TxRow key={t.id} t={t} onClick={() => setForm({ open: true, initial: t, type: t.type })} />) : <Empty title="ยังไม่มีรายการ" text="แตะปุ่มรายรับหรือรายจ่ายด้านบน" />}
+        {data.transactions.length ? data.transactions.slice(0, 8).map((t, i) => <div key={t.id} className={i >= 5 ? 'hidden lg:block' : undefined}><TxRow t={t} onClick={() => setForm({ open: true, initial: t, type: t.type })} /></div>) : <Empty title="ยังไม่มีรายการ" text="แตะปุ่มรายรับหรือรายจ่ายด้านบน" />}
       </Card>
       </Sec>
+      <Sec id="budgetsWide">
+      <Card>
+        <div className="mb-2 flex items-center justify-between"><h2 className="font-semibold">งบประมาณเดือนนี้</h2><Link to="/budgets" className="flex items-center text-sm font-medium text-brand-600 dark:text-brand-300">จัดการ <ChevronRight size={16} /></Link></div>
+        {s.budgets.length ? (
+          <div className="space-y-3">
+            {s.budgets.slice(0, 6).map((u) => (
+              <div key={u.budget.id}>
+                <div className="mb-1 flex justify-between gap-2 text-sm"><span className="truncate">{u.budget.expense_category_id ? data.expenseCategories.find((c) => c.id === u.budget.expense_category_id)?.name ?? 'หมวดหมู่' : 'งบรวม'}</span><span className="num flex-none text-neutral-500"><Money value={u.spent} /> / <Money value={u.budget.amount} /></span></div>
+                <Progress value={u.pct} tone={u.state === 'over' ? 'over' : u.state === 'warn' ? 'warn' : 'brand'} />
+              </div>
+            ))}
+          </div>
+        ) : <p className="py-2 text-sm text-neutral-500">ยังไม่ได้ตั้งงบเดือนนี้ <Link to="/budgets" className="font-medium text-brand-600 dark:text-brand-300">ตั้งงบประมาณ</Link></p>}
+      </Card>
+      </Sec>
+      </Secs>
 
       <TxForm open={form.open} onClose={() => setForm({ ...form, open: false, initial: null })} initial={form.initial} presetType={form.type} />
     </div>
@@ -289,7 +307,48 @@ const HomeCtx = createContext<HomeLayout>({ order: [], hidden: [] });
 function Sec({ id, children }: { id: string; children: React.ReactNode }) {
   const l = useContext(HomeCtx);
   if (l.hidden.includes(id)) return null;
-  return <div className="flex flex-col gap-4 empty:hidden" style={{ order: l.order.indexOf(id) + 1 }}>{children}</div>;
+  return <div data-sec={id} className="flex flex-col gap-4 empty:hidden">{children}</div>;
+}
+function useCols() {
+  const q = () => (typeof window === 'undefined' ? 1 : window.matchMedia('(min-width: 1536px)').matches ? 3 : window.matchMedia('(min-width: 1024px)').matches ? 2 : 1);
+  const [n, setN] = useState(q);
+  useEffect(() => { const f = () => setN(q()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return n;
+}
+/** เรียงส่วนต่าง ๆ ตามลำดับที่ผู้ใช้ตั้งไว้ มือถือเป็นคอลัมน์เดียว
+ *  จอคอม: ซ่อนปุ่มลัด 4 ปุ่ม (มีในเมนูด้านซ้ายแล้ว) และเพิ่มการ์ดงบประมาณเดือนนี้
+ *  จอคอมแบ่ง 2 คอลัมน์ (จอกว้างมาก 3 คอลัมน์) แบบอิฐก่อ: วัดความสูงจริงของแต่ละส่วน แล้วให้ตารางวางต่อกันโดยไม่ทิ้งช่องว่าง
+ *  (ไม่ย้ายส่วนข้ามกล่อง จึงไม่โหลดกราฟใหม่) */
+function Secs({ children }: { children: React.ReactNode }) {
+  const l = useContext(HomeCtx);
+  const n = useCols();
+  const box = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<Record<string, number>>({});
+  const idx = (id: string) => { const i = l.order.indexOf(id); return i < 0 ? 99 : i; };
+  const kids = (Children.toArray(children).filter(isValidElement) as React.ReactElement<{ id: string }>[])
+    .filter((k) => !l.hidden.includes(k.props.id) && (n < 2 ? k.props.id !== 'budgetsWide' : k.props.id !== 'tools'))
+    .sort((a, b) => idx(a.props.id) - idx(b.props.id));
+  useEffect(() => {
+    if (n < 2 || !box.current) return;
+    const measure = () => {
+      const next: Record<string, number> = {};
+      box.current?.querySelectorAll<HTMLElement>(':scope > [data-wrap]').forEach((el) => { const inner = el.firstElementChild as HTMLElement | null; next[el.dataset.wrap!] = inner ? inner.offsetHeight : 0; });
+      setH((cur) => (Object.keys(next).every((k) => cur[k] === next[k]) && Object.keys(cur).length === Object.keys(next).length ? cur : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    box.current.querySelectorAll(':scope > [data-wrap] > *').forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [n, kids.length, l.order.join(',')]);
+  const ROW = 4, GAP = 16;
+  return (
+    <div ref={box} className={clsx(n < 2 ? 'flex flex-col gap-4' : clsx('grid grid-flow-row-dense items-start gap-x-4', n === 3 ? 'grid-cols-3' : 'grid-cols-2'))} style={n < 2 ? undefined : { gridAutoRows: `${ROW}px` }}>
+      {kids.map((k) => {
+        const hh = h[k.props.id] ?? 0;
+        return <div key={k.props.id} data-wrap={k.props.id} className="min-w-0" style={n < 2 ? undefined : { gridRowEnd: `span ${hh ? Math.ceil((hh + GAP) / ROW) : 1}` }}>{k}</div>;
+      })}
+    </div>
+  );
 }
 
 function Stat({ label, value, cls, onClick }: { label: string; value: number; cls: string; onClick?: () => void }) {

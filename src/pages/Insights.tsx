@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { Coffee, History, Store, TrendingUp } from 'lucide-react';
 import { useData } from '../context/DataContext';
@@ -67,7 +68,7 @@ export function InsightsPage() {
             <BarChart data={r.wdAvg} margin={{ left: 0, right: 0 }}>
               <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="currentColor" opacity={0.6} axisLine={false} tickLine={false} />
               <Tooltip cursor={{ fill: 'rgb(var(--b-400) / .08)' }} contentStyle={tip} formatter={(v: number) => [hide ? '••••' : `${money(v)} บาท`, 'เฉลี่ย']} />
-              <Bar dataKey="v" radius={[8, 8, 4, 4]} animationDuration={700}>{r.wdAvg.map((w) => <Cell key={w.name} fill={w.name === r.topWd.name ? 'rgb(var(--b-400))' : 'rgb(var(--b-400) / .35)'} />)}</Bar>
+              <Bar isAnimationActive={chartAnim()} dataKey="v" radius={[8, 8, 4, 4]} animationDuration={700}>{r.wdAvg.map((w) => <Cell key={w.name} fill={w.name === r.topWd.name ? 'rgb(var(--b-400))' : 'rgb(var(--b-400) / .35)'} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

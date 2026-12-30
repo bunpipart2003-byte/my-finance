@@ -32,7 +32,7 @@ export function Savings() {
       {data.savingsGoals.length === 0 ? (
         <Empty icon={<PiggyBank size={40} />} title="ยังไม่มีเป้าหมายการออม" text="ตั้งเป้าหมาย แล้วบันทึกเงินที่ออมได้แต่ละครั้ง" action={<Button onClick={() => setForm(true)}>+ สร้างเป้าหมาย</Button>} />
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
           {data.savingsGoals.map((g) => {
             const bal = savingsBalance(g.id, data.savingsTx), pct = (bal / Number(g.target_amount)) * 100;
             return (

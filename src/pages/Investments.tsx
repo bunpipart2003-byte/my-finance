@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import { RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
 import { Button, Card, ConfirmButton, Empty, Field, Input, Money, MoneyInput, PageHeader, Select, Sheet } from '../components/ui';
@@ -45,7 +46,7 @@ export function Investments() {
           <p className="mb-2 font-semibold">สัดส่วนการลงทุน</p>
           <div className="flex items-center gap-4">
             <div className="h-32 w-32 flex-none">
-              <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={t.byKind} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="100%" paddingAngle={3} stroke="none">{t.byKind.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie></PieChart></ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%"><PieChart><Pie isAnimationActive={chartAnim()} data={t.byKind} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="100%" paddingAngle={3} stroke="none">{t.byKind.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie></PieChart></ResponsiveContainer>
             </div>
             <div className="min-w-0 flex-1 space-y-1.5 text-sm">
               {t.byKind.map((k, i) => (

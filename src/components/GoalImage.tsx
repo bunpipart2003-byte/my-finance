@@ -34,7 +34,7 @@ export function GoalImage({ image, className, rounded = 'rounded-2xl' }: { image
   if (cover) return <div className={clsx('relative overflow-hidden bg-brand-900', rounded, className)}><MediaLayer slot="goal_cover" tone="dark" /></div>;
   const p = GOAL_PRESETS.find((x) => `preset:${x.key}` === image) ?? GOAL_PRESETS[0];
   return (
-    <div className={clsx('relative grid place-items-center overflow-hidden', rounded, className)} style={{ background: p.bg, color: p.fg }}>
+    <div className={clsx('goal-preset relative grid place-items-center overflow-hidden', rounded, className)} style={{ '--gb': p.bg, '--gf': p.fg } as React.CSSProperties}>
       <span className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white/40" />
       <span className="absolute -bottom-6 -left-3 h-14 w-14 rounded-full bg-white/30" />
       <p.Icon className="relative h-1/2 w-1/2" strokeWidth={1.8} />

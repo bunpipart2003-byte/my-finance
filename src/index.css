@@ -92,3 +92,8 @@ body[data-locked] .sheet-layer:not(.sheet-top) { visibility: hidden; }
 html { scroll-behavior: smooth; }
 .animate-page, .animate-rise, .animate-pop, .animate-intro, .animate-reveal { will-change: transform; }
 .animate-aurora, .animate-kenburns, .animate-spin-slow { will-change: transform; }
+
+/* ภาพเป้าหมายแบบสำเร็จรูป: โหมดสว่างใช้สีพาสเทลเดิม โหมดมืดใช้สีเข้มไม่ขาวโล่ง */
+.goal-preset { background: var(--gb); color: var(--gf); }
+.dark .goal-preset { background: linear-gradient(135deg, color-mix(in srgb, var(--gf) 42%, #0b1626), color-mix(in srgb, var(--gf) 16%, #0b1626)); color: color-mix(in srgb, var(--gf) 45%, #ffffff); }
+.dark .goal-preset > span { background: rgb(255 255 255 / .07); }

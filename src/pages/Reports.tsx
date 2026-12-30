@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { FileDown, FileSpreadsheet, FileText } from 'lucide-react';
 import { useData } from '../context/DataContext';
@@ -96,7 +97,7 @@ export function Reports() {
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
             <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
             <Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="รายรับ" fill="var(--income)" radius={[4, 4, 0, 0]} /><Bar dataKey="รายจ่าย" fill="var(--expense)" radius={[4, 4, 0, 0]} />
+            <Bar isAnimationActive={chartAnim()} dataKey="รายรับ" fill="var(--income)" radius={[4, 4, 0, 0]} /><Bar isAnimationActive={chartAnim()} dataKey="รายจ่าย" fill="var(--expense)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>}</div>
       </Card>
@@ -106,7 +107,7 @@ export function Reports() {
         {r.cats.length === 0 ? <p className="py-6 text-center text-sm text-neutral-500">ไม่มีรายจ่ายในช่วงนี้</p> : (
           <>
             <div className="h-48"><ResponsiveContainer width="100%" height="100%">
-              <PieChart><Pie animationDuration={700} data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={fmtV} contentStyle={tip} /></PieChart>
+              <PieChart><Pie isAnimationActive={chartAnim()} animationDuration={700} data={r.cats} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="90%" paddingAngle={2}>{r.cats.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={fmtV} contentStyle={tip} /></PieChart>
             </ResponsiveContainer></div>
             <ul className="mt-2 space-y-2">
               {r.cats.map((c, i) => (
@@ -130,8 +131,8 @@ export function Reports() {
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} />
             <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={axis} />
             <Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={fmtV} contentStyle={tip} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <Line type="monotone" dataKey="หนี้คงเหลือ" stroke="var(--debt)" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="เงินออม" stroke="rgb(var(--b-400))" strokeWidth={2} dot={false} />
+            <Line isAnimationActive={chartAnim()} type="monotone" dataKey="หนี้คงเหลือ" stroke="var(--debt)" strokeWidth={2} dot={false} />
+            <Line isAnimationActive={chartAnim()} type="monotone" dataKey="เงินออม" stroke="rgb(var(--b-400))" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>}</div>
       </Card>

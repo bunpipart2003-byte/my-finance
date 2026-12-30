@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { Link } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarClock, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react';
@@ -41,7 +42,7 @@ export function ForecastPage() {
               <YAxis tickFormatter={(v) => (hide ? '' : Math.abs(v) >= 1000 ? `${Math.round(v / 1000)}k` : String(v))} tick={{ fontSize: 11 }} width={44} stroke="currentColor" opacity={0.5} />
               <ReferenceLine y={0} stroke="#f43f5e" strokeDasharray="4 4" />
               <Tooltip contentStyle={tip} labelFormatter={(l) => fmtDate(String(l), { weekday: 'short', day: 'numeric', month: 'short' })} formatter={(v: number) => [hide ? '••••' : `${money(v)} บาท`, 'คงเหลือ']} />
-              <Area type="monotone" dataKey="balance" stroke="rgb(var(--b-400))" strokeWidth={2.2} fill="url(#fcg)" animationDuration={700} />
+              <Area isAnimationActive={chartAnim()} type="monotone" dataKey="balance" stroke="rgb(var(--b-400))" strokeWidth={2.2} fill="url(#fcg)" animationDuration={700} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

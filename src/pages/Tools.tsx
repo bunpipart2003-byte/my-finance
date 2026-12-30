@@ -29,10 +29,11 @@ export function Tools() {
   return (
     <div className="space-y-5">
       <PageHeader title="เมนู" right={<Mascot mood="happy" size={44} still wallet={false} spot="menu" />} />
+      <div className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-6 lg:space-y-0 2xl:grid-cols-3">
       {GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-neutral-500">{g.title}</h2>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2 lg:rounded-3xl lg:bg-white/60 lg:p-3 lg:ring-1 lg:ring-black/5 lg:dark:bg-white/[.04] lg:dark:ring-white/10">
             {g.items.map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} className="press tool-tile flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center">
                 <span className="tool-icon grid h-11 w-11 place-items-center rounded-2xl"><Icon size={21} strokeWidth={1.9} /></span>
@@ -42,6 +43,7 @@ export function Tools() {
           </div>
         </section>
       ))}
+      </div>
     </div>
   );
 }

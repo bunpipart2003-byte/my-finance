@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { chartAnim } from '../lib/chartAnim';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Check, FileText, FileUp, Pencil, Plus, Route, ScanLine, Trash2, Wallet } from 'lucide-react';
@@ -57,9 +58,9 @@ export function Debts() {
       {rows.length === 0 ? (
         <Empty icon={<Wallet size={40} />} title="ยังไม่มีหนี้ที่บันทึกไว้" text="เพิ่มเอง หรือใช้ปุ่มสแกนและนำเข้าไฟล์ด้านบน" action={<Button onClick={() => setForm(true)}>+ เพิ่มเจ้าหนี้</Button>} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
           {active.map(({ d, s }) => <DebtCard key={d.id} d={d} s={s} onClick={() => nav(`/debts/${d.id}`)} />)}
-          {closed.length > 0 && <h2 className="px-1 pt-2 text-sm font-semibold text-neutral-500">ปิดหนี้แล้ว</h2>}
+          {closed.length > 0 && <h2 className="px-1 pt-2 text-sm font-semibold text-neutral-500 lg:col-span-2">ปิดหนี้แล้ว</h2>}
           {closed.map(({ d, s }) => <DebtCard key={d.id} d={d} s={s} onClick={() => nav(`/debts/${d.id}`)} />)}
         </div>
       )}
@@ -183,7 +184,7 @@ export function DebtDetail() {
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'currentColor' }} axisLine={false} tickLine={false} tickFormatter={(v) => (hide ? '' : v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
                 <Tooltip cursor={CURSOR} labelStyle={{ color: 'rgb(var(--muted))' }} formatter={(v: number) => (hide ? '••••' : v.toLocaleString('th-TH'))} contentStyle={{ borderRadius: 14, border: '1px solid rgb(var(--b-400) / .3)', background: 'rgb(var(--tip-bg))', color: 'rgb(var(--tip-fg))', fontSize: 13 }} />
-                <Area type="monotone" dataKey="คงเหลือ" stroke="rgb(var(--b-400))" strokeWidth={2} fill="url(#g)" />
+                <Area isAnimationActive={chartAnim()} type="monotone" dataKey="คงเหลือ" stroke="rgb(var(--b-400))" strokeWidth={2} fill="url(#g)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
